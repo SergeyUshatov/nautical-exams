@@ -1,6 +1,6 @@
 package com.sergius.exam.domain
 
-import com.sergius.core.domain.ExamCategory
+import com.sergius.core.domain.exam.ExamCategory
 
 data class ExamCategoryUi(
     val category: ExamCategory,

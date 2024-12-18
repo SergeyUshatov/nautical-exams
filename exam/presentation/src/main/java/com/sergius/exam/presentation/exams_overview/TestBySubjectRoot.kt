@@ -22,8 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.sergius.core.domain.ExamCategory
-import com.sergius.core.domain.ExamSubject
+import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.ExamOutlinedButton
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold

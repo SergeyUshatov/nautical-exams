@@ -8,5 +8,10 @@ android {
 }
 
 dependencies {
+    implementation(libs.bundles.koin)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.firestore)
+
     implementation(projects.core.domain)
 }

@@ -5,8 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sergius.core.domain.ExamCategory
-import com.sergius.core.domain.ExamSubject
+import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamSubject
 import kotlinx.coroutines.launch
 
 class TestBySubjectViewModel: ViewModel() {
