@@ -38,10 +38,15 @@ fun ExamsOverviewScreenRoot(
         onAction = { action ->
             when (action) {
                 ExamsOverviewAction.onHomeClick -> onHomeClick()
-                ExamsOverviewAction.onTestBySubjectClick -> onTestBySubjectClick()
+                ExamsOverviewAction.onTestBySubjectClick -> {
+                    onTestBySubjectClick()
+                }
                 ExamsOverviewAction.onSimulateTestClick -> onSimulateTestClick()
                 ExamsOverviewAction.onStatisticsClick -> onStatisticsClick()
                 ExamsOverviewAction.onSettingsClick -> onSettingsClick()
+                ExamsOverviewAction.onFetchExamsClick -> {
+                    viewModel.fetchQuestions()
+                }
                 else -> Unit
             }
         }
@@ -69,12 +74,12 @@ fun ExamsOverviewScreen(
         ) {
             val context = LocalContext.current
             ExamOutlinedButton(
-                text = "Tests By Theme",
+                text = "Sync Exams",
                 imageVector = Icons.Filled.Home,
-                contentDescription = "Tests By Theme",
+                contentDescription = "Sync Exams",
                 onClick = {
-                    onAction(ExamsOverviewAction.onTestBySubjectClick)
-                    Toast.makeText(context, "Tests By Theme", Toast.LENGTH_SHORT).show()
+                    onAction(ExamsOverviewAction.onFetchExamsClick)
+                    Toast.makeText(context, "Sync Exams", Toast.LENGTH_SHORT).show()
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -82,10 +87,10 @@ fun ExamsOverviewScreen(
             Spacer(modifier = Modifier.padding(8.dp))
 
             ExamOutlinedButton(
-                text = "Simulate Test",
+                text = "Fetch Subjects by category",
                 imageVector = Icons.Filled.Favorite,
-                contentDescription = "Simulate Test",
-                onClick = { Toast.makeText(context, "Simulate Test", Toast.LENGTH_SHORT).show() },
+                contentDescription = "Fetch Subjects by category",
+                onClick = { Toast.makeText(context, "Fetch Subjects by category", Toast.LENGTH_SHORT).show() },
                 modifier = Modifier
                     .fillMaxWidth()
             )

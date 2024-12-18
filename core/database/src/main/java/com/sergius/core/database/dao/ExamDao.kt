@@ -2,6 +2,7 @@ package com.sergius.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import com.sergius.core.database.entities.ExamEntity
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +16,9 @@ interface ExamDao {
     @Upsert
     suspend fun upsertExams(exam: List<ExamEntity>)
 
+    @Query("SELECT * FROM ExamEntity WHERE id = :id")
+    fun getExam(id: String): ExamEntity
+
     @Query("SELECT * FROM ExamEntity ORDER BY year DESC, month DESC")
     fun getExams(): Flow<List<ExamEntity>>
 
@@ -23,5 +27,4 @@ interface ExamDao {
 
     @Query("DELETE FROM ExamEntity")
     suspend fun deleteAllExams()
-
 }

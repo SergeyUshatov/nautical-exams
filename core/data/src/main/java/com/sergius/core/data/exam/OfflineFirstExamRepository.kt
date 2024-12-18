@@ -1,0 +1,82 @@
+package com.sergius.core.data.exam
+
+import com.sergius.core.domain.exam.Exam
+import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamRepository
+import com.sergius.core.domain.exam.LocalExamDataSource
+import com.sergius.core.domain.exam.RemoteExamDataSource
+import com.sergius.core.domain.util.DataError
+import com.sergius.core.domain.util.EmptyResult
+import com.sergius.core.domain.util.Result
+import com.sergius.core.domain.util.asEmptyDataResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
+
+class OfflineFirstExamRepository(
+    private val localExamDataSource: LocalExamDataSource,
+    private val remoteExamDataSource: RemoteExamDataSource,
+    private val applicationScope: CoroutineScope
+) : ExamRepository {
+    override fun getExams(): Flow<List<Exam>> {
+        return localExamDataSource.getExams()
+    }
+
+    override suspend fun fetchExams(): EmptyResult<DataError> {
+        return when (val result = remoteExamDataSource.getExams()) {
+            is Result.Error -> result.asEmptyDataResult()
+            is Result.Success -> {
+                applicationScope.async {
+                    localExamDataSource.upsertExams(result.data).asEmptyDataResult()
+                }.await()
+            }
+        }
+    }
+
+    override suspend fun upsertExam(exam: Exam): EmptyResult<DataError> {
+        val localResult = localExamDataSource.upsertExam(exam)
+        if (localResult !is Result.Success) {
+            return localResult.asEmptyDataResult()
+        }
+
+        val examWithId = exam.copy(id = localResult.data)
+        val remoteResult = remoteExamDataSource.postExam(exam = examWithId)
+
+        return when (remoteResult) {
+            is Result.Error -> {
+                Result.Success(Unit)
+            }
+
+            is Result.Success -> {
+                applicationScope.async {
+                    localExamDataSource.upsertExam(remoteResult.data).asEmptyDataResult()
+                }.await()
+            }
+        }
+    }
+
+    override suspend fun deleteExam(id: String) {
+        localExamDataSource.deleteExam(id)
+        applicationScope.async {
+            remoteExamDataSource.deleteExam(id)
+        }.await()
+    }
+
+    override suspend fun getQuestions(): EmptyResult<DataError> {
+        return when (val result = remoteExamDataSource.getQuestions()) {
+            is Result.Error -> result.asEmptyDataResult()
+            is Result.Success -> {
+                applicationScope.async {
+                    localExamDataSource.upsertExams(result.data).asEmptyDataResult()
+                }.await()
+            }
+            else -> result.asEmptyDataResult()
+        }
+    }
+
+    override suspend fun getQuestionSubjects(category: ExamCategory): Flow<List<String>> {
+        return applicationScope.async {
+            localExamDataSource.getQuestionSubjects(category)
+        }.await()
+    }
+}

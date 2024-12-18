@@ -2,16 +2,17 @@ package com.sergius.core.database.entities
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.sergius.core.domain.exam.ExamCategory
+import org.bson.types.ObjectId
 import java.time.Month
-import java.util.UUID
 
 @Entity
 data class ExamEntity(
     @PrimaryKey(autoGenerate = false)
-    val id: String = UUID.randomUUID().toString(),
+    val id: String = ObjectId.get().toHexString(),
     val year: Int,
     val month: Month,
     val liberated: Boolean,
-    val categoryId: String,
-    val examNumber: String
+    val category: ExamCategory,
+    val examNumber: Int
 )

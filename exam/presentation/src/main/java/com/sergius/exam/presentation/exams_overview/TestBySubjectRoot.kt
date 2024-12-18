@@ -40,13 +40,16 @@ fun TestBySubjectRoot(
     onStatisticsClick: () -> Unit,
     onSettingsClick: () -> Unit,
 ) {
-    var subjects = viewModel.getSubjects()
+    var subjects = viewModel.subjects
     val categories = ExamCategory.entries
         .map {
             ExamCategoryUi(
                 category = it,
                 selected = it == viewModel.selectedCategory,
-                onClick = { viewModel.updateSelectedCategory(it) }
+                onClick = {
+                    viewModel.setCurrentCategory(it)
+                    viewModel.fetchCurrentCategorySubjects()
+                }
             )
         }
         .toList()
@@ -68,7 +71,7 @@ fun TestBySubjectRoot(
 
 @Composable
 fun TestBySubject(
-    subjects: List<ExamSubject>,
+    subjects: List<String>,
     categories: List<ExamCategoryUi>,
     onAction: (ExamsOverviewAction) -> Unit
 ) {
@@ -120,10 +123,10 @@ fun TestBySubject(
             ) {
                 items(subjects) {
                     ExamOutlinedButton(
-                        text = it.title,
+                        text = it,
                         imageVector = Icons.Filled.Home,
-                        contentDescription = it.title,
-                        onClick = { Toast.makeText(context, it.title, Toast.LENGTH_SHORT).show() },
+                        contentDescription = it,
+                        onClick = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() },
                         modifier = Modifier
                             .padding(vertical = 8.dp)
                             .fillMaxWidth()
@@ -144,7 +147,7 @@ private fun RunOverviewScreenPreview() {
 
     NauticalExamsTheme {
         TestBySubject(
-            subjects = ExamSubject.perSubjects(),
+            subjects = ExamSubject.perSubjects().map { it.name },
             categories = categories,
             onAction = {})
     }
