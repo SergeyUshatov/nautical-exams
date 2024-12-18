@@ -1,4 +1,4 @@
-package com.sergius.core.domain
+package com.sergius.core.domain.exam
 
 enum class ExamSubject(val title: String) {
     NAUTICAL_NOMENCLATURE("Nautical nomenclature"),

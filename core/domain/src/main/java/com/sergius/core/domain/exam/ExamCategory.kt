@@ -1,4 +1,4 @@
-package com.sergius.core.domain
+package com.sergius.core.domain.exam
 
 enum class ExamCategory {
     PNB,

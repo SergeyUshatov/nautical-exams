@@ -1,6 +1,7 @@
 package com.sergius.nautical_exams
 
 import android.app.Application
+import com.sergius.core.database.di.databaseModule
 import com.sergius.exam.presentation.exams_overview.di.examsOverViewModule
 import com.sergius.nautical_exams.di.appModule
 import org.koin.android.ext.koin.androidContext
@@ -22,6 +23,7 @@ class NauticalExamsApp: Application() {
             modules(
                 appModule,
                 examsOverViewModule,
+                databaseModule
             )
         }
     }

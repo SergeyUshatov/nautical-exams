@@ -25,6 +25,7 @@ timber = "5.0.1"
 coilCompose = "2.6.0"
 navigationCompose = "2.8.5"
 materialIconsExtended = "1.7.6"
+firebase = "33.7.0"
 
 # Project versions
 projectApplicationId = "com.sergius.nautical.exams"
@@ -82,6 +83,9 @@ koin-androidx-compose = { group = "io.insert-koin", name = "koin-androidx-compos
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom" , version.ref = "firebase" }
+firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
 
 # Logging
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
