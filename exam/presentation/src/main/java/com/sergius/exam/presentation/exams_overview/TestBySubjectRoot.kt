@@ -1,6 +1,7 @@
 package com.sergius.exam.presentation.exams_overview
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,11 +15,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -40,22 +43,20 @@ fun TestBySubjectRoot(
     onStatisticsClick: () -> Unit,
     onSettingsClick: () -> Unit,
 ) {
-    var subjects = viewModel.subjects
-    val categories = ExamCategory.entries
-        .map {
-            ExamCategoryUi(
-                category = it,
-                selected = it == viewModel.selectedCategory,
-                onClick = {
-                    viewModel.setCurrentCategory(it)
-                    viewModel.fetchCurrentCategorySubjects()
-                }
-            )
-        }
+    val categories = viewModel.categories.map {
+        ExamCategoryUi(
+            category = it,
+            selected = it == viewModel.selectedCategory,
+            onClick = {
+                viewModel.setCurrentCategory(it)
+                viewModel.fetchCurrentCategorySubjects()
+            }
+        )
+    }
         .toList()
 
     TestBySubject(
-        subjects = subjects,
+        subjects = viewModel.subjects,
         categories = categories,
         onAction = { action ->
             when (action) {
@@ -101,13 +102,22 @@ fun TestBySubject(
                 horizontalArrangement = Arrangement.Center
             ) {
                 items(categories) { item ->
+
                     OutlinedButton(
                         onClick = { item.onClick() },
                         modifier = Modifier
                             .padding(horizontal = 4.dp)
-                            .weight(0.25f)
+                            .weight(0.25f),
+                        border = if (item.selected) {
+                            BorderStroke(width = 1.dp, color = Color.Green)
+                        } else {
+                            BorderStroke(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     ) {
-                        Text(text = item.category.name)
+                        Text(text = item.category.name, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -142,7 +152,10 @@ fun TestBySubject(
 @Composable
 private fun RunOverviewScreenPreview() {
     val categories = ExamCategory.entries
-        .map { ExamCategoryUi(category = it, selected = false) }
+        .map {
+            val selected = it == ExamCategory.PER
+            ExamCategoryUi(category = it, selected = selected)
+        }
         .toList()
 
     NauticalExamsTheme {

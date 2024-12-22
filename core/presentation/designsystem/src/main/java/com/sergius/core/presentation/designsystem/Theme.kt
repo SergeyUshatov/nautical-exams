@@ -19,7 +19,8 @@ val DarkColorScheme = darkColorScheme(
     onBackground = NauticalExamsWhite,
     onSurface = NauticalExamsWhite,
     onSurfaceVariant = NauticalExamsGray,
-    error = NauticalExamsDarkRed
+    error = NauticalExamsDarkRed,
+    tertiaryContainer = NauticalExamsGray40
 )
 
 @Composable

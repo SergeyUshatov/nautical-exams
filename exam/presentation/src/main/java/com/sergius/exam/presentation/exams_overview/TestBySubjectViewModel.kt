@@ -17,10 +17,14 @@ class TestBySubjectViewModel(
     var selectedCategory by mutableStateOf(ExamCategory.PNB)
         private set
 
+    private val _categories = mutableStateListOf<ExamCategory>()
+    val categories: List<ExamCategory> = _categories
+
     private val _subjects = mutableStateListOf<String>()
     val subjects: List<String> = _subjects
 
     init {
+        getCategories()
         updateSubjects()
     }
 
@@ -33,6 +37,15 @@ class TestBySubjectViewModel(
     fun fetchCurrentCategorySubjects() {
         viewModelScope.launch {
             updateSubjects()
+        }
+    }
+
+    fun getCategories() {
+        viewModelScope.launch {
+            examRepository.getExamsCategories().collect {
+                _categories.clear()
+                _categories.addAll(it)
+            }
         }
     }
 

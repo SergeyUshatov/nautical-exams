@@ -13,4 +13,5 @@ interface LocalExamDataSource {
     suspend fun deleteExam(id: String)
     suspend fun deleteAllExams()
     suspend fun getQuestionSubjects(category: ExamCategory): Flow<List<String>>
+    suspend fun getExamCategories(): Flow<List<ExamCategory>>
 }

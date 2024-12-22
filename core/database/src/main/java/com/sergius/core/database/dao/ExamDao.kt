@@ -5,6 +5,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import com.sergius.core.database.entities.ExamEntity
+import com.sergius.core.domain.exam.ExamCategory
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -27,4 +28,8 @@ interface ExamDao {
 
     @Query("DELETE FROM ExamEntity")
     suspend fun deleteAllExams()
+
+    @Transaction
+    @Query("SELECT DISTINCT category FROM ExamEntity")
+    fun getExamsCategories(): Flow<List<ExamCategory>>
 }
