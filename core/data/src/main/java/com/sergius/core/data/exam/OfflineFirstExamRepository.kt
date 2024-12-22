@@ -79,4 +79,10 @@ class OfflineFirstExamRepository(
             localExamDataSource.getQuestionSubjects(category)
         }.await()
     }
+
+    override suspend fun getExamsCategories(): Flow<List<ExamCategory>> {
+        return applicationScope.async {
+            localExamDataSource.getExamCategories()
+        }.await()
+    }
 }
