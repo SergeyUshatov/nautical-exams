@@ -1,0 +1,15 @@
+package com.sergius.core.domain.exam
+
+import com.sergius.core.domain.util.DataError
+import com.sergius.core.domain.util.EmptyResult
+import kotlinx.coroutines.flow.Flow
+
+interface ExamRepository {
+    fun getExams(): Flow<List<Exam>>
+    suspend fun fetchExams(): EmptyResult<DataError>
+    suspend fun upsertExam(exam: Exam): EmptyResult<DataError>
+    suspend fun deleteExam(id: String)
+    suspend fun getQuestions(): EmptyResult<DataError>
+    suspend fun getQuestionSubjects(category: ExamCategory): Flow<List<String>>
+
+}

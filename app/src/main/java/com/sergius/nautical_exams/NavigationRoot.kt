@@ -1,8 +1,6 @@
 package com.sergius.nautical_exams
 
-import android.widget.Toast
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -59,7 +57,6 @@ private fun NavGraphBuilder.testBySubject(navController: NavHostController) {
         route = NavScreen.TestBySubject.route
     ) {
         composable(route = NavScreen.TestBySubjectOverview.route) {
-            val context = LocalContext.current
             TestBySubjectRoot(
                 onHomeClick = {
                     navController.navigate(NavScreen.ExamsOverview.route) {
@@ -71,9 +68,9 @@ private fun NavGraphBuilder.testBySubject(navController: NavHostController) {
                     }
                 },
                 onTestBySubjectClick = { },
-                onSimulateTestClick = { Toast.makeText(context, "Simulate test", Toast.LENGTH_SHORT).show() },
-                onStatisticsClick = { Toast.makeText(context, "Statistics", Toast.LENGTH_SHORT).show() },
-                onSettingsClick = { Toast.makeText(context, "Statistics", Toast.LENGTH_SHORT).show() },
+                onSimulateTestClick = { },
+                onStatisticsClick = { },
+                onSettingsClick = {  },
             )
         }
     }

@@ -9,6 +9,7 @@ android {
 
 dependencies {
     implementation(libs.bundles.koin)
+    implementation(libs.org.mongodb.bson)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.firestore)

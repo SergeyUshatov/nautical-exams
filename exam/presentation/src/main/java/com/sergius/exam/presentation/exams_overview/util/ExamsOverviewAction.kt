@@ -6,4 +6,5 @@ sealed interface ExamsOverviewAction {
     data object onSimulateTestClick: ExamsOverviewAction
     data object onStatisticsClick: ExamsOverviewAction
     data object onSettingsClick: ExamsOverviewAction
+    data object onFetchExamsClick: ExamsOverviewAction
 }

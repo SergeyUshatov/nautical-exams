@@ -25,6 +25,9 @@ dependencies {
 
     implementation(libs.bundles.koin)
 
+    // Crypto
+    implementation(libs.androidx.security.crypto.ktx)
+
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.ui)

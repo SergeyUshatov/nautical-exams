@@ -18,6 +18,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import com.sergius.core.presentation.designsystem.AnalyticsIcon
 import com.sergius.exam.presentation.exams_overview.util.BottomNavigationItem
 import com.sergius.exam.presentation.exams_overview.util.ExamsOverviewAction
@@ -76,7 +78,7 @@ fun ExamsNavigationBar(
                     item.onClick()
                 },
                 label = {
-                    Text(text = item.title)
+                    Text(text = item.title, textAlign = TextAlign.Center)
                 },
                 icon = {
                     BadgedBox(

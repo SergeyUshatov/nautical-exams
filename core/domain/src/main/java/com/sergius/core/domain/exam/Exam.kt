@@ -7,6 +7,7 @@ data class Exam(
     val year: Int,
     val month: Month,
     val liberated: Boolean,
-    val categoryId: String,
-    val examNumber: String
+    val category: ExamCategory,
+    val examNumber: Int,
+    val questions: List<Question> = emptyList()
 )

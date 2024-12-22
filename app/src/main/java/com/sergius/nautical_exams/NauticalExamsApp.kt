@@ -1,15 +1,21 @@
 package com.sergius.nautical_exams
 
 import android.app.Application
+import com.sergius.core.data.di.coreDataModule
 import com.sergius.core.database.di.databaseModule
+import com.sergius.exam.network.di.networkModule
 import com.sergius.exam.presentation.exams_overview.di.examsOverViewModule
 import com.sergius.nautical_exams.di.appModule
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
 import timber.log.Timber
 
 class NauticalExamsApp: Application() {
+
+    val applicationScope = CoroutineScope(SupervisorJob())
 
     override fun onCreate() {
         super.onCreate()
@@ -22,8 +28,10 @@ class NauticalExamsApp: Application() {
             androidContext(this@NauticalExamsApp)
             modules(
                 appModule,
+                coreDataModule,
                 examsOverViewModule,
-                databaseModule
+                databaseModule,
+                networkModule
             )
         }
     }

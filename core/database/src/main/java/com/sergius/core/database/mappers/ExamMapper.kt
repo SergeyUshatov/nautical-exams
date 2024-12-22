@@ -1,8 +1,8 @@
-package com.sergius.core.database
+package com.sergius.core.database.mappers
 
 import com.sergius.core.database.entities.ExamEntity
 import com.sergius.core.domain.exam.Exam
-import java.util.UUID
+import org.bson.types.ObjectId
 
 fun ExamEntity.toExam(): Exam {
     return Exam(
@@ -10,18 +10,18 @@ fun ExamEntity.toExam(): Exam {
         year = year,
         month = month,
         liberated = liberated,
-        categoryId = categoryId,
-        examNumber = examNumber
+        examNumber = examNumber,
+        category = category
     )
 }
 
 fun Exam.toExamEntity(): ExamEntity {
     return ExamEntity(
-        id = id ?: UUID.randomUUID().toString(),
+        id = id ?: ObjectId.get().toHexString(),
         year = year,
         month = month,
         liberated = liberated,
-        categoryId = categoryId,
-        examNumber = examNumber
+        examNumber = examNumber,
+        category = category
     )
 }

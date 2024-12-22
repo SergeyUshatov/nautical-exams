@@ -3,11 +3,11 @@ package com.sergius.core.database.entities
 import androidx.room.Embedded
 import androidx.room.Relation
 
-data class QuestionAndSubject(
-    @Embedded val subject: QuestionSubjectEntity,
+data class ExamWithQuestions(
+    @Embedded val exam: ExamEntity,
     @Relation(
         parentColumn = "id",
-        entityColumn = "subjectId"
+        entityColumn = "examId"
     )
-    val question: QuestionEntity
+    val questions: List<QuestionEntity>
 )

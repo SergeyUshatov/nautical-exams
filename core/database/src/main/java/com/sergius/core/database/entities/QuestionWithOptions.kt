@@ -9,5 +9,5 @@ data class QuestionWithOptions(
         parentColumn = "id",
         entityColumn = "questionId"
     )
-    val options: List<AnswerOptionEntity>
+    val options: List<QuestionOptionEntity>
 )

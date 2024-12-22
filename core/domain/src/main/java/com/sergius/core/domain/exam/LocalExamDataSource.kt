@@ -12,4 +12,5 @@ interface LocalExamDataSource {
     suspend fun upsertExams(exams: List<Exam>): Result<List<ExamId>, DataError.Local>
     suspend fun deleteExam(id: String)
     suspend fun deleteAllExams()
+    suspend fun getQuestionSubjects(category: ExamCategory): Flow<List<String>>
 }
