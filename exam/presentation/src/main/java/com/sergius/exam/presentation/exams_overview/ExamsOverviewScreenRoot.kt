@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.ExamOutlinedButton
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
-import com.sergius.exam.presentation.exams_overview.util.ExamsOverviewAction
+import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -37,16 +37,11 @@ fun ExamsOverviewScreenRoot(
     ExamsOverviewScreen(
         onAction = { action ->
             when (action) {
-                ExamsOverviewAction.onHomeClick -> onHomeClick()
-                ExamsOverviewAction.onTestBySubjectClick -> {
-                    onTestBySubjectClick()
-                }
-                ExamsOverviewAction.onSimulateTestClick -> onSimulateTestClick()
-                ExamsOverviewAction.onStatisticsClick -> onStatisticsClick()
-                ExamsOverviewAction.onSettingsClick -> onSettingsClick()
-                ExamsOverviewAction.onFetchExamsClick -> {
-                    viewModel.fetchQuestions()
-                }
+                BottomNavigationAction.onHomeClick -> onHomeClick()
+                BottomNavigationAction.onTestBySubjectClick -> onTestBySubjectClick()
+                BottomNavigationAction.onSimulateTestClick -> onSimulateTestClick()
+                BottomNavigationAction.onStatisticsClick -> onStatisticsClick()
+                BottomNavigationAction.onSettingsClick -> onSettingsClick()
                 else -> Unit
             }
         }
@@ -55,7 +50,7 @@ fun ExamsOverviewScreenRoot(
 
 @Composable
 fun ExamsOverviewScreen(
-    onAction: (ExamsOverviewAction) -> Unit
+    onAction: (BottomNavigationAction) -> Unit
 ) {
     NauticalExamsScaffold(
         bottomBar = {
@@ -78,7 +73,6 @@ fun ExamsOverviewScreen(
                 imageVector = Icons.Filled.Home,
                 contentDescription = "Sync Exams",
                 onClick = {
-                    onAction(ExamsOverviewAction.onFetchExamsClick)
                     Toast.makeText(context, "Sync Exams", Toast.LENGTH_SHORT).show()
                 },
                 modifier = Modifier

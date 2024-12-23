@@ -3,11 +3,14 @@ package com.sergius.nautical_exams
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import com.sergius.exam.presentation.exam_by_subject.ExamBySubjectRoot
+import com.sergius.exam.presentation.exams_by_subject_overview.TestBySubjectRoot
 import com.sergius.exam.presentation.exams_overview.ExamsOverviewScreenRoot
-import com.sergius.exam.presentation.exams_overview.TestBySubjectRoot
 
 @Composable
 fun NavigationRoot(
@@ -22,7 +25,8 @@ fun NavigationRoot(
     ) {
         // add here new routes
         mainOverView(navController)
-        testBySubject(navController)
+        testBySubjectGraph(navController)
+        examRun(navController)
     }
 }
 
@@ -51,7 +55,7 @@ private fun NavGraphBuilder.mainOverView(navController: NavHostController) {
     }
 }
 
-private fun NavGraphBuilder.testBySubject(navController: NavHostController) {
+private fun NavGraphBuilder.testBySubjectGraph(navController: NavHostController) {
     navigation(
         startDestination = NavScreen.TestBySubjectOverview.route,
         route = NavScreen.TestBySubject.route
@@ -70,7 +74,32 @@ private fun NavGraphBuilder.testBySubject(navController: NavHostController) {
                 onTestBySubjectClick = { },
                 onSimulateTestClick = { },
                 onStatisticsClick = { },
-                onSettingsClick = {  },
+                onSettingsClick = { },
+                onSubjectClick = { subject ->
+                    navController.navigate("${NavScreen.ExamBySubjectOverview.route}/$subject") {
+                        popUpTo(NavScreen.TestBySubject.route)
+                    }
+                },
+            )
+        }
+    }
+}
+
+private fun NavGraphBuilder.examRun(navController: NavHostController) {
+    navigation(
+        startDestination = NavScreen.ExamBySubjectOverview.route,
+        route = NavScreen.ExamBySubject.route
+    ) {
+        composable(
+            route = "${NavScreen.ExamBySubjectOverview.route}/{subject}",
+            arguments = listOf(navArgument("subject") { type = NavType.StringType })
+        ) {
+            val subject = it.arguments?.getString("subject") ?: ""
+            ExamBySubjectRoot(
+                subject = subject,
+                onStopTestClick = {
+                    navController.navigate(NavScreen.TestBySubject.route)
+                }
             )
         }
     }

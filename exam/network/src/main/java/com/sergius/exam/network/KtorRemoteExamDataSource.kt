@@ -9,7 +9,7 @@ import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.RemoteExamDataSource
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.EmptyResult
-import com.sergius.core.domain.util.Result
+import com.sergius.core.domain.util.ResultState
 import com.sergius.core.domain.util.map
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.formData
@@ -24,7 +24,7 @@ import java.time.Month
 class KtorRemoteExamDataSource(
     private val httpClient: HttpClient
 ) : RemoteExamDataSource {
-    override suspend fun getExams(): Result<List<Exam>, DataError.Network> {
+    override suspend fun getExams(): ResultState<List<Exam>, DataError.Network> {
         return httpClient.get<List<ExamDto>>(
             route = "/runs",
         ).map { runDtos ->
@@ -32,7 +32,7 @@ class KtorRemoteExamDataSource(
         }
     }
 
-    override suspend fun postExam(exam: Exam): Result<Exam, DataError.Network> {
+    override suspend fun postExam(exam: Exam): ResultState<Exam, DataError.Network> {
         val createRunRequestJson = Json.encodeToString(exam.toCreateRunRequest())
         val result = safeCall<ExamDto> {
             httpClient.submitFormWithBinaryData(
@@ -65,11 +65,11 @@ class KtorRemoteExamDataSource(
         )
     }
 
-    override suspend fun getQuestions(): Result<List<Exam>, DataError.Network> {
-        val result: Result<QuestionsResponseDto, DataError.Network> =
+    override suspend fun getQuestions(): ResultState<List<Exam>, DataError.Network> {
+        val resultState: ResultState<QuestionsResponseDto, DataError.Network> =
             httpClient.get<QuestionsResponseDto>(route = "/exams")
 
-        return result
+        return resultState
             .map { dto -> dto.data?.questions }
             .map { questions ->
                 questions?.groupBy {
