@@ -53,7 +53,7 @@ fun ExamBySubjectRoot(
     val currentQuestion = viewmodel.currentQuestion.collectAsStateWithLifecycle()
     val questionsNumbers = viewmodel.getQuestionsNumbers()
 
-    ExamRun(
+    TestBySubject(
         subject = subject,
         questionsNumbers = questionsNumbers,
         question = currentQuestion.value,
@@ -76,7 +76,7 @@ fun ExamBySubjectRoot(
 }
 
 @Composable
-fun ExamRun(
+fun TestBySubject(
     subject: String,
     questionsNumbers: List<QuestionNumberUiDto>,
     question: QuestionUiDto,
@@ -244,7 +244,7 @@ fun ExamRunPreview() {
     )
 
     NauticalExamsTheme {
-        ExamRun(
+        TestBySubject(
             subject = ExamSubject.NAVIGATION_THEORY.name,
             questionsNumbers = questionNumbers,
             question = question,
