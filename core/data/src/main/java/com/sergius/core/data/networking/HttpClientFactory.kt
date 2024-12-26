@@ -2,7 +2,7 @@ package com.sergius.core.data.networking
 
 import com.sergius.core.domain.AuthInfo
 import com.sergius.core.domain.SessionStorage
-import com.sergius.core.domain.util.Result
+import com.sergius.core.domain.util.ResultState
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.auth.Auth
@@ -62,7 +62,7 @@ class HttpClientFactory(
                             )
                         )
 
-                        if(response is Result.Success) {
+                        if(response is ResultState.Success) {
                             val newAuthInfo = AuthInfo(
                                 accessToken = response.data.accessToken,
                                 refreshToken = info?.refreshToken ?: "",

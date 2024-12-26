@@ -4,6 +4,6 @@ data class Question(
     val id: String? = null,
     val question: String,
     val subject: String,
-    val options: List<QuestionOption> = emptyList(),
+    val options: List<QuestionOption>,
     val examId: String? = null
 )

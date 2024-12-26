@@ -18,15 +18,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import com.sergius.core.presentation.designsystem.AnalyticsIcon
 import com.sergius.exam.presentation.exams_overview.util.BottomNavigationItem
-import com.sergius.exam.presentation.exams_overview.util.ExamsOverviewAction
+import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
 
 @Composable
 fun ExamsNavigationBar(
-    onAction: (ExamsOverviewAction) -> Unit
+    onAction: (BottomNavigationAction) -> Unit
 ) {
     var selectedItemIndex by rememberSaveable { mutableIntStateOf(0) }
 
@@ -36,7 +35,7 @@ fun ExamsNavigationBar(
             Icons.Filled.Home,
             Icons.Outlined.Home,
             false,
-            onClick = { onAction(ExamsOverviewAction.onHomeClick) }
+            onClick = { onAction(BottomNavigationAction.onHomeClick) }
 
         ),
         BottomNavigationItem(
@@ -44,28 +43,28 @@ fun ExamsNavigationBar(
             Icons.Filled.Email,
             Icons.Outlined.Email,
             false,
-            onClick = { onAction(ExamsOverviewAction.onTestBySubjectClick) }
+            onClick = { onAction(BottomNavigationAction.onTestBySubjectClick) }
         ),
         BottomNavigationItem(
             "Simulate Test",
             Icons.Filled.Email,
             Icons.Outlined.Email,
             false,
-            onClick = { onAction(ExamsOverviewAction.onSimulateTestClick) }
+            onClick = { onAction(BottomNavigationAction.onSimulateTestClick) }
         ),
         BottomNavigationItem(
             "Statistics",
             AnalyticsIcon,
             AnalyticsIcon,
             false,
-            onClick = { onAction(ExamsOverviewAction.onStatisticsClick) }
+            onClick = { onAction(BottomNavigationAction.onStatisticsClick) }
         ),
         BottomNavigationItem(
             "Settings",
             Icons.Filled.Settings,
             Icons.Outlined.Settings,
             false,
-            onClick = { onAction(ExamsOverviewAction.onSettingsClick) }
+            onClick = { onAction(BottomNavigationAction.onSettingsClick) }
         ),
     )
 

@@ -5,47 +5,45 @@ import com.sergius.core.database.dao.ExamDao
 import com.sergius.core.database.dao.ExamWithQuestionsDao
 import com.sergius.core.database.dao.OptionDao
 import com.sergius.core.database.dao.QuestionDao
-import com.sergius.core.database.entities.ExamWithQuestions
+import com.sergius.core.database.dao.QuestionsWithOptionsDao
 import com.sergius.core.database.mappers.toExam
 import com.sergius.core.database.mappers.toExamEntity
+import com.sergius.core.database.mappers.toQuestion
 import com.sergius.core.database.mappers.toQuestionEntity
 import com.sergius.core.database.mappers.toQuestionOptionEntity
 import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamId
-import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.LocalExamDataSource
+import com.sergius.core.domain.exam.Question
 import com.sergius.core.domain.util.DataError
+import com.sergius.core.domain.util.ResultState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import com.sergius.core.domain.util.Result
-import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.toList
 
 class RoomLocalExamDataSource(
     private val examDao: ExamDao,
     private val questionsDao: QuestionDao,
     private val optionDao: OptionDao,
-    private val examWithQuestionsDao: ExamWithQuestionsDao
+    private val examWithQuestionsDao: ExamWithQuestionsDao,
+    private val questionsWithOptionsDao: QuestionsWithOptionsDao
 ) : LocalExamDataSource {
     override fun getExams(): Flow<List<Exam>> {
         return examDao.getExams()
             .map { examEntities -> examEntities.map { it.toExam() } }
     }
 
-    override suspend fun upsertExam(exam: Exam): Result<ExamId, DataError.Local> {
+    override suspend fun upsertExam(exam: Exam): ResultState<ExamId, DataError.Local> {
         return try {
             val entity = exam.toExamEntity()
             examDao.upsertExam(entity)
-            Result.Success(entity.id)
+            ResultState.Success(entity.id)
         } catch (_: SQLiteFullException) {
-            Result.Error(DataError.Local.DISK_FULL)
+            ResultState.Error(DataError.Local.DISK_FULL)
         }
     }
 
-    override suspend fun upsertExams(exams: List<Exam>): Result<List<ExamId>, DataError.Local> {
+    override suspend fun upsertExams(exams: List<Exam>): ResultState<List<ExamId>, DataError.Local> {
         return try {
             val examEntities = mutableListOf<String>()
 
@@ -63,7 +61,7 @@ class RoomLocalExamDataSource(
                 }
             }
 
-            Result.Success(examEntities)
+            ResultState.Success(examEntities)
         } catch (e: Exception) {
             TODO("Not yet implemented")
         }
@@ -83,5 +81,13 @@ class RoomLocalExamDataSource(
 
     override suspend fun getExamCategories(): Flow<List<ExamCategory>> {
         return examDao.getExamsCategories()
+    }
+
+    override suspend fun getQuestionBySubject(subject: String): Flow<List<Question>> {
+        return questionsWithOptionsDao.getQuestionsWithOptions(subject).map {
+            it.map { questionWithOptions ->
+                questionWithOptions.toQuestion()
+            }.distinctBy { question -> question.question }
+        }
     }
 }

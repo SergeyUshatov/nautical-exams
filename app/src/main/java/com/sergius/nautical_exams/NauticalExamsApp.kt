@@ -4,6 +4,8 @@ import android.app.Application
 import com.sergius.core.data.di.coreDataModule
 import com.sergius.core.database.di.databaseModule
 import com.sergius.exam.network.di.networkModule
+import com.sergius.exam.presentation.exam_by_subject.di.examBySubjectModule
+import com.sergius.exam.presentation.exams_by_subject_overview.di.examsBySubjectOverviewModule
 import com.sergius.exam.presentation.exams_overview.di.examsOverViewModule
 import com.sergius.nautical_exams.di.appModule
 import kotlinx.coroutines.CoroutineScope
@@ -29,9 +31,11 @@ class NauticalExamsApp: Application() {
             modules(
                 appModule,
                 coreDataModule,
-                examsOverViewModule,
                 databaseModule,
-                networkModule
+                networkModule,
+                examsOverViewModule,
+                examsBySubjectOverviewModule,
+                examBySubjectModule,
             )
         }
     }

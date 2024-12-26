@@ -4,10 +4,11 @@ import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.LocalExamDataSource
+import com.sergius.core.domain.exam.Question
 import com.sergius.core.domain.exam.RemoteExamDataSource
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.EmptyResult
-import com.sergius.core.domain.util.Result
+import com.sergius.core.domain.util.ResultState
 import com.sergius.core.domain.util.asEmptyDataResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -24,8 +25,8 @@ class OfflineFirstExamRepository(
 
     override suspend fun fetchExams(): EmptyResult<DataError> {
         return when (val result = remoteExamDataSource.getExams()) {
-            is Result.Error -> result.asEmptyDataResult()
-            is Result.Success -> {
+            is ResultState.Error -> result.asEmptyDataResult()
+            is ResultState.Success -> {
                 applicationScope.async {
                     localExamDataSource.upsertExams(result.data).asEmptyDataResult()
                 }.await()
@@ -35,7 +36,7 @@ class OfflineFirstExamRepository(
 
     override suspend fun upsertExam(exam: Exam): EmptyResult<DataError> {
         val localResult = localExamDataSource.upsertExam(exam)
-        if (localResult !is Result.Success) {
+        if (localResult !is ResultState.Success) {
             return localResult.asEmptyDataResult()
         }
 
@@ -43,11 +44,11 @@ class OfflineFirstExamRepository(
         val remoteResult = remoteExamDataSource.postExam(exam = examWithId)
 
         return when (remoteResult) {
-            is Result.Error -> {
-                Result.Success(Unit)
+            is ResultState.Error -> {
+                ResultState.Success(Unit)
             }
 
-            is Result.Success -> {
+            is ResultState.Success -> {
                 applicationScope.async {
                     localExamDataSource.upsertExam(remoteResult.data).asEmptyDataResult()
                 }.await()
@@ -64,8 +65,8 @@ class OfflineFirstExamRepository(
 
     override suspend fun getQuestions(): EmptyResult<DataError> {
         return when (val result = remoteExamDataSource.getQuestions()) {
-            is Result.Error -> result.asEmptyDataResult()
-            is Result.Success -> {
+            is ResultState.Error -> result.asEmptyDataResult()
+            is ResultState.Success -> {
                 applicationScope.async {
                     localExamDataSource.upsertExams(result.data).asEmptyDataResult()
                 }.await()
@@ -83,6 +84,12 @@ class OfflineFirstExamRepository(
     override suspend fun getExamsCategories(): Flow<List<ExamCategory>> {
         return applicationScope.async {
             localExamDataSource.getExamCategories()
+        }.await()
+    }
+
+    override suspend fun getQuestionsBySubject(subject: String): Flow<List<Question>> {
+        return applicationScope.async {
+            localExamDataSource.getQuestionBySubject(subject)
         }.await()
     }
 }
