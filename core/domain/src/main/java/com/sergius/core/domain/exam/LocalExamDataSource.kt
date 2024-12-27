@@ -5,6 +5,7 @@ import com.sergius.core.domain.util.ResultState
 import kotlinx.coroutines.flow.Flow
 
 typealias ExamId = String
+typealias AnswerId = String
 
 interface LocalExamDataSource {
     fun getExams(): Flow<List<Exam>>
@@ -15,4 +16,5 @@ interface LocalExamDataSource {
     suspend fun getQuestionSubjects(category: ExamCategory): Flow<List<String>>
     suspend fun getExamCategories(): Flow<List<ExamCategory>>
     suspend fun getQuestionBySubject(subject: String): Flow<List<Question>>
+    suspend fun upsertAnswer(answer: Answer): ResultState<AnswerId, DataError.Local>
 }

@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 class ExamsBySubjectOverviewViewModel(
     private val examRepository: ExamRepository
 ) : ViewModel() {
-    var selectedCategory by mutableStateOf(ExamCategory.PNB)
+    var selectedCategory by mutableStateOf(ExamCategory.PER)
         private set
 
     var chosenSubject by mutableStateOf("")

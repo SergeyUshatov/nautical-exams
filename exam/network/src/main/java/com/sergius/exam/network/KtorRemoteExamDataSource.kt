@@ -67,7 +67,10 @@ class KtorRemoteExamDataSource(
 
     override suspend fun getQuestions(): ResultState<List<Exam>, DataError.Network> {
         val resultState: ResultState<QuestionsResponseDto, DataError.Network> =
-            httpClient.get<QuestionsResponseDto>(route = "/exams")
+            httpClient.get<QuestionsResponseDto>(
+                route = "/exams",
+                queryParameters = mapOf("distinct" to true)
+            )
 
         return resultState
             .map { dto -> dto.data?.questions }

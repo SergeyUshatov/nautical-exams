@@ -6,13 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.presentation.ui.QuestionNumberUiDto
 import com.sergius.core.presentation.ui.QuestionUiDto
+import com.sergius.exam.presentation.mappers.toAnswer
 import com.sergius.exam.presentation.mappers.toQuestionNumberUiDto
 import com.sergius.exam.presentation.mappers.toQuestionUiDto
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-
 
 class ExamBySubjectViewModel(
     private val examRepository: ExamRepository
@@ -32,7 +32,8 @@ class ExamBySubjectViewModel(
             viewModelScope.launch {
                 examRepository.getQuestionsBySubject(_subject.value).collect {
                     val questions = it.map { question ->
-                        question.toQuestionUiDto().copy(questionNumber = it.indexOf(question) + 1)
+                        question.toQuestionUiDto()
+                            .copy(questionNumber = it.indexOf(question) + 1)
                     }
                     _questionsUi.addAll(questions)
                 }
@@ -48,11 +49,6 @@ class ExamBySubjectViewModel(
 
     fun getCurrentQuestion(): QuestionUiDto {
         return _currentQuestion.value
-    }
-
-    fun getQuestionsAmount(): Int {
-        _questionsUi.map { it.toQuestionNumberUiDto() }
-        return _questionsUi.size
     }
 
     fun getQuestionsNumbers(): List<QuestionNumberUiDto> {
@@ -88,6 +84,14 @@ class ExamBySubjectViewModel(
             } else {
                 println(next.questionNumber)
             }
+        }
+    }
+
+    fun saveAnswer() {
+        viewModelScope.launch {
+            val answer = currentQuestion.value.toAnswer()
+            val result = examRepository.upsertAnswer(answer)
+            println(result)
         }
     }
 }
