@@ -17,4 +17,8 @@ interface LocalExamDataSource {
     suspend fun getExamCategories(): Flow<List<ExamCategory>>
     suspend fun getQuestionBySubject(subject: String): Flow<List<Question>>
     suspend fun upsertAnswer(answer: Answer): ResultState<AnswerId, DataError.Local>
+//    suspend fun getQuestionsWithAnswers(): Flow<List<QuestionAndAnswer>>
+    suspend fun getQuestionsWithAnswers(): List<QuestionAndAnswer>
+//    suspend fun getQuestionsCountBySubject(category: ExamCategory): Flow<List<QuestionCountBySubject>>
+    suspend fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubject>
 }

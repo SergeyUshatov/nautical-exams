@@ -8,6 +8,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
+import com.sergius.core.domain.exam.ExamSubMode
+import com.sergius.core.domain.exam.SubjectWithStatistics
 import kotlinx.coroutines.launch
 
 class ExamsBySubjectOverviewViewModel(
@@ -16,14 +18,17 @@ class ExamsBySubjectOverviewViewModel(
     var selectedCategory by mutableStateOf(ExamCategory.PER)
         private set
 
+    var selectedSubMode by mutableStateOf(ExamSubMode.ALL_QUESTIONS)
+        private set
+
     var chosenSubject by mutableStateOf("")
         private set
 
     private val _categories = mutableStateListOf<ExamCategory>()
     private val categories: List<ExamCategory> = _categories
 
-    private val _subjects = mutableStateListOf<String>()
-    val subjects: List<String> = _subjects
+    private val _subjectsStats = mutableStateListOf<SubjectWithStatistics>()
+    val subjectsStats: List<SubjectWithStatistics> = _subjectsStats
 
     init {
         getCategories()
@@ -33,6 +38,12 @@ class ExamsBySubjectOverviewViewModel(
     fun setCurrentCategory(category: ExamCategory) {
         viewModelScope.launch {
             selectedCategory = category
+        }
+    }
+
+    fun setCurrentSubMode(mode: ExamSubMode) {
+        viewModelScope.launch {
+            selectedSubMode = mode
         }
     }
 
@@ -53,15 +64,14 @@ class ExamsBySubjectOverviewViewModel(
         return categories
     }
 
-    private fun updateSubjects(): List<String> {
+    private fun updateSubjects(): List<SubjectWithStatistics> {
         viewModelScope.launch {
-            examRepository.getQuestionSubjects(selectedCategory).collect {
-                _subjects.clear()
-                _subjects.addAll(it)
-            }
+            val statistics = examRepository.getQuestionSubjectsWithStatistics(selectedCategory)
+            _subjectsStats.clear()
+            _subjectsStats.addAll(statistics)
         }
 
-        return subjects
+        return subjectsStats
     }
 
     fun setSelectedSubject(subject: String) {

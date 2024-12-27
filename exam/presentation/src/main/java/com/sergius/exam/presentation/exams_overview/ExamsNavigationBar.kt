@@ -53,13 +53,6 @@ fun ExamsNavigationBar(
             onClick = { onAction(BottomNavigationAction.onSimulateTestClick) }
         ),
         BottomNavigationItem(
-            "Statistics",
-            AnalyticsIcon,
-            AnalyticsIcon,
-            false,
-            onClick = { onAction(BottomNavigationAction.onStatisticsClick) }
-        ),
-        BottomNavigationItem(
             "Settings",
             Icons.Filled.Settings,
             Icons.Outlined.Settings,

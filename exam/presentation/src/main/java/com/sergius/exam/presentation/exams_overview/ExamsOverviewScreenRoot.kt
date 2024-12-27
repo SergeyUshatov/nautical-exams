@@ -47,7 +47,6 @@ fun ExamsOverviewScreenRoot(
                 BottomNavigationAction.onHomeClick -> onHomeClick()
                 BottomNavigationAction.onTestBySubjectClick -> onTestBySubjectClick()
                 BottomNavigationAction.onSimulateTestClick -> onSimulateTestClick()
-                BottomNavigationAction.onStatisticsClick -> onStatisticsClick()
                 BottomNavigationAction.onSettingsClick -> onSettingsClick()
                 else -> Unit
             }
