@@ -73,17 +73,9 @@ class ExamBySubjectViewModel(
     }
 
     fun proceedToTheNextQuestion() {
-        val iterator = _questionsUi.iterator()
-        while (iterator.hasNext()) {
-            val next = iterator.next()
-            if (next == _currentQuestion.value) {
-                if (iterator.hasNext()) {
-                    _currentQuestion.value = iterator.next()
-                    break
-                }
-            } else {
-                println(next.questionNumber)
-            }
+        if (!isLastQuestion()) {
+            val currentIndex = _questionsUi.indexOf(currentQuestion.value)
+            _currentQuestion.value = _questionsUi[currentIndex + 1]
         }
     }
 
@@ -93,5 +85,9 @@ class ExamBySubjectViewModel(
             val result = examRepository.upsertAnswer(answer)
             println(result)
         }
+    }
+
+    fun isLastQuestion(): Boolean {
+        return currentQuestion.value.questionNumber == _questionsNumbers.size
     }
 }

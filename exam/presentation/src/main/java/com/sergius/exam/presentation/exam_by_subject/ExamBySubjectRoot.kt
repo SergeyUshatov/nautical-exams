@@ -57,11 +57,12 @@ fun ExamBySubjectRoot(
         subject = subject,
         questionsNumbers = questionsNumbers,
         question = currentQuestion.value,
+        isLastQuestion = viewmodel.isLastQuestion(),
         onAction = { action ->
             when (action) {
                 ExamBySubjectAction.onQuestionOptionClick -> {
-                    val selectedOption = currentQuestion.value.options.first { it.selected }
                     viewmodel.saveAnswer()
+                    val selectedOption = currentQuestion.value.options.first { it.selected }
                     if (selectedOption.isCorrect) {
                         viewmodel.wait {
                             viewmodel.proceedToTheNextQuestion()
@@ -70,7 +71,7 @@ fun ExamBySubjectRoot(
                 }
 
                 ExamBySubjectAction.onNextQuestionClick -> viewmodel.proceedToTheNextQuestion()
-                ExamBySubjectAction.onStopTestClick -> onStopTestClick()
+                ExamBySubjectAction.onCompleteTestClick -> onStopTestClick()
                 else -> Unit
             }
         })
@@ -81,6 +82,7 @@ fun TestBySubject(
     subject: String,
     questionsNumbers: List<QuestionNumberUiDto>,
     question: QuestionUiDto,
+    isLastQuestion: Boolean = false,
     onAction: (ExamBySubjectAction) -> Unit
 ) {
     NauticalExamsScaffold {
@@ -94,7 +96,7 @@ fun TestBySubject(
         ) {
             Spacer(modifier = Modifier.padding(vertical = 16.dp))
             StopExamButton(
-                onClick = { onAction(ExamBySubjectAction.onStopTestClick) }
+                onClick = { onAction(ExamBySubjectAction.onCompleteTestClick) }
             )
 
             ExamTitle(title = subject)
@@ -185,7 +187,9 @@ fun TestBySubject(
 
                                         scope.launch {
                                             mutableScrollAmount += scrollStep
-                                            questionNumbersScrollState.animateScrollTo(mutableScrollAmount)
+                                            questionNumbersScrollState.animateScrollTo(
+                                                mutableScrollAmount
+                                            )
                                         }
                                     }
                                     answered = question.answered
@@ -202,12 +206,18 @@ fun TestBySubject(
             }
 
 
-            if (answered && !isCorrectOptionSelected) {
+            if (answered && !isCorrectOptionSelected || (answered && isLastQuestion)) {
                 NextQuestionButton(
                     modifier = Modifier
                         .weight(0.05f),
-                    text = "Next Question",
-                    onClick = { onAction(ExamBySubjectAction.onNextQuestionClick) }
+                    text = if (isLastQuestion) "Finish Exam" else "Next Question",
+                    onClick = {
+                        if (isLastQuestion) {
+                            onAction(ExamBySubjectAction.onCompleteTestClick)
+                        } else {
+                            onAction(ExamBySubjectAction.onNextQuestionClick)
+                        }
+                    }
                 )
             }
             Spacer(modifier = Modifier.padding(vertical = 24.dp))
