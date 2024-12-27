@@ -6,5 +6,4 @@ sealed interface BottomNavigationAction {
     data object onSimulateTestClick: BottomNavigationAction
     data object onStatisticsClick: BottomNavigationAction
     data object onSettingsClick: BottomNavigationAction
-
 }

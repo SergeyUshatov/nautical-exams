@@ -1,16 +1,20 @@
 package com.sergius.core.database
 
 import android.database.sqlite.SQLiteFullException
+import com.sergius.core.database.dao.AnswerDao
 import com.sergius.core.database.dao.ExamDao
 import com.sergius.core.database.dao.ExamWithQuestionsDao
 import com.sergius.core.database.dao.OptionDao
 import com.sergius.core.database.dao.QuestionDao
 import com.sergius.core.database.dao.QuestionsWithOptionsDao
+import com.sergius.core.database.mappers.toAnswerEntity
 import com.sergius.core.database.mappers.toExam
 import com.sergius.core.database.mappers.toExamEntity
 import com.sergius.core.database.mappers.toQuestion
 import com.sergius.core.database.mappers.toQuestionEntity
 import com.sergius.core.database.mappers.toQuestionOptionEntity
+import com.sergius.core.domain.exam.Answer
+import com.sergius.core.domain.exam.AnswerId
 import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamId
@@ -26,7 +30,8 @@ class RoomLocalExamDataSource(
     private val questionsDao: QuestionDao,
     private val optionDao: OptionDao,
     private val examWithQuestionsDao: ExamWithQuestionsDao,
-    private val questionsWithOptionsDao: QuestionsWithOptionsDao
+    private val questionsWithOptionsDao: QuestionsWithOptionsDao,
+    private val answerDao: AnswerDao,
 ) : LocalExamDataSource {
     override fun getExams(): Flow<List<Exam>> {
         return examDao.getExams()
@@ -87,7 +92,20 @@ class RoomLocalExamDataSource(
         return questionsWithOptionsDao.getQuestionsWithOptions(subject).map {
             it.map { questionWithOptions ->
                 questionWithOptions.toQuestion()
-            }.distinctBy { question -> question.question }
+            }
+        }
+    }
+
+    override suspend fun upsertAnswer(answer: Answer): ResultState<AnswerId, DataError.Local> {
+        return try {
+            val existingAnswer = answerDao.getAnswerByQuestionId(answer.questionId)
+            val entity = existingAnswer?.copy(selectedOption = answer.selectedOption)
+                ?: answer.toAnswerEntity()
+
+            answerDao.upsertAnswer(entity)
+            ResultState.Success(entity.id)
+        } catch (_: SQLiteFullException) {
+            ResultState.Error(DataError.Local.DISK_FULL)
         }
     }
 }

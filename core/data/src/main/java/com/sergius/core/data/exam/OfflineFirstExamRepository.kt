@@ -1,5 +1,6 @@
 package com.sergius.core.data.exam
 
+import com.sergius.core.domain.exam.Answer
 import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
@@ -71,6 +72,7 @@ class OfflineFirstExamRepository(
                     localExamDataSource.upsertExams(result.data).asEmptyDataResult()
                 }.await()
             }
+
             else -> result.asEmptyDataResult()
         }
     }
@@ -90,6 +92,17 @@ class OfflineFirstExamRepository(
     override suspend fun getQuestionsBySubject(subject: String): Flow<List<Question>> {
         return applicationScope.async {
             localExamDataSource.getQuestionBySubject(subject)
+        }.await()
+    }
+
+    override suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError> {
+        return applicationScope.async {
+            val answerId = localExamDataSource.upsertAnswer(answer)
+            if (answerId !is ResultState.Success) {
+                answerId.asEmptyDataResult()
+            } else {
+                ResultState.Success(Unit)
+            }
         }.await()
     }
 }

@@ -61,6 +61,7 @@ fun ExamBySubjectRoot(
             when (action) {
                 ExamBySubjectAction.onQuestionOptionClick -> {
                     val selectedOption = currentQuestion.value.options.first { it.selected }
+                    viewmodel.saveAnswer()
                     if (selectedOption.isCorrect) {
                         viewmodel.wait {
                             viewmodel.proceedToTheNextQuestion()
@@ -232,6 +233,7 @@ fun ExamRunPreview() {
             .toQuestionOptionUiDto()
 
     val question = QuestionUiDto(
+        id = "1",
         questionNumber = 3,
         question = "Question 1 Question 1 Question 1 Question 1 Question 1 Question 1 ",
         options = listOf(

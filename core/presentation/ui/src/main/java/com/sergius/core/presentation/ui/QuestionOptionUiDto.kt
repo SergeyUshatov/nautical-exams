@@ -6,6 +6,7 @@ import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrect
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedIncorrect
 
 data class QuestionOptionUiDto(
+    val id: String,
     val answerOption: AnswerOption,
     val optionText: String,
     val isCorrect: Boolean,

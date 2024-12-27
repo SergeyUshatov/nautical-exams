@@ -1,6 +1,7 @@
 package com.sergius.core.presentation.ui
 
 data class QuestionUiDto(
+    val id: String = "",
     val questionNumber: Int = 0,
     val question: String = "",
     val options: List<QuestionOptionUiDto> = emptyList(),

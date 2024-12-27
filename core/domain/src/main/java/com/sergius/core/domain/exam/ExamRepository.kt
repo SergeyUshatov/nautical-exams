@@ -13,4 +13,5 @@ interface ExamRepository {
     suspend fun getQuestionSubjects(category: ExamCategory): Flow<List<String>>
     suspend fun getExamsCategories(): Flow<List<ExamCategory>>
     suspend fun getQuestionsBySubject(subject: String): Flow<List<Question>>
+    suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError>
 }

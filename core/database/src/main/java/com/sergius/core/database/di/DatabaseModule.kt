@@ -15,7 +15,9 @@ val databaseModule = module {
             androidApplication(),
             ExamDatabase::class.java,
             "exams.db"
-        ).build()
+        )
+            .fallbackToDestructiveMigrationOnDowngrade()
+            .build()
     }
 
     single { get<ExamDatabase>().examDao }
@@ -23,6 +25,7 @@ val databaseModule = module {
     single { get<ExamDatabase>().optionDao }
     single { get<ExamDatabase>().examWithQuestionsDao }
     single { get<ExamDatabase>().questionsWithOptionsDao }
+    single { get<ExamDatabase>().answerDao }
 
     singleOf(::RoomLocalExamDataSource).bind<LocalExamDataSource>()
 }

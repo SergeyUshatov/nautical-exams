@@ -23,6 +23,7 @@ import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.ExamOutlinedButton
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
+import com.sergius.exam.presentation.exams_overview.util.ExamOverviewAction
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -35,7 +36,13 @@ fun ExamsOverviewScreenRoot(
     onSettingsClick: () -> Unit,
 ) {
     ExamsOverviewScreen(
-        onAction = { action ->
+        onExamOverviewAction = { action ->
+            when (action) {
+                ExamOverviewAction.onSyncQuestionsClick -> { viewModel.fetchQuestions() }
+                else -> Unit
+            }
+        },
+        onBottomNavAction = { action ->
             when (action) {
                 BottomNavigationAction.onHomeClick -> onHomeClick()
                 BottomNavigationAction.onTestBySubjectClick -> onTestBySubjectClick()
@@ -50,11 +57,12 @@ fun ExamsOverviewScreenRoot(
 
 @Composable
 fun ExamsOverviewScreen(
-    onAction: (BottomNavigationAction) -> Unit
+    onExamOverviewAction: (ExamOverviewAction) -> Unit,
+    onBottomNavAction: (BottomNavigationAction) -> Unit
 ) {
     NauticalExamsScaffold(
         bottomBar = {
-            ExamsNavigationBar(onAction = onAction)
+            ExamsNavigationBar(onAction = onBottomNavAction)
         }
 
     ) { padding ->
@@ -73,7 +81,7 @@ fun ExamsOverviewScreen(
                 imageVector = Icons.Filled.Home,
                 contentDescription = "Sync Exams",
                 onClick = {
-                    Toast.makeText(context, "Sync Exams", Toast.LENGTH_SHORT).show()
+                    onExamOverviewAction(ExamOverviewAction.onSyncQuestionsClick)
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -108,7 +116,8 @@ fun ExamsOverviewScreen(
 private fun RunOverviewScreenPreview() {
     NauticalExamsTheme {
         ExamsOverviewScreen(
-            onAction = {}
+            onBottomNavAction = {},
+            onExamOverviewAction = {}
         )
     }
 }
