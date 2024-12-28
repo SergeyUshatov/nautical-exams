@@ -2,8 +2,12 @@ package com.sergius.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import com.sergius.core.database.entities.QuestionEntity
+import com.sergius.core.database.entities.QuestionAndAnswerEntity
+import com.sergius.core.database.entities.QuestionCountBySubjectEntity
+import com.sergius.core.domain.exam.ExamCategory
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -23,4 +27,22 @@ interface QuestionDao {
 
     @Query("DELETE FROM QuestionEntity")
     suspend fun deleteAllQuestions()
+
+    @Transaction
+    @Query("SELECT DISTINCT q.id, a.id, a.selectedOption, " +
+            "o.option AS correctOption, q.question, q.subject " +
+            "FROM questionentity q JOIN answerentity a ON q.id = a.questionId " +
+            "JOIN questionoptionentity o ON q.id = o.questionId " +
+            "WHERE o.isCorrect = 1 " +
+            "ORDER BY q.subject, q.id")
+    fun getQuestionsWithAnswers(): List<QuestionAndAnswerEntity>
+
+    @Query("Select q.subject, count(q.question) AS count " +
+            "FROM QuestionEntity q " +
+            "where q.subject in (SELECT DISTINCT q.subject " +
+            "FROM ExamEntity e " +
+            "INNER JOIN QuestionEntity q ON e.id = q.examId " +
+            "WHERE e.category = :category) " +
+            "Group By q.subject")
+    fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubjectEntity>
 }

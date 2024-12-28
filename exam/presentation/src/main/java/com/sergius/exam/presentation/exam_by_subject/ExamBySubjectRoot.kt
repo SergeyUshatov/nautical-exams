@@ -36,10 +36,10 @@ import com.sergius.core.presentation.designsystem.components.QuestionTextBox
 import com.sergius.core.presentation.designsystem.components.StopExamButton
 import com.sergius.core.presentation.ui.QuestionNumberUiDto
 import com.sergius.core.presentation.ui.QuestionUiDto
-import com.sergius.core.presentation.ui.getBackgroundColor
-import com.sergius.core.presentation.ui.questionNumberBackgroundColor
-import com.sergius.core.presentation.ui.questionNumberBorderColor
+import com.sergius.exam.presentation.getBackgroundColor
 import com.sergius.exam.presentation.mappers.toQuestionOptionUiDto
+import com.sergius.exam.presentation.questionNumberBackgroundColor
+import com.sergius.exam.presentation.questionNumberBorderColor
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
@@ -205,7 +205,6 @@ fun TestBySubject(
                 }
             }
 
-
             if (answered && !isCorrectOptionSelected || (answered && isLastQuestion)) {
                 NextQuestionButton(
                     modifier = Modifier
@@ -239,7 +238,7 @@ fun ExamRunPreview() {
     }
 
     val option =
-        QuestionOption(answerOption = AnswerOption.A, optionText = "option 1", isCorrect = true)
+        QuestionOption(id ="test", answerOption = AnswerOption.A, optionText = "option 1", isCorrect = true)
             .toQuestionOptionUiDto()
 
     val question = QuestionUiDto(
@@ -257,10 +256,10 @@ fun ExamRunPreview() {
 
     NauticalExamsTheme {
         TestBySubject(
-            subject = ExamSubject.NAVIGATION_THEORY.name,
+            subject = ExamSubject.NAVIGATION_THEORY.title,
             questionsNumbers = questionNumbers,
             question = question,
-            onAction = {}
+            onAction = {},
         )
     }
 }

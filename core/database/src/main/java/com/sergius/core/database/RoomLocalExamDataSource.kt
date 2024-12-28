@@ -7,10 +7,15 @@ import com.sergius.core.database.dao.ExamWithQuestionsDao
 import com.sergius.core.database.dao.OptionDao
 import com.sergius.core.database.dao.QuestionDao
 import com.sergius.core.database.dao.QuestionsWithOptionsDao
+import com.sergius.core.database.entities.QuestionOptionEntity
+import com.sergius.core.database.entities.QuestionAndAnswerEntity
+import com.sergius.core.database.entities.QuestionCountBySubjectEntity
 import com.sergius.core.database.mappers.toAnswerEntity
 import com.sergius.core.database.mappers.toExam
 import com.sergius.core.database.mappers.toExamEntity
 import com.sergius.core.database.mappers.toQuestion
+import com.sergius.core.database.mappers.toQuestionAndAnswer
+import com.sergius.core.database.mappers.toQuestionCountBySubject
 import com.sergius.core.database.mappers.toQuestionEntity
 import com.sergius.core.database.mappers.toQuestionOptionEntity
 import com.sergius.core.domain.exam.Answer
@@ -20,6 +25,9 @@ import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamId
 import com.sergius.core.domain.exam.LocalExamDataSource
 import com.sergius.core.domain.exam.Question
+import com.sergius.core.domain.exam.QuestionAndAnswer
+import com.sergius.core.domain.exam.QuestionCountBySubject
+import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.ResultState
 import kotlinx.coroutines.flow.Flow
@@ -107,5 +115,15 @@ class RoomLocalExamDataSource(
         } catch (_: SQLiteFullException) {
             ResultState.Error(DataError.Local.DISK_FULL)
         }
+    }
+
+    override suspend fun getQuestionsWithAnswers(): List<QuestionAndAnswer> {
+        return questionsDao.getQuestionsWithAnswers()
+            .map { it.toQuestionAndAnswer() }
+    }
+
+    override suspend fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubject> {
+        return questionsDao.getQuestionsCountBySubject(category)
+            .map { it.toQuestionCountBySubject() }
     }
 }

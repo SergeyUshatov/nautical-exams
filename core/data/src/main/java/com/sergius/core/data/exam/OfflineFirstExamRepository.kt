@@ -6,7 +6,10 @@ import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.LocalExamDataSource
 import com.sergius.core.domain.exam.Question
+import com.sergius.core.domain.exam.QuestionAndAnswer
+import com.sergius.core.domain.exam.QuestionOption
 import com.sergius.core.domain.exam.RemoteExamDataSource
+import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.EmptyResult
 import com.sergius.core.domain.util.ResultState
@@ -14,6 +17,7 @@ import com.sergius.core.domain.util.asEmptyDataResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.asFlow
 
 class OfflineFirstExamRepository(
     private val localExamDataSource: LocalExamDataSource,
@@ -102,6 +106,35 @@ class OfflineFirstExamRepository(
                 answerId.asEmptyDataResult()
             } else {
                 ResultState.Success(Unit)
+            }
+        }.await()
+    }
+
+    override suspend fun getQuestionSubjectsWithStatistics(category: ExamCategory): List<SubjectWithStatistics> {
+        return applicationScope.async {
+            val questionsWithAnswers = localExamDataSource.getQuestionsWithAnswers()
+            val questionsCountBySubject = localExamDataSource.getQuestionsCountBySubject(category)
+
+            questionsCountBySubject.map { questionsBySubject ->
+                val answers: List<QuestionAndAnswer> = questionsWithAnswers.filter {
+                    qa -> qa.question.subject == questionsBySubject.subject
+                }
+
+                val correctAnswers = answers.filter { answer ->
+                    answer.answer.selectedOption == answer.options.find { o -> o.isCorrect }?.answerOption
+                }
+
+                val incorrectAnswers = answers.filterNot { answer ->
+                    answer.answer.selectedOption == answer.options.find { o -> o.isCorrect }?.answerOption
+                }
+
+                SubjectWithStatistics(
+                    id = "",
+                    subject = questionsBySubject.subject,
+                    totalQuestions = questionsBySubject.count,
+                    correctAnswers = correctAnswers.size,
+                    incorrectAnswers = incorrectAnswers.size
+                )
             }
         }.await()
     }

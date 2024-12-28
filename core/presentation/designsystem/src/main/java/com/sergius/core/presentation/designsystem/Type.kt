@@ -36,7 +36,7 @@ val Typography = Typography(
         fontWeight = FontWeight.Companion.Normal,
         fontSize = 12.sp,
         lineHeight = 20.sp,
-        color = NauticalExamsGray
+        color = NauticalExamsBlack
     ),
     bodyMedium = TextStyle(
         fontFamily = Poppins,
