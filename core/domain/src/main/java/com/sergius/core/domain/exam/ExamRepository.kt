@@ -15,4 +15,5 @@ interface ExamRepository {
     suspend fun getQuestionsBySubject(subject: String): Flow<List<Question>>
     suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError>
     suspend fun getQuestionSubjectsWithStatistics(category: ExamCategory): List<SubjectWithStatistics>
+    suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: String): Flow<List<Question>>
 }

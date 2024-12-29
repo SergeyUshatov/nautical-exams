@@ -17,7 +17,7 @@ import com.sergius.core.domain.util.asEmptyDataResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.map
 
 class OfflineFirstExamRepository(
     private val localExamDataSource: LocalExamDataSource,
@@ -99,6 +99,22 @@ class OfflineFirstExamRepository(
         }.await()
     }
 
+    override suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: String): Flow<List<Question>> {
+        return applicationScope.async {
+            val questionBySubject = localExamDataSource.getQuestionBySubject(subject)
+            val questionsWithAnswers = localExamDataSource.getQuestionsWithAnswers()
+            val correctlyAnsweredQuestionIds = questionsWithAnswers
+                .filter {
+                    val correctOption = it.options.find { o -> o.isCorrect }?.answerOption
+                    it.question.subject == subject && it.answer.selectedOption == correctOption
+                }.map { it.question.id }
+
+            questionBySubject.map {
+                it.filterNot { q -> correctlyAnsweredQuestionIds.contains(q.id) }
+            }
+        }.await()
+    }
+
     override suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError> {
         return applicationScope.async {
             val answerId = localExamDataSource.upsertAnswer(answer)
@@ -116,8 +132,8 @@ class OfflineFirstExamRepository(
             val questionsCountBySubject = localExamDataSource.getQuestionsCountBySubject(category)
 
             questionsCountBySubject.map { questionsBySubject ->
-                val answers: List<QuestionAndAnswer> = questionsWithAnswers.filter {
-                    qa -> qa.question.subject == questionsBySubject.subject
+                val answers: List<QuestionAndAnswer> = questionsWithAnswers.filter { qa ->
+                    qa.question.subject == questionsBySubject.subject
                 }
 
                 val correctAnswers = answers.filter { answer ->

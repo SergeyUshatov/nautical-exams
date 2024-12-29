@@ -47,8 +47,10 @@ import org.koin.androidx.compose.koinViewModel
 fun ExamBySubjectRoot(
     viewmodel: ExamBySubjectViewModel = koinViewModel(),
     subject: String,
+    mode: String,
     onStopTestClick: () -> Unit
 ) {
+    viewmodel.updateMode(mode)
     viewmodel.updateSubject(subject)
     val currentQuestion = viewmodel.currentQuestion.collectAsStateWithLifecycle()
     val questionsNumbers = viewmodel.getQuestionsNumbers()

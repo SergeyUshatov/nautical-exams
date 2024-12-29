@@ -38,7 +38,7 @@ fun TestBySubjectRoot(
     onTestBySubjectClick: () -> Unit,
     onSimulateTestClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    onSubjectClick: (String) -> Unit
+    onSubjectClick: (String, String) -> Unit
 ) {
     val categories = viewModel.getCategories().map {
         ExamCategoryUi(
@@ -70,7 +70,7 @@ fun TestBySubjectRoot(
         subModes = subModes,
         onAction = { action ->
             when (action) {
-                ExamBySubjectOverviewAction.onSubjectClick -> onSubjectClick(viewModel.chosenSubject)
+                ExamBySubjectOverviewAction.onSubjectClick -> onSubjectClick(viewModel.chosenSubject, viewModel.selectedSubMode.name)
                 ExamBySubjectOverviewAction.onCategoryClick -> viewModel.fetchCurrentCategorySubjects()
                 ExamBySubjectOverviewAction.onSubModeClick -> {
                     Toast.makeText(context, viewModel.selectedSubMode.mode, Toast.LENGTH_SHORT).show()
