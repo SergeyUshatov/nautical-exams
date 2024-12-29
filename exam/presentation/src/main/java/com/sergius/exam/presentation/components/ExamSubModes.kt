@@ -1,4 +1,4 @@
-package com.sergius.exam.presentation.exam_by_subject.components
+package com.sergius.exam.presentation.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -13,30 +13,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.sergius.exam.domain.ExamCategoryUi
+import com.sergius.exam.domain.ExamSubModeUi
 import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOverviewAction
 
 @Composable
-fun ExamCategories(
-    categories: List<ExamCategoryUi>,
+fun ExamSubModes(
+    subModes: List<ExamSubModeUi>,
     onAction: (ExamBySubjectOverviewAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyRow(
-        modifier = modifier
-            .padding(horizontal = 8.dp)
-            .fillMaxWidth(),
+    LazyRow(modifier = modifier
+        .fillMaxWidth(),
         horizontalArrangement = Arrangement.Center
     ) {
-        items(categories) { item ->
+        items(subModes) { item ->
             OutlinedButton(
                 onClick = {
                     item.onClick()
-                    onAction(ExamBySubjectOverviewAction.onCategoryClick)
+                    onAction(ExamBySubjectOverviewAction.onSubModeClick)
                 },
                 modifier = Modifier
                     .padding(horizontal = 4.dp),
-                border = if (item.selected) {
+                border =
+                if (item.selected) {
                     BorderStroke(width = 1.dp, color = Color.Green)
                 } else {
                     BorderStroke(
@@ -45,7 +44,7 @@ fun ExamCategories(
                     )
                 }
             ) {
-                Text(text = item.category.name, color = MaterialTheme.colorScheme.primary)
+                Text(text = item.mode.mode, color = MaterialTheme.colorScheme.primary)
             }
         }
     }

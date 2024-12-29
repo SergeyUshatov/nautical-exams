@@ -11,9 +11,10 @@ interface ExamRepository {
     suspend fun deleteExam(id: String)
     suspend fun getQuestions(): EmptyResult<DataError>
     suspend fun getQuestionSubjects(category: ExamCategory): Flow<List<String>>
-    suspend fun getExamsCategories(): Flow<List<ExamCategory>>
-    suspend fun getQuestionsBySubject(subject: String): Flow<List<Question>>
+    suspend fun getExamsCategories(): List<ExamCategory>
+    suspend fun getQuestionsBySubject(subject: String): List<Question>
+    suspend fun getExamQuestionsBySubject(subject: ExamSubject): List<Question>
     suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError>
     suspend fun getQuestionSubjectsWithStatistics(category: ExamCategory): List<SubjectWithStatistics>
-    suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: String): Flow<List<Question>>
+    suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: String): List<Question>
 }

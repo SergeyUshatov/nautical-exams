@@ -19,7 +19,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.style.TextAlign
-import com.sergius.core.presentation.designsystem.AnalyticsIcon
 import com.sergius.exam.presentation.exams_overview.util.BottomNavigationItem
 import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
 
@@ -43,14 +42,14 @@ fun ExamsNavigationBar(
             Icons.Filled.Email,
             Icons.Outlined.Email,
             false,
-            onClick = { onAction(BottomNavigationAction.onTestBySubjectClick) }
+            onClick = { onAction(BottomNavigationAction.onExamBySubjectClick) }
         ),
         BottomNavigationItem(
             "Simulate Test",
             Icons.Filled.Email,
             Icons.Outlined.Email,
             false,
-            onClick = { onAction(BottomNavigationAction.onSimulateTestClick) }
+            onClick = { onAction(BottomNavigationAction.onSimulateExamClick) }
         ),
         BottomNavigationItem(
             "Settings",

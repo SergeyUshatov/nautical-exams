@@ -25,6 +25,7 @@ class ExamBySubjectViewModel(
     private val _questionsUi = mutableStateListOf<QuestionUiDto>()
 
     private val _questionsNumbers = mutableStateListOf<QuestionNumberUiDto>()
+    val questionsNumbers: List<QuestionNumberUiDto> = _questionsNumbers
 
     private val _currentQuestion = MutableStateFlow(QuestionUiDto())
     val currentQuestion = _currentQuestion.asStateFlow()
@@ -38,13 +39,15 @@ class ExamBySubjectViewModel(
                     examRepository.getUnansweredAndIncorrectQuestionsBySubject(_subject.value)
                 }
 
-                questionsBySubject.collect {
-                    val questions = it.map { question ->
-                        question.toQuestionUiDto()
-                            .copy(questionNumber = it.indexOf(question) + 1)
-                    }
-                    _questionsUi.addAll(questions)
+                val questionsUi = questionsBySubject.map {
+                    it.toQuestionUiDto().copy(questionNumber = questionsBySubject.indexOf(it) + 1)
                 }
+                val numbers = questionsUi.map { it.toQuestionNumberUiDto() }
+                _questionsUi.clear()
+                _questionsUi.addAll(questionsUi)
+                _questionsNumbers.clear()
+                _questionsNumbers.addAll(numbers)
+
             }
         }
 
@@ -59,17 +62,8 @@ class ExamBySubjectViewModel(
         return _currentQuestion.value
     }
 
-    fun getQuestionsNumbers(): List<QuestionNumberUiDto> {
-        if (_questionsNumbers.isEmpty()) {
-            val map = _questionsUi.map { it.toQuestionNumberUiDto() }
-            _questionsNumbers.addAll(map)
-        }
-
-        return _questionsNumbers
-    }
-
-    fun updateSubject(string: String) {
-        _subject.value = string
+    fun updateSubject(subject: String) {
+        _subject.value = subject
         getQuestionsBySubjectAndMode()
     }
 
@@ -90,8 +84,7 @@ class ExamBySubjectViewModel(
     fun saveAnswer() {
         viewModelScope.launch {
             val answer = currentQuestion.value.toAnswer()
-            val result = examRepository.upsertAnswer(answer)
-            println(result)
+            examRepository.upsertAnswer(answer)
         }
     }
 

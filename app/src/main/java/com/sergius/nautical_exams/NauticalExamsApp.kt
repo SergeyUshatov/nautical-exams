@@ -7,6 +7,8 @@ import com.sergius.exam.network.di.networkModule
 import com.sergius.exam.presentation.exam_by_subject.di.examBySubjectModule
 import com.sergius.exam.presentation.exams_by_subject_overview.di.examsBySubjectOverviewModule
 import com.sergius.exam.presentation.exams_overview.di.examsOverViewModule
+import com.sergius.exam.presentation.simulate_exam.di.simulateExamModule
+import com.sergius.exam.presentation.simulate_exam_overview.di.simulateExamOverviewModule
 import com.sergius.nautical_exams.di.appModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -36,6 +38,8 @@ class NauticalExamsApp: Application() {
                 examsOverViewModule,
                 examsBySubjectOverviewModule,
                 examBySubjectModule,
+                simulateExamOverviewModule,
+                simulateExamModule,
             )
         }
     }

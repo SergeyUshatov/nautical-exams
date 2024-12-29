@@ -14,11 +14,10 @@ interface LocalExamDataSource {
     suspend fun deleteExam(id: String)
     suspend fun deleteAllExams()
     suspend fun getQuestionSubjects(category: ExamCategory): Flow<List<String>>
-    suspend fun getExamCategories(): Flow<List<ExamCategory>>
-    suspend fun getQuestionBySubject(subject: String): Flow<List<Question>>
+    suspend fun getExamCategories(): List<ExamCategory>
+    fun getQuestionsBySubject(subject: String): List<Question>
+    fun getQuestionsBySubject(subject: String, limit: Int): List<Question>
     suspend fun upsertAnswer(answer: Answer): ResultState<AnswerId, DataError.Local>
-//    suspend fun getQuestionsWithAnswers(): Flow<List<QuestionAndAnswer>>
     suspend fun getQuestionsWithAnswers(): List<QuestionAndAnswer>
-//    suspend fun getQuestionsCountBySubject(category: ExamCategory): Flow<List<QuestionCountBySubject>>
     suspend fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubject>
 }

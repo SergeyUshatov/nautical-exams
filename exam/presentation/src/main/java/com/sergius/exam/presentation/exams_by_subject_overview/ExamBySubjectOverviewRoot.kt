@@ -1,6 +1,5 @@
 package com.sergius.exam.presentation.exams_by_subject_overview
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -12,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.ExamCategory
@@ -24,23 +22,23 @@ import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffo
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubModeUi
 import com.sergius.exam.domain.ExamSubjectUi
-import com.sergius.exam.presentation.exam_by_subject.components.CategorySubjects
-import com.sergius.exam.presentation.exam_by_subject.components.ExamCategories
-import com.sergius.exam.presentation.exam_by_subject.components.ExamSubModes
+import com.sergius.exam.presentation.components.CategorySubjects
+import com.sergius.exam.presentation.components.ExamCategories
+import com.sergius.exam.presentation.components.ExamSubModes
 import com.sergius.exam.presentation.exams_overview.ExamsNavigationBar
 import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun TestBySubjectRoot(
+fun ExamBySubjectOverviewRoot(
     viewModel: ExamsBySubjectOverviewViewModel = koinViewModel(),
     onHomeClick: () -> Unit,
-    onTestBySubjectClick: () -> Unit,
-    onSimulateTestClick: () -> Unit,
+    onExamBySubjectClick: () -> Unit,
+    onSimulateExamClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onSubjectClick: (String, String) -> Unit
 ) {
-    val categories = viewModel.getCategories().map {
+    val categories = viewModel.categories.map {
         ExamCategoryUi(
             category = it,
             selected = it == viewModel.selectedCategory,
@@ -48,7 +46,6 @@ fun TestBySubjectRoot(
         )
     }.toList()
 
-    val context = LocalContext.current
     val subModes = ExamSubMode.entries.map {
         ExamSubModeUi(
             mode = it,
@@ -64,7 +61,7 @@ fun TestBySubjectRoot(
         )
     }
 
-    TestBySubject(
+    ExamBySubjectOverview(
         subjects = subjects,
         categories = categories,
         subModes = subModes,
@@ -72,17 +69,14 @@ fun TestBySubjectRoot(
             when (action) {
                 ExamBySubjectOverviewAction.onSubjectClick -> onSubjectClick(viewModel.chosenSubject, viewModel.selectedSubMode.name)
                 ExamBySubjectOverviewAction.onCategoryClick -> viewModel.fetchCurrentCategorySubjects()
-                ExamBySubjectOverviewAction.onSubModeClick -> {
-                    Toast.makeText(context, viewModel.selectedSubMode.mode, Toast.LENGTH_SHORT).show()
-                }
                 else -> Unit
             }
         },
         onNavAction = { action ->
             when (action) {
                 BottomNavigationAction.onHomeClick -> onHomeClick()
-                BottomNavigationAction.onTestBySubjectClick -> onTestBySubjectClick()
-                BottomNavigationAction.onSimulateTestClick -> onSimulateTestClick()
+                BottomNavigationAction.onExamBySubjectClick -> onExamBySubjectClick()
+                BottomNavigationAction.onSimulateExamClick -> onSimulateExamClick()
                 BottomNavigationAction.onSettingsClick -> onSettingsClick()
                 else -> Unit
             }
@@ -90,7 +84,7 @@ fun TestBySubjectRoot(
 }
 
 @Composable
-fun TestBySubject(
+fun ExamBySubjectOverview(
     subjects: List<ExamSubjectUi>,
     categories: List<ExamCategoryUi>,
     subModes: List<ExamSubModeUi>,
@@ -175,7 +169,7 @@ private fun RunOverviewScreenPreview() {
     }
 
     NauticalExamsTheme {
-        TestBySubject(
+        ExamBySubjectOverview(
             subjects = subjects,
             categories = categories,
             subModes = subModes,

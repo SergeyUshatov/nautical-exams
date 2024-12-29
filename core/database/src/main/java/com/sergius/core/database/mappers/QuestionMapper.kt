@@ -30,7 +30,6 @@ fun QuestionWithOptions.toQuestion(): Question {
         question = question.question,
         subject = question.subject,
         examId = question.examId,
-        options = options.map { it.toQuestionOption() }
-            .distinctBy { Triple(it.answerOption, it.optionText, it.isCorrect) }
+        options = options.map { it.toQuestionOption() }.shuffled()
     )
 }

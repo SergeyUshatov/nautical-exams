@@ -1,0 +1,120 @@
+package com.sergius.exam.presentation.simulate_exam
+
+import androidx.compose.runtime.mutableStateListOf
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamRepository
+import com.sergius.core.domain.exam.ExamSubject
+import com.sergius.core.presentation.ui.QuestionNumberUiDto
+import com.sergius.core.presentation.ui.QuestionUiDto
+import com.sergius.exam.presentation.mappers.toAnswer
+import com.sergius.exam.presentation.mappers.toQuestionNumberUiDto
+import com.sergius.exam.presentation.mappers.toQuestionUiDto
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+class SimulateExamViewModel(
+    private val examRepository: ExamRepository
+) : ViewModel() {
+
+    private val _category = MutableStateFlow(ExamCategory.PER)
+    private val _questionsUi = mutableStateListOf<QuestionUiDto>()
+    private val _questionsNumbers = mutableStateListOf<QuestionNumberUiDto>()
+    val questionsNumbers: List<QuestionNumberUiDto> = _questionsNumbers
+
+    private val _currentQuestion = MutableStateFlow(QuestionUiDto())
+    val currentQuestion = _currentQuestion.asStateFlow()
+
+    fun isLastQuestion(): Boolean {
+        return currentQuestion.value.questionNumber == _questionsNumbers.size
+    }
+
+    fun updateCategory(category: String) {
+        _category.value = ExamCategory.valueOf(category)
+        getExamQuestions()
+    }
+
+    fun saveAnswer() {
+        viewModelScope.launch {
+            val answer = currentQuestion.value.toAnswer()
+            examRepository.upsertAnswer(answer)
+        }
+    }
+
+    fun wait(timeToWait: Long = 1000, postWait: () -> Unit) {
+        viewModelScope.launch {
+            delay(timeToWait)
+            postWait()
+        }
+    }
+
+    fun proceedToTheNextQuestion() {
+        if (!isLastQuestion()) {
+            val currentIndex = _questionsUi.indexOf(currentQuestion.value)
+            _currentQuestion.value = _questionsUi[currentIndex + 1]
+        }
+    }
+
+    private fun getExamQuestions(): List<QuestionUiDto> {
+        if (_questionsUi.isEmpty()) {
+            viewModelScope.launch {
+                val questions = when (_category.value) {
+                    ExamCategory.PNB -> {
+                        examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_MOORING_AND_ANCHORING_ELEMENTS) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_SAFETY_AT_SEA_SEA) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_LEGISLATION) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_REGULATIONS) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_INTERNATIONAL_REGULATIONS_PREVENTING_COLLISIONS)
+                    }
+
+                    ExamCategory.PER -> {
+                        examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_MOORING_AND_ANCHORING_ELEMENTS) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_SAFETY_AT_SEA_SEA) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_LEGISLATION) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_REGULATIONS) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_INTERNATIONAL_REGULATIONS_PREVENTING_COLLISIONS) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_MANEUVERING_AND_NAVIGATION) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_EMERGENCIES_AT_SEA) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_METEOROLOGY) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_NAVIGATION_THEORY) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_NAVIGATION_CHART)
+                    }
+
+                    ExamCategory.PY -> {
+                        examRepository.getExamQuestionsBySubject(ExamSubject.PY_CY_SAFETY_AT_SEA) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PY_CY_METEOROLOGY) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PY_NAVIGATION_THEORY) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PY_NAVIGATION_CHART)
+                    }
+
+                    ExamCategory.CY -> {
+                        examRepository.getExamQuestionsBySubject(ExamSubject.PY_CY_SAFETY_AT_SEA) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PY_CY_METEOROLOGY) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.CY_NAVIGATION_CALCULATIONS) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.CY_ENGLISH)
+                    }
+                }
+
+                var index = 0
+                val questionsUi = questions.map { it.toQuestionUiDto().copy(questionNumber = ++index) }
+                val numbers = questionsUi.map { it.toQuestionNumberUiDto() }
+                _questionsUi.clear()
+                _questionsUi.addAll(questionsUi)
+                _questionsNumbers.clear()
+                _questionsNumbers.addAll(numbers)
+            }
+        }
+
+        if (_questionsUi.isNotEmpty() && _currentQuestion.value.questionNumber == 0) {
+            _currentQuestion.value = _questionsUi.first()
+        }
+
+        return _questionsUi
+    }
+
+}
