@@ -73,10 +73,9 @@ private fun NavGraphBuilder.testBySubjectGraph(navController: NavHostController)
                 },
                 onTestBySubjectClick = { },
                 onSimulateTestClick = { },
-                onStatisticsClick = { },
                 onSettingsClick = { },
-                onSubjectClick = { subject ->
-                    navController.navigate("${NavScreen.ExamBySubjectOverview.route}/$subject") {
+                onSubjectClick = { subject, mode ->
+                    navController.navigate("${NavScreen.ExamBySubjectOverview.route}/$subject/$mode") {
                         popUpTo(NavScreen.TestBySubject.route)
                     }
                 },
@@ -91,12 +90,17 @@ private fun NavGraphBuilder.examRun(navController: NavHostController) {
         route = NavScreen.ExamBySubject.route
     ) {
         composable(
-            route = "${NavScreen.ExamBySubjectOverview.route}/{subject}",
-            arguments = listOf(navArgument("subject") { type = NavType.StringType })
+            route = "${NavScreen.ExamBySubjectOverview.route}/{subject}/{mode}",
+            arguments = listOf(
+                navArgument("subject") { type = NavType.StringType },
+                navArgument("mode") { type = NavType.StringType }
+            )
         ) {
             val subject = it.arguments?.getString("subject") ?: ""
+            val mode = it.arguments?.getString("mode") ?: ""
             ExamBySubjectRoot(
                 subject = subject,
+                mode = mode,
                 onStopTestClick = {
                     navController.navigate(NavScreen.TestBySubject.route)
                 }

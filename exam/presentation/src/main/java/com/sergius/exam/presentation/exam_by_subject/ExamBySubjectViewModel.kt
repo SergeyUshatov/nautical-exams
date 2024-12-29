@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sergius.core.domain.exam.ExamRepository
+import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.presentation.ui.QuestionNumberUiDto
 import com.sergius.core.presentation.ui.QuestionUiDto
 import com.sergius.exam.presentation.mappers.toAnswer
@@ -19,6 +20,7 @@ class ExamBySubjectViewModel(
 ) : ViewModel() {
 
     private val _subject = MutableStateFlow("")
+    private val _mode = MutableStateFlow(ExamSubMode.ALL_QUESTIONS)
 
     private val _questionsUi = mutableStateListOf<QuestionUiDto>()
 
@@ -27,10 +29,16 @@ class ExamBySubjectViewModel(
     private val _currentQuestion = MutableStateFlow(QuestionUiDto())
     val currentQuestion = _currentQuestion.asStateFlow()
 
-    fun getQuestionsBySubject(): List<QuestionUiDto> {
+    private fun getQuestionsBySubjectAndMode(): List<QuestionUiDto> {
         if (_questionsUi.isEmpty() && _subject.value.isNotEmpty()) {
             viewModelScope.launch {
-                examRepository.getQuestionsBySubject(_subject.value).collect {
+                val questionsBySubject = if (_mode.value == ExamSubMode.ALL_QUESTIONS) {
+                    examRepository.getQuestionsBySubject(_subject.value)
+                } else {
+                    examRepository.getUnansweredAndIncorrectQuestionsBySubject(_subject.value)
+                }
+
+                questionsBySubject.collect {
                     val questions = it.map { question ->
                         question.toQuestionUiDto()
                             .copy(questionNumber = it.indexOf(question) + 1)
@@ -62,7 +70,7 @@ class ExamBySubjectViewModel(
 
     fun updateSubject(string: String) {
         _subject.value = string
-        getQuestionsBySubject()
+        getQuestionsBySubjectAndMode()
     }
 
     fun wait(timeToWait: Long = 1000, postWait: () -> Unit) {
@@ -89,5 +97,9 @@ class ExamBySubjectViewModel(
 
     fun isLastQuestion(): Boolean {
         return currentQuestion.value.questionNumber == _questionsNumbers.size
+    }
+
+    fun updateMode(mode: String) {
+        _mode.value = ExamSubMode.valueOf(mode)
     }
 }
