@@ -23,24 +23,13 @@ class ExamsOverviewViewModel(
     var selectedCategory by mutableStateOf(ExamCategory.PER)
         private set
 
-    private val _categories = mutableStateListOf<ExamCategory>()
+    private val _categories = ExamCategory.allCategories
 
     private val _subjectsStats = mutableStateListOf<SubjectWithStatistics>()
     val subjectsStats: List<SubjectWithStatistics> = _subjectsStats
 
     init {
-        initCategories()
         updateSubjects()
-    }
-
-    private fun initCategories() {
-        viewModelScope.launch {
-            _categories.addAll(listOf(ExamCategory.PNB, ExamCategory.PER, ExamCategory.PY, ExamCategory.CY))
-        }
-    }
-
-    fun onAction(action: BottomNavigationAction) {
-
     }
 
     fun getCategoriesUi(): List<ExamCategoryUi> {

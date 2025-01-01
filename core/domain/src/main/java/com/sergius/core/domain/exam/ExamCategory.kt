@@ -4,5 +4,9 @@ enum class ExamCategory {
     PNB,
     PER,
     PY,
-    CY,
+    CY;
+
+    companion object {
+        val allCategories = listOf(PNB, PER, PY, CY)
+    }
 }
