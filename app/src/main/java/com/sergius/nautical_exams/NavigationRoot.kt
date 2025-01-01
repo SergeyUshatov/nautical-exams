@@ -1,6 +1,8 @@
 package com.sergius.nautical_exams
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -9,8 +11,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.sergius.exam.presentation.exam_by_subject.ExamBySubjectRoot
-import com.sergius.exam.presentation.exams_by_subject_overview.TestBySubjectRoot
+import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOverviewRoot
 import com.sergius.exam.presentation.exams_overview.ExamsOverviewScreenRoot
+import com.sergius.exam.presentation.simulate_exam.SimulateExamRoot
+import com.sergius.exam.presentation.simulate_exam_overview.SimulateExamOverviewRoot
 
 @Composable
 fun NavigationRoot(
@@ -26,7 +30,7 @@ fun NavigationRoot(
         // add here new routes
         mainOverView(navController)
         testBySubjectGraph(navController)
-        examRun(navController)
+        simulateExam(navController)
     }
 }
 
@@ -36,20 +40,31 @@ private fun NavGraphBuilder.mainOverView(navController: NavHostController) {
         route = NavScreen.Start.route
     ) {
         composable(route = NavScreen.ExamsOverview.route) {
+            val context = LocalContext.current
             ExamsOverviewScreenRoot(
                 onHomeClick = { },
-                onTestBySubjectClick = {
-                    navController.navigate(NavScreen.TestBySubject.route) {
-                        popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
+                onExamBySubjectClick = {
+                        navController.navigate(NavScreen.ExamBySubject.route) {
+                            this.popUpTo(NavScreen.ExamsOverview.route) {
+                                inclusive = true
+                                saveState = true
+                            }
+                            restoreState = true
                         }
-                        restoreState = true
-                    }
                 },
-                onSimulateTestClick = { navController.navigate(NavScreen.SimulateTest.route) },
-                onStatisticsClick = { navController.navigate(NavScreen.StatisticsOverview.route) },
-                onSettingsClick = { navController.navigate(NavScreen.StatisticsOverview.route) },
+                onSimulateExamClick = {
+                        navController.navigate(NavScreen.SimulateExam.route) {
+                            this.popUpTo(NavScreen.ExamsOverview.route) {
+                                inclusive = true
+                                saveState = true
+                            }
+                            restoreState = true
+                        }
+                },
+                onSettingsClick = {
+                    Toast.makeText(context, "Settings Coming soon", Toast.LENGTH_SHORT).show()
+//                    navController.navigate(NavScreen.SimulateExamOverView.route)
+                },
             )
         }
     }
@@ -57,40 +72,48 @@ private fun NavGraphBuilder.mainOverView(navController: NavHostController) {
 
 private fun NavGraphBuilder.testBySubjectGraph(navController: NavHostController) {
     navigation(
-        startDestination = NavScreen.TestBySubjectOverview.route,
-        route = NavScreen.TestBySubject.route
+        startDestination = NavScreen.ExamBySubjectOverview.route,
+        route = NavScreen.ExamBySubject.route
     ) {
-        composable(route = NavScreen.TestBySubjectOverview.route) {
-            TestBySubjectRoot(
+        composable(route = NavScreen.ExamBySubjectOverview.route) {
+            val context = LocalContext.current
+            ExamBySubjectOverviewRoot(
                 onHomeClick = {
-                    navController.navigate(NavScreen.ExamsOverview.route) {
-                        popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
+
+                        navController.navigate(NavScreen.ExamsOverview.route) {
+                            this.popUpTo(NavScreen.ExamsOverview.route) {
+                                inclusive = true
+                                saveState = true
+                            }
+                            restoreState = true
                         }
-                        restoreState = true
-                    }
+
                 },
-                onTestBySubjectClick = { },
-                onSimulateTestClick = { },
-                onSettingsClick = { },
+                onExamBySubjectClick = { },
+                onSimulateExamClick = {
+
+                        navController.navigate(NavScreen.SimulateExam.route) {
+                            this.popUpTo(NavScreen.ExamsOverview.route) {
+                                inclusive = true
+                                saveState = true
+                            }
+                            restoreState = true
+                        }
+
+                },
+                onSettingsClick = {
+                    Toast.makeText(context, "Settings Coming soon", Toast.LENGTH_SHORT).show()
+                },
                 onSubjectClick = { subject, mode ->
-                    navController.navigate("${NavScreen.ExamBySubjectOverview.route}/$subject/$mode") {
-                        popUpTo(NavScreen.TestBySubject.route)
+                    navController.navigate("${NavScreen.ExamBySubject.route}/$subject/$mode") {
+                        popUpTo(NavScreen.ExamsOverview.route)
                     }
                 },
             )
         }
-    }
-}
 
-private fun NavGraphBuilder.examRun(navController: NavHostController) {
-    navigation(
-        startDestination = NavScreen.ExamBySubjectOverview.route,
-        route = NavScreen.ExamBySubject.route
-    ) {
         composable(
-            route = "${NavScreen.ExamBySubjectOverview.route}/{subject}/{mode}",
+            route = "${NavScreen.ExamBySubject.route}/{subject}/{mode}",
             arguments = listOf(
                 navArgument("subject") { type = NavType.StringType },
                 navArgument("mode") { type = NavType.StringType }
@@ -101,8 +124,65 @@ private fun NavGraphBuilder.examRun(navController: NavHostController) {
             ExamBySubjectRoot(
                 subject = subject,
                 mode = mode,
-                onStopTestClick = {
-                    navController.navigate(NavScreen.TestBySubject.route)
+                onCompleteExamClick = {
+                    navController.navigate(NavScreen.ExamBySubjectOverview.route)
+                }
+            )
+        }
+    }
+}
+
+private fun NavGraphBuilder.simulateExam(navController: NavHostController) {
+    navigation(
+        startDestination = NavScreen.SimulateExamOverView.route,
+        route = NavScreen.SimulateExam.route
+    ) {
+        composable(route = NavScreen.SimulateExamOverView.route) {
+            val context = LocalContext.current
+            SimulateExamOverviewRoot(
+                onHomeClick = {
+                        navController.navigate(NavScreen.ExamsOverview.route) {
+                            this.popUpTo(NavScreen.ExamsOverview.route) {
+                                inclusive = true
+                                saveState = true
+                            }
+                            restoreState = true
+                        }
+
+                },
+                onExamBySubjectClick = {
+                        navController.navigate(NavScreen.ExamBySubjectOverview.route) {
+                            this.popUpTo(NavScreen.ExamsOverview.route) {
+                                inclusive = true
+                                saveState = true
+                            }
+                            restoreState = true
+                        }
+
+                },
+                onSimulateExamClick = { },
+                onSettingsClick = {
+                    Toast.makeText(context, "Settings Coming soon", Toast.LENGTH_SHORT).show()
+                },
+                onStartClick = { category ->
+                    navController.navigate("${NavScreen.SimulateExam.route}/$category") {
+                        popUpTo(NavScreen.ExamsOverview.route)
+                    }
+                }
+            )
+        }
+
+        composable(
+            route = "${NavScreen.SimulateExam.route}/{category}",
+            arguments = listOf(
+                navArgument("category") { type = NavType.StringType }
+            )
+        ) {
+            val category = it.arguments?.getString("category") ?: ""
+            SimulateExamRoot(
+                category = category,
+                onCompleteExamClick = {
+                    navController.navigate(NavScreen.SimulateExamOverView.route)
                 }
             )
         }

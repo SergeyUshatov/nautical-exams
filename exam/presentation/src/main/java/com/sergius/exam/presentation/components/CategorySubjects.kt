@@ -1,4 +1,4 @@
-package com.sergius.exam.presentation.exam_by_subject.components
+package com.sergius.exam.presentation.components
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth

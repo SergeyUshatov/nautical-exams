@@ -30,9 +30,8 @@ import org.koin.androidx.compose.koinViewModel
 fun ExamsOverviewScreenRoot(
     viewModel: ExamsOverviewViewModel = koinViewModel(),
     onHomeClick: () -> Unit,
-    onTestBySubjectClick: () -> Unit,
-    onSimulateTestClick: () -> Unit,
-    onStatisticsClick: () -> Unit,
+    onExamBySubjectClick: () -> Unit,
+    onSimulateExamClick: () -> Unit,
     onSettingsClick: () -> Unit,
 ) {
     ExamsOverviewScreen(
@@ -45,8 +44,8 @@ fun ExamsOverviewScreenRoot(
         onBottomNavAction = { action ->
             when (action) {
                 BottomNavigationAction.onHomeClick -> onHomeClick()
-                BottomNavigationAction.onTestBySubjectClick -> onTestBySubjectClick()
-                BottomNavigationAction.onSimulateTestClick -> onSimulateTestClick()
+                BottomNavigationAction.onExamBySubjectClick -> onExamBySubjectClick()
+                BottomNavigationAction.onSimulateExamClick -> onSimulateExamClick()
                 BottomNavigationAction.onSettingsClick -> onSettingsClick()
                 else -> Unit
             }

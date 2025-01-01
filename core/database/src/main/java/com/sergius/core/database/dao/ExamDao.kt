@@ -7,6 +7,7 @@ import androidx.room.Upsert
 import com.sergius.core.database.entities.ExamEntity
 import com.sergius.core.domain.exam.ExamCategory
 import kotlinx.coroutines.flow.Flow
+import java.time.Month
 
 @Dao
 interface ExamDao {
@@ -31,5 +32,21 @@ interface ExamDao {
 
     @Transaction
     @Query("SELECT DISTINCT category FROM ExamEntity")
-    fun getExamsCategories(): Flow<List<ExamCategory>>
+    fun getExamsCategories(): List<ExamCategory>
+
+    @Query(
+        "SELECT * FROM ExamEntity e " +
+                "WHERE e.year = :year " +
+                "AND e.month = :month " +
+                "AND e.category = :category " +
+                "AND e.examNumber = :examNumber " +
+                "AND e.liberated = :liberated"
+    )
+    fun getExam(
+        year: Int,
+        month: Month,
+        category: String,
+        examNumber: Int,
+        liberated: Boolean
+    ): ExamEntity?
 }

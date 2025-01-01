@@ -4,10 +4,10 @@ import com.sergius.core.domain.exam.Answer
 import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
+import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.LocalExamDataSource
 import com.sergius.core.domain.exam.Question
 import com.sergius.core.domain.exam.QuestionAndAnswer
-import com.sergius.core.domain.exam.QuestionOption
 import com.sergius.core.domain.exam.RemoteExamDataSource
 import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.domain.util.DataError
@@ -17,7 +17,6 @@ import com.sergius.core.domain.util.asEmptyDataResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 
 class OfflineFirstExamRepository(
     private val localExamDataSource: LocalExamDataSource,
@@ -87,31 +86,35 @@ class OfflineFirstExamRepository(
         }.await()
     }
 
-    override suspend fun getExamsCategories(): Flow<List<ExamCategory>> {
+    override suspend fun getExamsCategories(): List<ExamCategory> {
         return applicationScope.async {
             localExamDataSource.getExamCategories()
         }.await()
     }
 
-    override suspend fun getQuestionsBySubject(subject: String): Flow<List<Question>> {
+    override suspend fun getQuestionsBySubject(subject: String): List<Question> {
         return applicationScope.async {
-            localExamDataSource.getQuestionBySubject(subject)
+            localExamDataSource.getQuestionsBySubject(subject)
         }.await()
     }
 
-    override suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: String): Flow<List<Question>> {
+    override suspend fun getExamQuestionsBySubject(subject: ExamSubject): List<Question> {
+        return return applicationScope.async {
+            localExamDataSource.getQuestionsBySubject(subject.title, subject.questionsAmount)
+        }.await()
+    }
+
+    override suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: String): List<Question> {
         return applicationScope.async {
-            val questionBySubject = localExamDataSource.getQuestionBySubject(subject)
+            val questionBySubject = localExamDataSource.getQuestionsBySubject(subject)
             val questionsWithAnswers = localExamDataSource.getQuestionsWithAnswers()
             val correctlyAnsweredQuestionIds = questionsWithAnswers
-                .filter {
-                    val correctOption = it.options.find { o -> o.isCorrect }?.answerOption
-                    it.question.subject == subject && it.answer.selectedOption == correctOption
+                .filter { q: QuestionAndAnswer ->
+                    val correctOption = q.options.find { o -> o.isCorrect }?.answerOption
+                    q.question.subject == subject && q.answer.selectedOption == correctOption
                 }.map { it.question.id }
 
-            questionBySubject.map {
-                it.filterNot { q -> correctlyAnsweredQuestionIds.contains(q.id) }
-            }
+            questionBySubject.filterNot { q -> correctlyAnsweredQuestionIds.contains(q.id) }
         }.await()
     }
 

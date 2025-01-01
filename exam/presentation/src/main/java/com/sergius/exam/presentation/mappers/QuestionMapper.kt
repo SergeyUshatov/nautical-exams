@@ -10,6 +10,7 @@ import com.sergius.core.presentation.ui.QuestionUiDto
 fun Question.toQuestionUiDto(): QuestionUiDto {
     return QuestionUiDto(
         id = id!!,
+        subject = subject,
         question = question,
         options = options.map { it.toQuestionOptionUiDto() }
     )

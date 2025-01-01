@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class QuestionOptionDto(
+    val id: String? = null,
     val answerOption: AnswerOptionDto,
     val optionText: String,
     val isCorrect: Boolean
@@ -13,6 +14,7 @@ data class QuestionOptionDto(
 
 fun QuestionOptionDto.toQuestionOption(): QuestionOption {
     return QuestionOption(
+        id = id,
         answerOption = AnswerOption.valueOf(answerOption.name),
         optionText = optionText,
         isCorrect = isCorrect

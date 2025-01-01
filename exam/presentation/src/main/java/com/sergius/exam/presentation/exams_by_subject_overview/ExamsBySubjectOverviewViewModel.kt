@@ -25,13 +25,13 @@ class ExamsBySubjectOverviewViewModel(
         private set
 
     private val _categories = mutableStateListOf<ExamCategory>()
-    private val categories: List<ExamCategory> = _categories
+    val categories: List<ExamCategory> = _categories
 
     private val _subjectsStats = mutableStateListOf<SubjectWithStatistics>()
     val subjectsStats: List<SubjectWithStatistics> = _subjectsStats
 
     init {
-        getCategories()
+        initCategories()
         updateSubjects()
     }
 
@@ -53,15 +53,11 @@ class ExamsBySubjectOverviewViewModel(
         }
     }
 
-    fun getCategories(): List<ExamCategory> {
+    private fun initCategories() {
         viewModelScope.launch {
-            examRepository.getExamsCategories().collect {
-                _categories.clear()
-                _categories.addAll(it)
-            }
+            _categories.clear()
+            _categories.addAll(examRepository.getExamsCategories())
         }
-
-        return categories
     }
 
     private fun updateSubjects(): List<SubjectWithStatistics> {

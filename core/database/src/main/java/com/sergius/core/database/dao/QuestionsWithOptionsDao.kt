@@ -11,6 +11,15 @@ interface QuestionsWithOptionsDao {
 
     @Transaction
     @Query("SELECT DISTINCT * FROM QuestionEntity " +
-            "WHERE subject = :subject ")
-    fun getQuestionsWithOptions(subject: String): Flow<List<QuestionWithOptions>>
+            "WHERE subject = :subject " +
+            "ORDER BY RANDOM()")
+    fun getQuestionsWithOptions(subject: String): List<QuestionWithOptions>
+
+    @Transaction
+    @Query("SELECT DISTINCT * " +
+            "FROM questionentity q " +
+            "WHERE q.subject = :subject " +
+            "ORDER BY RANDOM() " +
+            "LIMIT :limit")
+    fun getQuestionsWithOptions(subject: String, limit: Int): List<QuestionWithOptions>
 }

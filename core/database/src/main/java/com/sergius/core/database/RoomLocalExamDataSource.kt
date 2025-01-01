@@ -7,9 +7,6 @@ import com.sergius.core.database.dao.ExamWithQuestionsDao
 import com.sergius.core.database.dao.OptionDao
 import com.sergius.core.database.dao.QuestionDao
 import com.sergius.core.database.dao.QuestionsWithOptionsDao
-import com.sergius.core.database.entities.QuestionOptionEntity
-import com.sergius.core.database.entities.QuestionAndAnswerEntity
-import com.sergius.core.database.entities.QuestionCountBySubjectEntity
 import com.sergius.core.database.mappers.toAnswerEntity
 import com.sergius.core.database.mappers.toExam
 import com.sergius.core.database.mappers.toExamEntity
@@ -27,7 +24,6 @@ import com.sergius.core.domain.exam.LocalExamDataSource
 import com.sergius.core.domain.exam.Question
 import com.sergius.core.domain.exam.QuestionAndAnswer
 import com.sergius.core.domain.exam.QuestionCountBySubject
-import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.ResultState
 import kotlinx.coroutines.flow.Flow
@@ -61,7 +57,15 @@ class RoomLocalExamDataSource(
             val examEntities = mutableListOf<String>()
 
             exams.forEach { exam ->
-                val examEntity = exam.toExamEntity()
+                val existingExamEntity = examDao.getExam(
+                    year = exam.year,
+                    month = exam.month,
+                    category = exam.category.name,
+                    examNumber = exam.examNumber,
+                    liberated = exam.liberated
+                )
+                val examEntity = existingExamEntity ?: exam.toExamEntity()
+
                 examDao.upsertExam(examEntity)
                 examEntities.add(examEntity.id)
                 exam.questions.forEach { question ->
@@ -92,16 +96,13 @@ class RoomLocalExamDataSource(
         return examWithQuestionsDao.getExamWithQuestions(category.name)
     }
 
-    override suspend fun getExamCategories(): Flow<List<ExamCategory>> {
+    override suspend fun getExamCategories(): List<ExamCategory> {
         return examDao.getExamsCategories()
     }
 
-    override suspend fun getQuestionBySubject(subject: String): Flow<List<Question>> {
-        return questionsWithOptionsDao.getQuestionsWithOptions(subject).map {
-            it.map { questionWithOptions ->
-                questionWithOptions.toQuestion()
-            }
-        }
+    override fun getQuestionsBySubject(subject: String): List<Question> {
+        return questionsWithOptionsDao.getQuestionsWithOptions(subject)
+            .map { it.toQuestion() }
     }
 
     override suspend fun upsertAnswer(answer: Answer): ResultState<AnswerId, DataError.Local> {
@@ -125,5 +126,10 @@ class RoomLocalExamDataSource(
     override suspend fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubject> {
         return questionsDao.getQuestionsCountBySubject(category)
             .map { it.toQuestionCountBySubject() }
+    }
+
+    override fun getQuestionsBySubject(subject: String, limit: Int): List<Question> {
+        return questionsWithOptionsDao.getQuestionsWithOptions(subject, limit)
+            .map { it.toQuestion() }
     }
 }
