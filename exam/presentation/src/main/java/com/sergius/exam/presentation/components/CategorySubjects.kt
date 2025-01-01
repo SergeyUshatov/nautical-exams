@@ -14,7 +14,7 @@ import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOver
 
 @Composable
 fun CategorySubjects(
-    subjectsWithStats: List<ExamSubjectUi>,
+    subjects: List<ExamSubjectUi>,
     onAction: (ExamBySubjectOverviewAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -23,14 +23,9 @@ fun CategorySubjects(
             .fillMaxSize()
             .padding(horizontal = 8.dp)
     ) {
-        items(subjectsWithStats) {
+        items(subjects) {
             SubjectOutlinedCard(
-                subject = it.subjectWithStats.subject,
-                correctAnswers = it.subjectWithStats.correctAnswers,
-                incorrectAnswers = it.subjectWithStats.incorrectAnswers,
-                unansweredQuestions = it.subjectWithStats.unansweredQuestions,
-                totalQuestions = it.subjectWithStats.totalQuestions,
-                completionPercentage = it.subjectWithStats.completionPercentage,
+                subject = it.subject.title,
                 onClick = {
                     it.onClick()
                     onAction(ExamBySubjectOverviewAction.onSubjectClick)

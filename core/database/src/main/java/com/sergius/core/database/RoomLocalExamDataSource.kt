@@ -92,7 +92,7 @@ class RoomLocalExamDataSource(
         examDao.deleteAllExams()
     }
 
-    override suspend fun getQuestionSubjects(category: ExamCategory): Flow<List<String>> {
+    override suspend fun getQuestionSubjects(category: ExamCategory): List<String> {
         return examWithQuestionsDao.getExamWithQuestions(category.name)
     }
 

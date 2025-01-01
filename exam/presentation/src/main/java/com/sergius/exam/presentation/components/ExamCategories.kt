@@ -19,7 +19,7 @@ import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOver
 @Composable
 fun ExamCategories(
     categories: List<ExamCategoryUi>,
-    onAction: (ExamBySubjectOverviewAction) -> Unit,
+    onCategoryClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyRow(
@@ -32,7 +32,7 @@ fun ExamCategories(
             OutlinedButton(
                 onClick = {
                     item.onClick()
-                    onAction(ExamBySubjectOverviewAction.onCategoryClick)
+                    onCategoryClick()
                 },
                 modifier = Modifier
                     .padding(horizontal = 4.dp),

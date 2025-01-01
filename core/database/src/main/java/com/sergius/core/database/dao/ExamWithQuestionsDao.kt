@@ -12,5 +12,5 @@ interface ExamWithQuestionsDao {
     @Query("SELECT DISTINCT q.subject FROM ExamEntity e " +
             "INNER JOIN QuestionEntity q ON e.id = q.examId " +
             "WHERE e.category = :category")
-    fun getExamWithQuestions(category: String): Flow<List<String>>
+    fun getExamWithQuestions(category: String): List<String>
 }

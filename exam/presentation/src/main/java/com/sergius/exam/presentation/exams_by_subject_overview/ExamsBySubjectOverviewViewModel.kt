@@ -9,7 +9,10 @@ import androidx.lifecycle.viewModelScope
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamSubMode
-import com.sergius.core.domain.exam.SubjectWithStatistics
+import com.sergius.core.domain.exam.ExamSubject
+import com.sergius.exam.domain.ExamCategoryUi
+import com.sergius.exam.domain.ExamSubModeUi
+import com.sergius.exam.domain.ExamSubjectUi
 import kotlinx.coroutines.launch
 
 class ExamsBySubjectOverviewViewModel(
@@ -25,14 +28,32 @@ class ExamsBySubjectOverviewViewModel(
         private set
 
     private val _categories = mutableStateListOf<ExamCategory>()
-    val categories: List<ExamCategory> = _categories
+    private val _subjects = mutableStateListOf<ExamSubject>()
 
-    private val _subjectsStats = mutableStateListOf<SubjectWithStatistics>()
-    val subjectsStats: List<SubjectWithStatistics> = _subjectsStats
 
     init {
         initCategories()
         updateSubjects()
+    }
+
+    fun getCategoriesUi(): List<ExamCategoryUi> {
+        return _categories.map {
+            ExamCategoryUi(
+                category = it,
+                selected = it == selectedCategory,
+                onClick = { setCurrentCategory(it) }
+            )
+        }
+    }
+
+    fun getSubModes(): List<ExamSubModeUi> {
+        return ExamSubMode.entries.map {
+            ExamSubModeUi(
+                mode = it,
+                selected = it == selectedSubMode,
+                onClick = { setCurrentSubMode(it) }
+            )
+        }
     }
 
     fun setCurrentCategory(category: ExamCategory) {
@@ -55,24 +76,40 @@ class ExamsBySubjectOverviewViewModel(
 
     private fun initCategories() {
         viewModelScope.launch {
-            _categories.clear()
-            _categories.addAll(examRepository.getExamsCategories())
+            _categories.addAll(listOf(ExamCategory.PNB, ExamCategory.PER, ExamCategory.PY, ExamCategory.CY))
         }
     }
 
-    private fun updateSubjects(): List<SubjectWithStatistics> {
+    private fun updateSubjects() {
         viewModelScope.launch {
-            val statistics = examRepository.getQuestionSubjectsWithStatistics(selectedCategory)
-            _subjectsStats.clear()
-            _subjectsStats.addAll(statistics)
+            val subjects = if (selectedCategory == ExamCategory.PNB) {
+                examRepository.getQuestionSubjects(ExamCategory.PER)
+                    .toMutableList()
+                    .filter { ExamSubject.pnbSubjects()
+                        .map { it.title }
+                        .contains(it)
+                    }
+            } else {
+                examRepository.getQuestionSubjects(selectedCategory)
+            }
+            val map = subjects.map { subject -> ExamSubject.entries.find { it.title == subject }!! }
+            _subjects.clear()
+            _subjects.addAll(map)
         }
-
-        return subjectsStats
     }
 
-    fun setSelectedSubject(subject: String) {
+    fun setSelectedSubject(subject: ExamSubject) {
         viewModelScope.launch {
-            chosenSubject = subject
+            chosenSubject = subject.title
+        }
+    }
+
+    fun getSubjects(): List<ExamSubjectUi> {
+        return _subjects.map {
+            ExamSubjectUi(
+                subject = it,
+                onClick = { setSelectedSubject(it) }
+            )
         }
     }
 }

@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
-import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.domain.ExamCategoryUi
@@ -38,28 +37,9 @@ fun ExamBySubjectOverviewRoot(
     onSettingsClick: () -> Unit,
     onSubjectClick: (String, String) -> Unit
 ) {
-    val categories = viewModel.categories.map {
-        ExamCategoryUi(
-            category = it,
-            selected = it == viewModel.selectedCategory,
-            onClick = { viewModel.setCurrentCategory(it) }
-        )
-    }.toList()
-
-    val subModes = ExamSubMode.entries.map {
-        ExamSubModeUi(
-            mode = it,
-            selected = it == viewModel.selectedSubMode,
-            onClick = { viewModel.setCurrentSubMode(it) }
-        )
-    }
-
-    val subjects = viewModel.subjectsStats.map {
-        ExamSubjectUi(
-            subjectWithStats = it,
-            onClick = { viewModel.setSelectedSubject(it.subject) }
-        )
-    }
+    val categories = viewModel.getCategoriesUi()
+    val subModes = viewModel.getSubModes()
+    val subjects = viewModel.getSubjects()
 
     ExamBySubjectOverview(
         subjects = subjects,
@@ -110,7 +90,9 @@ fun ExamBySubjectOverview(
             Spacer(modifier = Modifier.padding(vertical = 8.dp))
             ExamCategories(
                 categories = categories,
-                onAction = onAction,
+                onCategoryClick = {
+                    onAction(ExamBySubjectOverviewAction.onCategoryClick)
+                },
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
 
@@ -126,7 +108,7 @@ fun ExamBySubjectOverview(
 
             Spacer(modifier = Modifier.padding(vertical = 8.dp))
             CategorySubjects(
-                subjectsWithStats = subjects,
+                subjects = subjects,
                 onAction = onAction,
                 modifier = Modifier.weight(0.25f)
             )
@@ -147,15 +129,7 @@ private fun RunOverviewScreenPreview() {
 
     val subjects = ExamSubject.perSubjects().map {
         ExamSubjectUi(
-            subjectWithStats = SubjectWithStatistics(
-                id = "",
-                subject = it.title,
-                totalQuestions = 12,
-                correctAnswers = 5,
-                incorrectAnswers = 7,
-                unansweredQuestions = 2,
-                completionPercentage = 40
-            ),
+            subject = it,
             onClick = { }
         )
     }

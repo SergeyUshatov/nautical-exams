@@ -1,8 +1,8 @@
 package com.sergius.exam.domain
 
-import com.sergius.core.domain.exam.SubjectWithStatistics
+import com.sergius.core.domain.exam.ExamSubject
 
 data class ExamSubjectUi(
-    val subjectWithStats: SubjectWithStatistics,
+    val subject: ExamSubject,
     val onClick: () -> Unit = {}
 )
