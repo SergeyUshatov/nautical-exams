@@ -45,7 +45,7 @@ fun SimulateExamOverviewRoot(
 
     val context = LocalContext.current
 
-    SimulateExamOvervew(
+    SimulateExamOverview(
         categories = categories,
         onAction = { action ->
             when (action) {
@@ -72,7 +72,7 @@ fun SimulateExamOverviewRoot(
 }
 
 @Composable
-fun SimulateExamOvervew(
+fun SimulateExamOverview(
     categories: List<ExamCategoryUi>,
     onAction: (SimulateExamOverviewAction) -> Unit,
     onNavAction: (BottomNavigationAction) -> Unit
@@ -123,7 +123,7 @@ fun SimulateExamPreview() {
         .toList()
 
     NauticalExamsTheme {
-        SimulateExamOvervew(
+        SimulateExamOverview(
             categories = categories,
             onAction = {},
             onNavAction = {}

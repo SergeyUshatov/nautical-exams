@@ -27,12 +27,11 @@ class ExamsBySubjectOverviewViewModel(
     var chosenSubject by mutableStateOf("")
         private set
 
-    private val _categories = mutableStateListOf<ExamCategory>()
+    private val _categories = ExamCategory.allCategories
     private val _subjects = mutableStateListOf<ExamSubject>()
 
 
     init {
-        initCategories()
         updateSubjects()
     }
 
@@ -71,12 +70,6 @@ class ExamsBySubjectOverviewViewModel(
     fun fetchCurrentCategorySubjects() {
         viewModelScope.launch {
             updateSubjects()
-        }
-    }
-
-    private fun initCategories() {
-        viewModelScope.launch {
-            _categories.addAll(listOf(ExamCategory.PNB, ExamCategory.PER, ExamCategory.PY, ExamCategory.CY))
         }
     }
 
