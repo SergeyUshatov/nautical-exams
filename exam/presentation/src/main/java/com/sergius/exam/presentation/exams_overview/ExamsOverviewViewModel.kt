@@ -13,13 +13,24 @@ import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
-import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class ExamsOverviewViewModel(
     private val examRepository: ExamRepository
 ) : ViewModel() {
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading = _isLoading
+        .onStart {
+            updateSubjectsStats()
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2000), false)
+
     var selectedCategory by mutableStateOf(ExamCategory.PER)
         private set
 
@@ -27,10 +38,6 @@ class ExamsOverviewViewModel(
 
     private val _subjectsStats = mutableStateListOf<SubjectWithStatistics>()
     val subjectsStats: List<SubjectWithStatistics> = _subjectsStats
-
-    init {
-        updateSubjects()
-    }
 
     fun getCategoriesUi(): List<ExamCategoryUi> {
         return _categories.map {
@@ -45,12 +52,13 @@ class ExamsOverviewViewModel(
     fun setCurrentCategory(category: ExamCategory) {
         viewModelScope.launch {
             selectedCategory = category
-            updateSubjects()
+            updateSubjectsStats()
         }
     }
 
-    private fun updateSubjects(): List<SubjectWithStatistics> {
+    fun updateSubjectsStats(): List<SubjectWithStatistics> {
         viewModelScope.launch {
+            _isLoading.value = true
             val statistics = if (selectedCategory == ExamCategory.PNB) {
                 examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER)
                     .toMutableList()
@@ -65,6 +73,7 @@ class ExamsOverviewViewModel(
             }
             _subjectsStats.clear()
             _subjectsStats.addAll(statistics)
+            _isLoading.value = false
         }
 
         return subjectsStats
@@ -72,9 +81,7 @@ class ExamsOverviewViewModel(
 
     fun getStatistics(): List<ExamSubjectStatisticsUi> {
         return subjectsStats.map {
-            ExamSubjectStatisticsUi(
-                subjectWithStats = it,
-            )
+            ExamSubjectStatisticsUi(subjectWithStats = it,)
         }
     }
 

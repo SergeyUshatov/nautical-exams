@@ -14,19 +14,16 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.style.TextAlign
-import com.sergius.exam.presentation.exams_overview.util.BottomNavigationItem
 import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
+import com.sergius.exam.presentation.exams_overview.util.BottomNavigationItem
 
 @Composable
 fun ExamsNavigationBar(
+    selectedItemIndex: Int,
     onAction: (BottomNavigationAction) -> Unit
 ) {
-    var selectedItemIndex by rememberSaveable { mutableIntStateOf(0) }
+//    var selectedItemIndex by rememberSaveable { mutableIntStateOf(0) }
 
     val bottomItems = listOf(
         BottomNavigationItem(
@@ -65,7 +62,7 @@ fun ExamsNavigationBar(
             NavigationBarItem(
                 selected = selectedItemIndex == index,
                 onClick = {
-                    selectedItemIndex = index
+//                    selectedItemIndex = index
                     item.onClick()
                 },
                 label = {

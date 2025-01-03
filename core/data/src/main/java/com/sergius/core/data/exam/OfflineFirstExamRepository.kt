@@ -1,9 +1,12 @@
 package com.sergius.core.data.exam
 
 import com.sergius.core.domain.exam.Answer
+import com.sergius.core.domain.exam.AnswerId
 import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
+import com.sergius.core.domain.exam.ExamResult
+import com.sergius.core.domain.exam.ExamResultId
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.LocalExamDataSource
 import com.sergius.core.domain.exam.Question
@@ -118,9 +121,21 @@ class OfflineFirstExamRepository(
         }.await()
     }
 
-    override suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError> {
+//    override suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError> {
+//        return applicationScope.async {
+//            val answerId = localExamDataSource.upsertAnswer(answer)
+//            if (answerId !is ResultState.Success) {
+//                answerId.asEmptyDataResult()
+//            } else {
+//                ResultState.Success(Unit)
+//            }
+//        }.await()
+//    }
+
+    override suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId
+    ): EmptyResult<DataError> {
         return applicationScope.async {
-            val answerId = localExamDataSource.upsertAnswer(answer)
+            val answerId = localExamDataSource.upsertAnswer(answer, examResultId)
             if (answerId !is ResultState.Success) {
                 answerId.asEmptyDataResult()
             } else {
@@ -154,6 +169,34 @@ class OfflineFirstExamRepository(
                     correctAnswers = correctAnswers.size,
                     incorrectAnswers = incorrectAnswers.size
                 )
+            }
+        }.await()
+    }
+
+    override suspend fun upsertExamResult(examResult: ExamResult): String {
+        return applicationScope.async {
+            val localResult = localExamDataSource.upsertExamResult(examResult)
+            if (localResult is ResultState.Success) {
+                localResult.data
+            } else {
+                ""
+            }
+        }.await()
+    }
+
+    override suspend fun getExamResult(examResultId: ExamResultId): ExamResult {
+        return applicationScope.async {
+            localExamDataSource.getExamResult(examResultId)
+        }.await()
+    }
+
+    override suspend fun upsertAnswers(answers: List<Answer>): List<Answer> {
+        return applicationScope.async {
+            val answerIds = localExamDataSource.upsertAnswers(answers)
+            if (answerIds is ResultState.Success) {
+                answerIds.data
+            } else {
+                emptyList()
             }
         }.await()
     }

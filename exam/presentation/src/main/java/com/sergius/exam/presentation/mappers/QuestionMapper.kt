@@ -3,9 +3,9 @@ package com.sergius.exam.presentation.mappers
 import com.sergius.core.domain.exam.Answer
 import com.sergius.core.domain.exam.Question
 import com.sergius.core.domain.exam.QuestionOption
-import com.sergius.core.presentation.ui.QuestionNumberUiDto
-import com.sergius.core.presentation.ui.QuestionOptionUiDto
-import com.sergius.core.presentation.ui.QuestionUiDto
+import com.sergius.exam.domain.QuestionNumberUiDto
+import com.sergius.exam.domain.QuestionOptionUiDto
+import com.sergius.exam.domain.QuestionUiDto
 
 fun Question.toQuestionUiDto(): QuestionUiDto {
     return QuestionUiDto(
@@ -27,8 +27,9 @@ fun QuestionUiDto.toQuestionNumberUiDto(): QuestionNumberUiDto {
 fun QuestionUiDto.toAnswer(): Answer {
     return Answer(
         questionId = id,
-        question = question,
-        selectedOption = options.find { it.selected }?.answerOption!!
+        questionNumber = questionNumber,
+        selectedOption = options.find { it.selected }?.answerOption,
+        correctOption = options.find { it.isCorrect }?.answerOption,
     )
 }
 

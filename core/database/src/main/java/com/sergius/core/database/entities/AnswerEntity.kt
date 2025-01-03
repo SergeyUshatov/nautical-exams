@@ -9,7 +9,10 @@ import org.bson.types.ObjectId
 data class AnswerEntity(
     @PrimaryKey(autoGenerate = false)
     val id: String = ObjectId.get().toHexString(),
+    val answeredAt: Long,
     val questionId: String,
-    val question: String,
-    val selectedOption: AnswerOption
+    val questionNumber: Int,
+    val selectedOption: AnswerOption?,
+    val correctOption: AnswerOption?,
+    val examResultId: String
 )

@@ -22,4 +22,10 @@ interface QuestionsWithOptionsDao {
             "ORDER BY RANDOM() " +
             "LIMIT :limit")
     fun getQuestionsWithOptions(subject: String, limit: Int): List<QuestionWithOptions>
+
+    @Transaction
+    @Query("SELECT DISTINCT * " +
+            "FROM questionentity q " +
+            "WHERE q.id IN (:questionIds)")
+    fun getQuestionsWithOptions(questionIds: List<String>): List<QuestionWithOptions>
 }

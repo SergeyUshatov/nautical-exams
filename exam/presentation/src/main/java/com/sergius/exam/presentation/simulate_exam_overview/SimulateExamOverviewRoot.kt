@@ -29,6 +29,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun SimulateExamOverviewRoot(
     viewModel: SimulateExamOverviewViewModel = koinViewModel(),
+    selectedItemIndex: Int,
     onHomeClick: () -> Unit,
     onExamBySubjectClick: () -> Unit,
     onSimulateExamClick: () -> Unit,
@@ -46,6 +47,7 @@ fun SimulateExamOverviewRoot(
     val context = LocalContext.current
 
     SimulateExamOverview(
+        selectedItemIndex = selectedItemIndex,
         categories = categories,
         onAction = { action ->
             when (action) {
@@ -73,13 +75,17 @@ fun SimulateExamOverviewRoot(
 
 @Composable
 fun SimulateExamOverview(
+    selectedItemIndex: Int,
     categories: List<ExamCategoryUi>,
     onAction: (SimulateExamOverviewAction) -> Unit,
     onNavAction: (BottomNavigationAction) -> Unit
 ) {
     NauticalExamsScaffold(
         bottomBar = {
-            ExamsNavigationBar(onAction = onNavAction)
+            ExamsNavigationBar(
+                selectedItemIndex = selectedItemIndex,
+                onAction = onNavAction
+            )
         }) { innerPadding ->
         Spacer(modifier = Modifier.padding(vertical = 8.dp))
         Column(
@@ -124,6 +130,7 @@ fun SimulateExamPreview() {
 
     NauticalExamsTheme {
         SimulateExamOverview(
+            selectedItemIndex = 2,
             categories = categories,
             onAction = {},
             onNavAction = {}

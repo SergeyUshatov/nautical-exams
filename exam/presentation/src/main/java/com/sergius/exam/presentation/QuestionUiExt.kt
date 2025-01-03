@@ -5,10 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.sergius.core.presentation.designsystem.NauticalExamsCurrentQuestion
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrect
+import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrectResult
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedIncorrect
-import com.sergius.core.presentation.ui.QuestionNumberUiDto
-import com.sergius.core.presentation.ui.QuestionOptionUiDto
-import com.sergius.core.presentation.ui.QuestionUiDto
+import com.sergius.core.presentation.designsystem.NauticalExamsSelectedIncorrectResult
+import com.sergius.exam.domain.QuestionNumberUiDto
+import com.sergius.exam.domain.QuestionOptionUiDto
+import com.sergius.exam.domain.QuestionUiDto
 
 fun QuestionNumberUiDto.questionNumberBackgroundColor(): Color {
     return if (this.answered && this.isCorrect) {
@@ -42,5 +44,27 @@ fun QuestionOptionUiDto.getBackgroundColor(showCorrectOption: Boolean): Color {
         NauticalExamsSelectedIncorrect
     } else {
         Color.Unspecified
+    }
+}
+
+fun QuestionOptionUiDto.getResultBackgroundColor(): Color {
+    return if (this.isCorrect) {
+        NauticalExamsSelectedCorrectResult
+    } else if (selected && !this.isCorrect) {
+        NauticalExamsSelectedIncorrectResult
+    } else {
+        Color.Unspecified
+    }
+}
+
+
+@Composable
+fun QuestionOptionUiDto.getResultBorderColor(): Color {
+    return if (this.isCorrect) {
+        NauticalExamsSelectedCorrectResult
+    } else if (selected && !this.isCorrect) {
+        NauticalExamsSelectedIncorrectResult
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
     }
 }

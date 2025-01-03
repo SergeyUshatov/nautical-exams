@@ -5,8 +5,10 @@ import com.sergius.core.data.di.coreDataModule
 import com.sergius.core.database.di.databaseModule
 import com.sergius.exam.network.di.networkModule
 import com.sergius.exam.presentation.exam_by_subject.di.examBySubjectModule
+import com.sergius.exam.presentation.exam_result.di.examResultModule
 import com.sergius.exam.presentation.exams_by_subject_overview.di.examsBySubjectOverviewModule
 import com.sergius.exam.presentation.exams_overview.di.examsOverViewModule
+import com.sergius.exam.presentation.settings.di.settingsModule
 import com.sergius.exam.presentation.simulate_exam.di.simulateExamModule
 import com.sergius.exam.presentation.simulate_exam_overview.di.simulateExamOverviewModule
 import com.sergius.nautical_exams.di.appModule
@@ -40,6 +42,8 @@ class NauticalExamsApp: Application() {
                 examBySubjectModule,
                 simulateExamOverviewModule,
                 simulateExamModule,
+                examResultModule,
+                settingsModule
             )
         }
     }
