@@ -8,11 +8,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.sergius.core.presentation.designsystem.components.SubjectOutlinedCard
 import com.sergius.core.presentation.designsystem.components.SubjectStatisticsOutlinedCard
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
-import com.sergius.exam.domain.ExamSubjectUi
-import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOverviewAction
 
 @Composable
 fun CategorySubjectsStatistics(
