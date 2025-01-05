@@ -39,11 +39,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun ExamBySubjectOverviewRoot(
     viewModel: ExamsBySubjectOverviewViewModel = koinViewModel(),
-    selectedItemIndex: Int,
-    onHomeClick: () -> Unit,
-    onExamBySubjectClick: () -> Unit,
-    onSimulateExamClick: () -> Unit,
-    onSettingsClick: () -> Unit,
+    bottomBar: @Composable () -> Unit,
     onSubjectClick: (CategoryId, SubjectId, ExamModeId) -> Unit
 ) {
     val categories = viewModel.getCategoriesUi()
@@ -51,7 +47,7 @@ fun ExamBySubjectOverviewRoot(
     val subjects = viewModel.getSubjects()
 
     ExamBySubjectOverview(
-        selectedItemIndex = selectedItemIndex,
+        bottomBar = bottomBar,
         subjects = subjects,
         categories = categories,
         subModes = subModes,
@@ -66,32 +62,18 @@ fun ExamBySubjectOverviewRoot(
                 else -> Unit
             }
         },
-        onNavAction = { action ->
-            when (action) {
-                BottomNavigationAction.onHomeClick -> onHomeClick()
-                BottomNavigationAction.onExamBySubjectClick -> onExamBySubjectClick()
-                BottomNavigationAction.onSimulateExamClick -> onSimulateExamClick()
-                BottomNavigationAction.onSettingsClick -> onSettingsClick()
-                else -> Unit
-            }
-        })
+    )
 }
 
 @Composable
 fun ExamBySubjectOverview(
-    selectedItemIndex: Int,
+    bottomBar: @Composable () -> Unit,
     subjects: List<ExamSubjectUi>,
     categories: List<ExamCategoryUi>,
     subModes: List<ExamSubModeUi>,
     onAction: (ExamBySubjectOverviewAction) -> Unit,
-    onNavAction: (BottomNavigationAction) -> Unit
 ) {
-    NauticalExamsScaffold(bottomBar = {
-        ExamsNavigationBar(
-            selectedItemIndex = selectedItemIndex,
-            onAction = onNavAction
-        )
-    }
+    NauticalExamsScaffold(bottomBar = bottomBar
     ) { innerPadding ->
         Spacer(modifier = Modifier.padding(vertical = 8.dp))
         Column(
@@ -160,13 +142,20 @@ private fun RunOverviewScreenPreview() {
         )
     }
 
+    var selectedItemIndex = remember { mutableIntStateOf(1) }
+    val bottomBar: @Composable () -> Unit = {
+        ExamsNavigationBar(
+            selectedItemIndex = selectedItemIndex,
+            onAction = { }
+        )
+    }
+
     NauticalExamsTheme {
         ExamBySubjectOverview(
-            selectedItemIndex = 1,
+            bottomBar = bottomBar,
             subjects = subjects,
             categories = categories,
             subModes = subModes,
-            onNavAction = {},
             onAction = {}
         )
     }

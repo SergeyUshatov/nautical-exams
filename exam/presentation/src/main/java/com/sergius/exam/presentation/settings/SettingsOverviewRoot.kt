@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -23,17 +25,13 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun SettingOverviewRoot(
     viewmodel: SettingsViewModel = koinViewModel(),
-    selectedItemIndex: Int,
-    onHomeClick: () -> Unit,
-    onExamBySubjectClick: () -> Unit,
-    onSimulateExamClick: () -> Unit,
-    onSettingsClick: () -> Unit,
+    bottomBar: @Composable () -> Unit,
     onGetResultClick: (ExamResultId) -> Unit
 ) {
     // todo fo instance/ to remove in the future
     val resultId = "677a7acbe054455382518530"
     SettingOverview(
-        selectedItemIndex = selectedItemIndex,
+        bottomBar = bottomBar,
         onAction = { action ->
             when (action) {
                 SettingOverviewAction.OnSyncQuestionsClick -> viewmodel.syncQuestions()
@@ -43,31 +41,16 @@ fun SettingOverviewRoot(
                 else -> Unit
             }
         },
-        onNavAction = { action ->
-            when (action) {
-                BottomNavigationAction.onHomeClick -> onHomeClick()
-                BottomNavigationAction.onExamBySubjectClick -> onExamBySubjectClick()
-                BottomNavigationAction.onSimulateExamClick -> onSimulateExamClick()
-                BottomNavigationAction.onSettingsClick -> onSettingsClick()
-                else -> Unit
-            }
-        }
     )
 }
 
 @Composable
 fun SettingOverview(
-    selectedItemIndex: Int,
+    bottomBar: @Composable () -> Unit,
     onAction: (SettingOverviewAction) -> Unit,
-    onNavAction: (BottomNavigationAction) -> Unit
 ) {
     NauticalExamsScaffold(
-        bottomBar = {
-        ExamsNavigationBar(
-            selectedItemIndex = selectedItemIndex,
-            onAction = onNavAction
-        )
-    }
+        bottomBar = bottomBar
     ) { innerPadding ->
         Column (
             modifier = Modifier
@@ -102,11 +85,18 @@ fun SettingOverview(
 @Preview
 @Composable
 fun SettingOverviewPreview() {
+    var selectedItemIndex = remember { mutableIntStateOf(3) }
+    val bottomBar: @Composable () -> Unit = {
+        ExamsNavigationBar(
+            selectedItemIndex = selectedItemIndex,
+            onAction = { }
+        )
+    }
+
     NauticalExamsTheme {
         SettingOverview(
-            selectedItemIndex = 3,
-            onAction = {},
-            onNavAction = {}
+            bottomBar = bottomBar,
+            onAction = {}
         )
     }
 }
