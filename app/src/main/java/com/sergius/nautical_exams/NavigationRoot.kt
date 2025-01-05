@@ -14,7 +14,9 @@ import androidx.navigation.navigation
 import com.sergius.exam.presentation.exam_by_subject.ExamBySubjectRoot
 import com.sergius.exam.presentation.exam_result.ExamResultRoot
 import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOverviewRoot
+import com.sergius.exam.presentation.exams_overview.ExamsNavigationBar
 import com.sergius.exam.presentation.exams_overview.ExamsOverviewScreenRoot
+import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
 import com.sergius.exam.presentation.settings.SettingOverviewRoot
 import com.sergius.exam.presentation.simulate_exam.SimulateExamRoot
 import com.sergius.exam.presentation.simulate_exam_overview.SimulateExamOverviewRoot
@@ -31,103 +33,37 @@ fun NavigationRoot(
         navController = navController,
         startDestination = startDestination
     ) {
+        val bottomBar = getBottomBar(navController, selectedItemIndex)
+
         // add here new routes
-        mainOverView(navController = navController, selectedItemIndex = selectedItemIndex)
-        testBySubjectGraph(navController = navController, selectedItemIndex = selectedItemIndex)
-        simulateExam(navController = navController, selectedItemIndex = selectedItemIndex)
-        settingsOverview(navController = navController, selectedItemIndex = selectedItemIndex)
+        mainOverView(navController = navController, bottomBar = bottomBar)
+        testBySubjectGraph(navController = navController, bottomBar = bottomBar)
+        simulateExam(navController = navController, bottomBar = bottomBar)
+        settingsOverview(navController = navController, bottomBar = bottomBar)
     }
 }
 
-private fun NavGraphBuilder.mainOverView(navController: NavHostController, selectedItemIndex: MutableIntState) {
+private fun NavGraphBuilder.mainOverView(navController: NavHostController, bottomBar: @Composable () -> Unit) {
     navigation(
         startDestination = NavScreen.ExamsOverview.route,
         route = NavScreen.Start.route
     ) {
         composable(route = NavScreen.ExamsOverview.route) {
             ExamsOverviewScreenRoot(
-                selectedItemIndex = selectedItemIndex.intValue,
-                onHomeClick = {
-                    selectedItemIndex.intValue = 0
-                },
-                onExamBySubjectClick = {
-                    selectedItemIndex.intValue = 1
-                    navController.navigate(NavScreen.ExamBySubject.route) {
-                        this.popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                        restoreState = true
-                    }
-                },
-                onSimulateExamClick = {
-                    selectedItemIndex.intValue = 2
-                    navController.navigate(NavScreen.SimulateExam.route) {
-                        this.popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                        restoreState = true
-                    }
-                },
-                onSettingsClick = {
-                    selectedItemIndex.intValue = 3
-                    navController.navigate(NavScreen.SettingsOverview.route) {
-                        this.popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                        restoreState = true
-                    }
-                },
+                bottomBar = bottomBar,
             )
         }
     }
 }
 
-private fun NavGraphBuilder.testBySubjectGraph(navController: NavHostController, selectedItemIndex: MutableIntState) {
+private fun NavGraphBuilder.testBySubjectGraph(navController: NavHostController, bottomBar: @Composable () -> Unit) {
     navigation(
         startDestination = NavScreen.ExamBySubjectOverview.route,
         route = NavScreen.ExamBySubject.route
     ) {
         composable(route = NavScreen.ExamBySubjectOverview.route) {
             ExamBySubjectOverviewRoot(
-                selectedItemIndex = selectedItemIndex.intValue,
-                onHomeClick = {
-                    selectedItemIndex.intValue = 0
-                    navController.navigate(NavScreen.ExamsOverview.route) {
-                        this.popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                        restoreState = true
-                    }
-
-                },
-                onExamBySubjectClick = {
-                    selectedItemIndex.intValue = 1
-                },
-                onSimulateExamClick = {
-                    selectedItemIndex.intValue = 2
-                    navController.navigate(NavScreen.SimulateExam.route) {
-                        this.popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                        restoreState = true
-                    }
-
-                },
-                onSettingsClick = {
-                    selectedItemIndex.intValue = 3
-                    navController.navigate(NavScreen.SettingsOverview.route) {
-                        this.popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                        restoreState = true
-                    }
-                },
+                bottomBar = bottomBar,
                 onSubjectClick = { category, subject, mode ->
                     navController.navigate("${NavScreen.ExamBySubject.route}/$category/$subject/$mode") {
                         popUpTo(NavScreen.ExamsOverview.route)
@@ -159,47 +95,14 @@ private fun NavGraphBuilder.testBySubjectGraph(navController: NavHostController,
     }
 }
 
-private fun NavGraphBuilder.simulateExam(navController: NavHostController, selectedItemIndex: MutableIntState) {
+private fun NavGraphBuilder.simulateExam(navController: NavHostController, bottomBar: @Composable () -> Unit) {
     navigation(
         startDestination = NavScreen.SimulateExamOverView.route,
         route = NavScreen.SimulateExam.route
     ) {
         composable(route = NavScreen.SimulateExamOverView.route) {
             SimulateExamOverviewRoot(
-                selectedItemIndex = selectedItemIndex.intValue,
-                onHomeClick = {
-                    selectedItemIndex.intValue = 0
-                    navController.navigate(NavScreen.ExamsOverview.route) {
-                        this.popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                        restoreState = true
-                    }
-                },
-                onExamBySubjectClick = {
-                    selectedItemIndex.intValue = 1
-                    navController.navigate(NavScreen.ExamBySubjectOverview.route) {
-                        this.popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                        restoreState = true
-                    }
-                },
-                onSimulateExamClick = {
-                    selectedItemIndex.intValue = 2
-                },
-                onSettingsClick = {
-                    selectedItemIndex.intValue = 3
-                    navController.navigate(NavScreen.SettingsOverview.route) {
-                        this.popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                        restoreState = true
-                    }
-                },
+                bottomBar = bottomBar,
                 onStartClick = { category ->
                     navController.navigate("${NavScreen.SimulateExam.route}/$category") {
                         popUpTo(NavScreen.ExamsOverview.route)
@@ -240,48 +143,14 @@ private fun NavGraphBuilder.simulateExam(navController: NavHostController, selec
     }
 }
 
-private fun NavGraphBuilder.settingsOverview(navController: NavHostController, selectedItemIndex: MutableIntState) {
+private fun NavGraphBuilder.settingsOverview(navController: NavHostController, bottomBar: @Composable () -> Unit) {
     navigation(
         startDestination = NavScreen.SettingsOverview.route,
         route = NavScreen.Settings.route
     ) {
         composable(route = NavScreen.SettingsOverview.route) {
             SettingOverviewRoot(
-                selectedItemIndex = selectedItemIndex.intValue,
-                onHomeClick = {
-                    selectedItemIndex.intValue = 0
-                    navController.navigate(NavScreen.ExamsOverview.route) {
-                        this.popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                        restoreState = true
-                    }
-                },
-                onExamBySubjectClick = {
-                    selectedItemIndex.intValue = 1
-                    navController.navigate(NavScreen.ExamBySubject.route) {
-                        this.popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                        restoreState = true
-                    }
-                },
-                onSimulateExamClick = {
-                    selectedItemIndex.intValue = 2
-                    navController.navigate(NavScreen.SimulateExam.route) {
-                        this.popUpTo(NavScreen.ExamsOverview.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                        restoreState = true
-                    }
-                },
-                onSettingsClick = {
-                    selectedItemIndex.intValue = 3
-                },
-
+                bottomBar = bottomBar,
                 onGetResultClick = { resultId ->
                     navController.navigate("${NavScreen.ExamResult.route}/$resultId")
                 }

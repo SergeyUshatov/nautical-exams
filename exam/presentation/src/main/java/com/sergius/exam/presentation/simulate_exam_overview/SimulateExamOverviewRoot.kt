@@ -12,6 +12,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,11 +31,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun SimulateExamOverviewRoot(
     viewModel: SimulateExamOverviewViewModel = koinViewModel(),
-    selectedItemIndex: Int,
-    onHomeClick: () -> Unit,
-    onExamBySubjectClick: () -> Unit,
-    onSimulateExamClick: () -> Unit,
-    onSettingsClick: () -> Unit,
+    bottomBar: @Composable () -> Unit,
     onStartClick: (String) -> Unit
 ) {
     val categories = viewModel.categories.map {
@@ -47,7 +45,7 @@ fun SimulateExamOverviewRoot(
     val context = LocalContext.current
 
     SimulateExamOverview(
-        selectedItemIndex = selectedItemIndex,
+        bottomBar = bottomBar,
         categories = categories,
         onAction = { action ->
             when (action) {
@@ -61,32 +59,18 @@ fun SimulateExamOverviewRoot(
                 else -> Unit
             }
         },
-        onNavAction = { action ->
-            when (action) {
-                BottomNavigationAction.onHomeClick -> onHomeClick()
-                BottomNavigationAction.onExamBySubjectClick -> onExamBySubjectClick()
-                BottomNavigationAction.onSimulateExamClick -> onSimulateExamClick()
-                BottomNavigationAction.onSettingsClick -> onSettingsClick()
-                else -> Unit
-            }
-        }
     )
 }
 
 @Composable
 fun SimulateExamOverview(
-    selectedItemIndex: Int,
+    bottomBar: @Composable () -> Unit,
     categories: List<ExamCategoryUi>,
     onAction: (SimulateExamOverviewAction) -> Unit,
-    onNavAction: (BottomNavigationAction) -> Unit
 ) {
     NauticalExamsScaffold(
-        bottomBar = {
-            ExamsNavigationBar(
-                selectedItemIndex = selectedItemIndex,
-                onAction = onNavAction
-            )
-        }) { innerPadding ->
+        bottomBar = bottomBar
+    ) { innerPadding ->
         Spacer(modifier = Modifier.padding(vertical = 8.dp))
         Column(
             modifier = Modifier
@@ -128,12 +112,19 @@ fun SimulateExamPreview() {
         }
         .toList()
 
+    var selectedItemIndex = remember { mutableIntStateOf(2) }
+    val bottomBar: @Composable () -> Unit = {
+        ExamsNavigationBar(
+            selectedItemIndex = selectedItemIndex,
+            onAction = { }
+        )
+    }
+
     NauticalExamsTheme {
         SimulateExamOverview(
-            selectedItemIndex = 2,
+            bottomBar = bottomBar,
             categories = categories,
             onAction = {},
-            onNavAction = {}
         )
     }
 }

@@ -13,6 +13,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,65 +29,47 @@ import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
 import com.sergius.exam.presentation.components.CategorySubjectsStatistics
 import com.sergius.exam.presentation.components.ExamCategories
-import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
 import com.sergius.exam.presentation.exams_overview.util.ExamOverviewAction
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun ExamsOverviewScreenRoot(
     viewModel: ExamsOverviewViewModel = koinViewModel(),
-    selectedItemIndex: Int,
-    onHomeClick: () -> Unit,
-    onExamBySubjectClick: () -> Unit,
-    onSimulateExamClick: () -> Unit,
-    onSettingsClick: () -> Unit,
+    bottomBar: @Composable () -> Unit,
 ) {
     val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
     val subjectStatistics = if (isLoading.value) {
         CircularProgressIndicator()
         emptyList()
     } else {
-         viewModel.getStatistics()
+        viewModel.getStatistics()
     }
+
     ExamsOverviewScreen(
-            selectedItemIndex = selectedItemIndex,
-            categories = viewModel.getCategoriesUi(),
-            subjectStatistics = subjectStatistics,
-            onAction = { action ->
-                when (action) {
-                    ExamOverviewAction.onSyncQuestionsClick -> {
-                        viewModel.fetchQuestions()
-                    }
+        bottomBar = bottomBar,
+        categories = viewModel.getCategoriesUi(),
+        subjectStatistics = subjectStatistics,
+        onAction = { action ->
+            when (action) {
+                ExamOverviewAction.onSyncQuestionsClick -> {
+                    viewModel.fetchQuestions()
+                }
 
                 else -> Unit
             }
         },
-        onBottomNavAction = { action ->
-            when (action) {
-                BottomNavigationAction.onHomeClick -> onHomeClick()
-                BottomNavigationAction.onExamBySubjectClick -> onExamBySubjectClick()
-                BottomNavigationAction.onSimulateExamClick -> onSimulateExamClick()
-                BottomNavigationAction.onSettingsClick -> onSettingsClick()
-                else -> Unit
-            }
-        }
     )
 }
 
 @Composable
 fun ExamsOverviewScreen(
-    selectedItemIndex: Int,
+    bottomBar: @Composable () -> Unit,
     categories: List<ExamCategoryUi>,
     subjectStatistics: List<ExamSubjectStatisticsUi>,
     onAction: (ExamOverviewAction) -> Unit,
-    onBottomNavAction: (BottomNavigationAction) -> Unit
 ) {
     NauticalExamsScaffold(
-        bottomBar = {
-            ExamsNavigationBar(
-                selectedItemIndex = selectedItemIndex,
-                onAction = onBottomNavAction)
-        }
+        bottomBar = bottomBar
 
     ) { innerPadding ->
         Spacer(modifier = Modifier.padding(vertical = 16.dp))
@@ -115,17 +99,6 @@ fun ExamsOverviewScreen(
                 modifier = Modifier.weight(0.25f)
             )
             Spacer(modifier = Modifier.padding(vertical = 16.dp))
-
-//            ExamOutlinedButton(
-//                text = "Sync Exams",
-//                imageVector = Icons.Filled.Home,
-//                contentDescription = "Sync Exams",
-//                onClick = {
-//                    onExamOverviewAction(ExamOverviewAction.onSyncQuestionsClick)
-//                },
-//                modifier = Modifier
-//                    .fillMaxWidth()
-//            )
         }
     }
 }
@@ -154,13 +127,20 @@ private fun RunOverviewScreenPreview() {
         )
     }
 
+    var selectedItemIndex = remember { mutableIntStateOf(0) }
+    val bottomBar: @Composable () -> Unit = {
+        ExamsNavigationBar(
+            selectedItemIndex = selectedItemIndex,
+            onAction = { }
+        )
+    }
+
     NauticalExamsTheme {
         ExamsOverviewScreen(
-            selectedItemIndex = 0,
+            bottomBar = bottomBar,
             categories = categories,
             subjectStatistics = subjectsStats,
             onAction = {},
-            onBottomNavAction = {},
         )
     }
 }
