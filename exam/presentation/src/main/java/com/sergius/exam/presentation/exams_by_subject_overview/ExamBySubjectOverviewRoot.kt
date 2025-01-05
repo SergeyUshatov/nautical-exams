@@ -9,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,12 +25,12 @@ import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubModeUi
-import com.sergius.exam.domain.ExamSubjectUi
+import com.sergius.exam.presentation.model.ExamSubjectUi
 import com.sergius.exam.presentation.components.CategorySubjects
 import com.sergius.exam.presentation.components.ExamCategories
 import com.sergius.exam.presentation.components.ExamSubModes
 import com.sergius.exam.presentation.exams_overview.ExamsNavigationBar
-import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
+import com.sergius.exam.presentation.model.getSubjectImage
 import org.koin.androidx.compose.koinViewModel
 
 

@@ -12,7 +12,8 @@ import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubModeUi
-import com.sergius.exam.domain.ExamSubjectUi
+import com.sergius.exam.presentation.model.ExamSubjectUi
+import com.sergius.exam.presentation.model.getSubjectImage
 import kotlinx.coroutines.launch
 
 class ExamsBySubjectOverviewViewModel(

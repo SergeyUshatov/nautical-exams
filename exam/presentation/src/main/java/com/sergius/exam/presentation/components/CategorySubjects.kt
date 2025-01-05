@@ -9,8 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.sergius.core.presentation.designsystem.components.SubjectOutlinedCard
-import com.sergius.exam.domain.ExamSubjectUi
 import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOverviewAction
+import com.sergius.exam.presentation.model.ExamSubjectUi
+import com.sergius.exam.presentation.model.getSubjectImage
 
 @Composable
 fun CategorySubjects(
@@ -26,6 +27,7 @@ fun CategorySubjects(
         items(subjects) {
             SubjectOutlinedCard(
                 subject = it.subject.title,
+                image = it.subject.getSubjectImage(),
                 onClick = {
                     it.onClick()
                     onAction(ExamBySubjectOverviewAction.onSubjectClick)
