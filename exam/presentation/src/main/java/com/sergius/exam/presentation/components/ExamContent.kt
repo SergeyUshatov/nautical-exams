@@ -22,8 +22,8 @@ import com.sergius.core.presentation.designsystem.components.NextQuestionButton
 import com.sergius.core.presentation.designsystem.components.QuestionOptionCard
 import com.sergius.core.presentation.designsystem.components.QuestionTextBox
 import com.sergius.core.presentation.designsystem.components.StopExamButton
-import com.sergius.core.presentation.ui.QuestionNumberUiDto
-import com.sergius.core.presentation.ui.QuestionUiDto
+import com.sergius.exam.domain.QuestionNumberUiDto
+import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.exam.ExamAction
 import com.sergius.exam.presentation.getBackgroundColor
 import kotlinx.coroutines.launch
@@ -76,7 +76,7 @@ fun ExamContent(
             if (question.questionNumber > 0) {
                 Spacer(modifier = Modifier.padding(vertical = 8.dp))
                 QuestionTextBox(
-                    text = question.question,
+                    text = question.question!!,
                     modifier = Modifier.fillMaxWidth()
                 )
 

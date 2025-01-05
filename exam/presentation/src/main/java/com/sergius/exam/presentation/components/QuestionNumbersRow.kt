@@ -10,8 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.sergius.core.presentation.designsystem.components.QuestionNumberBox
-import com.sergius.core.presentation.ui.QuestionNumberUiDto
-import com.sergius.core.presentation.ui.QuestionUiDto
+import com.sergius.exam.domain.QuestionNumberUiDto
+import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.questionNumberBackgroundColor
 import com.sergius.exam.presentation.questionNumberBorderColor
 

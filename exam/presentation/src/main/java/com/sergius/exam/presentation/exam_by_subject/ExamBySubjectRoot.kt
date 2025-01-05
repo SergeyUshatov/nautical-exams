@@ -8,8 +8,8 @@ import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.QuestionOption
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
-import com.sergius.core.presentation.ui.QuestionNumberUiDto
-import com.sergius.core.presentation.ui.QuestionUiDto
+import com.sergius.exam.domain.QuestionNumberUiDto
+import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.components.ExamContent
 import com.sergius.exam.presentation.exam.ExamAction
 import com.sergius.exam.presentation.mappers.toQuestionOptionUiDto
@@ -18,10 +18,12 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun ExamBySubjectRoot(
     viewmodel: ExamBySubjectViewModel = koinViewModel(),
+    category: String,
     subject: String,
     mode: String,
     onCompleteExamClick: () -> Unit
 ) {
+    viewmodel.updateCategory(category)
     viewmodel.updateMode(mode)
     viewmodel.updateSubject(subject)
     val currentQuestion = viewmodel.currentQuestion.collectAsStateWithLifecycle()
@@ -35,8 +37,7 @@ fun ExamBySubjectRoot(
             when (action) {
                 ExamAction.OnQuestionOptionClick -> {
                     viewmodel.saveAnswer()
-                    val selectedOption = currentQuestion.value.options.first { it.selected }
-                    if (selectedOption.isCorrect) {
+                    if (viewmodel.isSelectedOptionCorrect()) {
                         viewmodel.wait {
                             viewmodel.proceedToTheNextQuestion()
                         }

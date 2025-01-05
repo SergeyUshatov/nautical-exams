@@ -9,12 +9,21 @@ interface ExamRepository {
     suspend fun fetchExams(): EmptyResult<DataError>
     suspend fun upsertExam(exam: Exam): EmptyResult<DataError>
     suspend fun deleteExam(id: String)
+
     suspend fun getQuestions(): EmptyResult<DataError>
     suspend fun getQuestionSubjects(category: ExamCategory): List<String>
+
     suspend fun getExamsCategories(): List<ExamCategory>
+
     suspend fun getQuestionsBySubject(subject: String): List<Question>
     suspend fun getExamQuestionsBySubject(subject: ExamSubject): List<Question>
-    suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError>
     suspend fun getQuestionSubjectsWithStatistics(category: ExamCategory): List<SubjectWithStatistics>
     suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: String): List<Question>
+
+//    suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError>
+    suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId): EmptyResult<DataError>
+    suspend fun upsertAnswers(answers: List<Answer>): List<Answer>
+
+    suspend fun upsertExamResult(examResult: ExamResult): String
+    suspend fun getExamResult(examResultId: ExamResultId): ExamResult
 }

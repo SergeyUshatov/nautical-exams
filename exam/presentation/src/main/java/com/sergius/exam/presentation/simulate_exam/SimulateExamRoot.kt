@@ -7,8 +7,8 @@ import com.sergius.core.domain.exam.AnswerOption
 import com.sergius.core.domain.exam.QuestionOption
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
-import com.sergius.core.presentation.ui.QuestionNumberUiDto
-import com.sergius.core.presentation.ui.QuestionUiDto
+import com.sergius.exam.domain.QuestionNumberUiDto
+import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.components.ExamContent
 import com.sergius.exam.presentation.exam.ExamAction
 import com.sergius.exam.presentation.mappers.toQuestionOptionUiDto
@@ -18,7 +18,7 @@ import org.koin.androidx.compose.koinViewModel
 fun SimulateExamRoot(
     viewmodel: SimulateExamViewModel = koinViewModel(),
     category: String,
-    onCompleteExamClick: () -> Unit,
+    onCompleteExamClick: (String) -> Unit,
 ) {
     viewmodel.updateCategory(category)
     val currentQuestion = viewmodel.currentQuestion.collectAsStateWithLifecycle()
@@ -32,8 +32,8 @@ fun SimulateExamRoot(
             when (action) {
                 ExamAction.OnQuestionOptionClick -> {
                     viewmodel.saveAnswer()
-                    val selectedOption = currentQuestion.value.options.first { it.selected }
-                    if (selectedOption.isCorrect) {
+                    viewmodel.isSelectedOptionCorrect()
+                    if (viewmodel.isSelectedOptionCorrect()) {
                         viewmodel.wait {
                             viewmodel.proceedToTheNextQuestion()
                         }
@@ -41,7 +41,7 @@ fun SimulateExamRoot(
                 }
 
                 ExamAction.OnNextQuestionClick -> viewmodel.proceedToTheNextQuestion()
-                ExamAction.OnCompleteExamClick -> onCompleteExamClick()
+                ExamAction.OnCompleteExamClick -> onCompleteExamClick(viewmodel.examId)
                 else -> Unit
             }
         }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.SubjectWithStatistics
@@ -23,7 +25,6 @@ import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
-import com.sergius.exam.presentation.components.CategorySubjects
 import com.sergius.exam.presentation.components.CategorySubjectsStatistics
 import com.sergius.exam.presentation.components.ExamCategories
 import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
@@ -33,22 +34,28 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun ExamsOverviewScreenRoot(
     viewModel: ExamsOverviewViewModel = koinViewModel(),
+    selectedItemIndex: Int,
     onHomeClick: () -> Unit,
     onExamBySubjectClick: () -> Unit,
     onSimulateExamClick: () -> Unit,
     onSettingsClick: () -> Unit,
 ) {
-    val categories = viewModel.getCategoriesUi()
-    val statistics = viewModel.getStatistics()
-
+    val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
+    val subjectStatistics = if (isLoading.value) {
+        CircularProgressIndicator()
+        emptyList()
+    } else {
+         viewModel.getStatistics()
+    }
     ExamsOverviewScreen(
-        categories = categories,
-        subjectStatistics = statistics,
-        onAction = { action ->
-            when (action) {
-                ExamOverviewAction.onSyncQuestionsClick -> {
-                    viewModel.fetchQuestions()
-                }
+            selectedItemIndex = selectedItemIndex,
+            categories = viewModel.getCategoriesUi(),
+            subjectStatistics = subjectStatistics,
+            onAction = { action ->
+                when (action) {
+                    ExamOverviewAction.onSyncQuestionsClick -> {
+                        viewModel.fetchQuestions()
+                    }
 
                 else -> Unit
             }
@@ -67,6 +74,7 @@ fun ExamsOverviewScreenRoot(
 
 @Composable
 fun ExamsOverviewScreen(
+    selectedItemIndex: Int,
     categories: List<ExamCategoryUi>,
     subjectStatistics: List<ExamSubjectStatisticsUi>,
     onAction: (ExamOverviewAction) -> Unit,
@@ -74,7 +82,9 @@ fun ExamsOverviewScreen(
 ) {
     NauticalExamsScaffold(
         bottomBar = {
-            ExamsNavigationBar(onAction = onBottomNavAction)
+            ExamsNavigationBar(
+                selectedItemIndex = selectedItemIndex,
+                onAction = onBottomNavAction)
         }
 
     ) { innerPadding ->
@@ -102,7 +112,6 @@ fun ExamsOverviewScreen(
             Spacer(modifier = Modifier.padding(vertical = 8.dp))
             CategorySubjectsStatistics(
                 subjects = subjectStatistics,
-//                onAction = onAction,
                 modifier = Modifier.weight(0.25f)
             )
             Spacer(modifier = Modifier.padding(vertical = 16.dp))
@@ -147,6 +156,7 @@ private fun RunOverviewScreenPreview() {
 
     NauticalExamsTheme {
         ExamsOverviewScreen(
+            selectedItemIndex = 0,
             categories = categories,
             subjectStatistics = subjectsStats,
             onAction = {},

@@ -1,16 +1,18 @@
 package com.sergius.core.database
 
-import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.sergius.core.database.dao.AnswerDao
 import com.sergius.core.database.dao.ExamDao
+import com.sergius.core.database.dao.ExamResultDao
+import com.sergius.core.database.dao.ExamResultWithAnswers
 import com.sergius.core.database.dao.ExamWithQuestionsDao
 import com.sergius.core.database.dao.OptionDao
 import com.sergius.core.database.dao.QuestionDao
 import com.sergius.core.database.dao.QuestionsWithOptionsDao
 import com.sergius.core.database.entities.AnswerEntity
 import com.sergius.core.database.entities.ExamEntity
+import com.sergius.core.database.entities.ExamResultEntity
 import com.sergius.core.database.entities.QuestionEntity
 import com.sergius.core.database.entities.QuestionOptionEntity
 
@@ -20,6 +22,7 @@ import com.sergius.core.database.entities.QuestionOptionEntity
         QuestionEntity::class,
         QuestionOptionEntity::class,
         AnswerEntity::class,
+        ExamResultEntity::class
     ],
     version = 1,
     exportSchema = true
@@ -31,4 +34,6 @@ abstract class ExamDatabase : RoomDatabase() {
     abstract val examWithQuestionsDao: ExamWithQuestionsDao
     abstract val questionsWithOptionsDao: QuestionsWithOptionsDao
     abstract val answerDao: AnswerDao
+    abstract val examResultDao: ExamResultDao
+    abstract val examResultWithAnswers: ExamResultWithAnswers
 }

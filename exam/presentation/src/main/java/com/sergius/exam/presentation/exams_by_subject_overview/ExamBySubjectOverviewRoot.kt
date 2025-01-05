@@ -9,13 +9,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.sergius.core.domain.exam.CategoryId
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamModeId
 import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
+import com.sergius.core.domain.exam.SubjectId
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.domain.ExamCategoryUi
@@ -28,26 +34,34 @@ import com.sergius.exam.presentation.exams_overview.ExamsNavigationBar
 import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
 import org.koin.androidx.compose.koinViewModel
 
+
+
 @Composable
 fun ExamBySubjectOverviewRoot(
     viewModel: ExamsBySubjectOverviewViewModel = koinViewModel(),
+    selectedItemIndex: Int,
     onHomeClick: () -> Unit,
     onExamBySubjectClick: () -> Unit,
     onSimulateExamClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    onSubjectClick: (String, String) -> Unit
+    onSubjectClick: (CategoryId, SubjectId, ExamModeId) -> Unit
 ) {
     val categories = viewModel.getCategoriesUi()
     val subModes = viewModel.getSubModes()
     val subjects = viewModel.getSubjects()
 
     ExamBySubjectOverview(
+        selectedItemIndex = selectedItemIndex,
         subjects = subjects,
         categories = categories,
         subModes = subModes,
         onAction = { action ->
             when (action) {
-                ExamBySubjectOverviewAction.onSubjectClick -> onSubjectClick(viewModel.chosenSubject, viewModel.selectedSubMode.name)
+                ExamBySubjectOverviewAction.onSubjectClick -> onSubjectClick(
+                    viewModel.selectedCategory.name,
+                    viewModel.chosenSubject,
+                    viewModel.selectedSubMode.name
+                )
                 ExamBySubjectOverviewAction.onCategoryClick -> viewModel.fetchCurrentCategorySubjects()
                 else -> Unit
             }
@@ -65,6 +79,7 @@ fun ExamBySubjectOverviewRoot(
 
 @Composable
 fun ExamBySubjectOverview(
+    selectedItemIndex: Int,
     subjects: List<ExamSubjectUi>,
     categories: List<ExamCategoryUi>,
     subModes: List<ExamSubModeUi>,
@@ -72,7 +87,10 @@ fun ExamBySubjectOverview(
     onNavAction: (BottomNavigationAction) -> Unit
 ) {
     NauticalExamsScaffold(bottomBar = {
-        ExamsNavigationBar(onAction = onNavAction)
+        ExamsNavigationBar(
+            selectedItemIndex = selectedItemIndex,
+            onAction = onNavAction
+        )
     }
     ) { innerPadding ->
         Spacer(modifier = Modifier.padding(vertical = 8.dp))
@@ -144,6 +162,7 @@ private fun RunOverviewScreenPreview() {
 
     NauticalExamsTheme {
         ExamBySubjectOverview(
+            selectedItemIndex = 1,
             subjects = subjects,
             categories = categories,
             subModes = subModes,

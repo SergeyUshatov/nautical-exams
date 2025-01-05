@@ -6,6 +6,11 @@ import kotlinx.coroutines.flow.Flow
 
 typealias ExamId = String
 typealias AnswerId = String
+typealias QuestionId = String
+typealias ExamResultId = String
+typealias SubjectId = String
+typealias CategoryId = String
+typealias ExamModeId = String
 
 interface LocalExamDataSource {
     fun getExams(): Flow<List<Exam>>
@@ -13,11 +18,18 @@ interface LocalExamDataSource {
     suspend fun upsertExams(exams: List<Exam>): ResultState<List<ExamId>, DataError.Local>
     suspend fun deleteExam(id: String)
     suspend fun deleteAllExams()
+
     suspend fun getQuestionSubjects(category: ExamCategory): List<String>
     suspend fun getExamCategories(): List<ExamCategory>
+    suspend fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubject>
     fun getQuestionsBySubject(subject: String): List<Question>
     fun getQuestionsBySubject(subject: String, limit: Int): List<Question>
+
     suspend fun upsertAnswer(answer: Answer): ResultState<AnswerId, DataError.Local>
+    suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId): ResultState<AnswerId, DataError.Local>
     suspend fun getQuestionsWithAnswers(): List<QuestionAndAnswer>
-    suspend fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubject>
+    suspend fun upsertAnswers(answers: List<Answer>): ResultState<List<Answer>, DataError.Local>
+
+    suspend fun upsertExamResult(examResult: ExamResult): ResultState<ExamResultId, DataError.Local>
+    fun getExamResult(examResultId: ExamResultId): ExamResult
 }

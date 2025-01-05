@@ -1,14 +1,21 @@
 package com.sergius.exam.presentation.simulate_exam
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sergius.core.domain.exam.Answer
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamSubject
-import com.sergius.core.presentation.ui.QuestionNumberUiDto
-import com.sergius.core.presentation.ui.QuestionUiDto
+import com.sergius.exam.domain.ExamResultUi
+import com.sergius.exam.domain.QuestionNumberUiDto
+import com.sergius.exam.domain.QuestionOptionUiDto
+import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.mappers.toAnswer
+import com.sergius.exam.presentation.mappers.toExamResult
 import com.sergius.exam.presentation.mappers.toQuestionNumberUiDto
 import com.sergius.exam.presentation.mappers.toQuestionUiDto
 import kotlinx.coroutines.delay
@@ -25,11 +32,22 @@ class SimulateExamViewModel(
     private val _questionsNumbers = mutableStateListOf<QuestionNumberUiDto>()
     val questionsNumbers: List<QuestionNumberUiDto> = _questionsNumbers
 
-    private val _currentQuestion = MutableStateFlow(QuestionUiDto())
+    var examId by mutableStateOf("")
+        private set
+
+    private val _answers = mutableStateListOf<Answer>()
+
+    private val _examResult = MutableStateFlow(ExamResultUi(category = _category.value))
+
+    private val _currentQuestion = MutableStateFlow(QuestionUiDto(id = ""))
     val currentQuestion = _currentQuestion.asStateFlow()
 
     fun isLastQuestion(): Boolean {
         return currentQuestion.value.questionNumber == _questionsNumbers.size
+    }
+
+    private fun isFirstQuestion(): Boolean {
+        return currentQuestion.value.questionNumber == 1
     }
 
     fun updateCategory(category: String) {
@@ -38,10 +56,16 @@ class SimulateExamViewModel(
     }
 
     fun saveAnswer() {
+        val find = _answers.find { it.questionId == currentQuestion.value.id }
+        val op = currentQuestion.value.options.find { it.selected }
+        val answer = find?.copy(
+            selectedOption = op?.answerOption!!,
+            correctOption = currentQuestion.value.options.find { it.isCorrect }?.answerOption!!,
+        )
         viewModelScope.launch {
-            val answer = currentQuestion.value.toAnswer()
-            examRepository.upsertAnswer(answer)
+            examRepository.upsertAnswer(answer!!, examId)
         }
+
     }
 
     fun wait(timeToWait: Long = 1000, postWait: () -> Unit) {
@@ -107,6 +131,8 @@ class SimulateExamViewModel(
                 _questionsUi.addAll(questionsUi)
                 _questionsNumbers.clear()
                 _questionsNumbers.addAll(numbers)
+
+                prepopulateExamResult()
             }
         }
 
@@ -115,6 +141,30 @@ class SimulateExamViewModel(
         }
 
         return _questionsUi
+    }
+
+    private fun prepopulateExamResult() {
+        viewModelScope.launch {
+            if (isFirstQuestion() || examId == "") {
+                val examResult = _examResult.value.toExamResult()
+                examId = examRepository.upsertExamResult(examResult)
+            }
+
+            val answers = _questionsUi.map {
+                it.toAnswer()
+                    .copy(
+                        examResultId = examId,
+                        selectedOption = null
+                    )
+            }
+            val upsertAnswers = examRepository.upsertAnswers(answers)
+            _answers.clear()
+            _answers.addAll(upsertAnswers)
+        }
+    }
+
+    fun isSelectedOptionCorrect(): Boolean {
+        return currentQuestion.value.options.first<QuestionOptionUiDto> { it.selected }.isCorrect
     }
 
 }

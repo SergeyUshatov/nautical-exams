@@ -1,4 +1,4 @@
-package com.sergius.core.presentation.ui
+package com.sergius.exam.domain
 
 data class QuestionNumberUiDto(
     var answered: Boolean = false,

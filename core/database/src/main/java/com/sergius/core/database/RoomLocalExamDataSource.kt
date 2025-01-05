@@ -3,13 +3,18 @@ package com.sergius.core.database
 import android.database.sqlite.SQLiteFullException
 import com.sergius.core.database.dao.AnswerDao
 import com.sergius.core.database.dao.ExamDao
+import com.sergius.core.database.dao.ExamResultDao
+import com.sergius.core.database.dao.ExamResultWithAnswers
 import com.sergius.core.database.dao.ExamWithQuestionsDao
 import com.sergius.core.database.dao.OptionDao
 import com.sergius.core.database.dao.QuestionDao
 import com.sergius.core.database.dao.QuestionsWithOptionsDao
+import com.sergius.core.database.mappers.toAnswer
 import com.sergius.core.database.mappers.toAnswerEntity
 import com.sergius.core.database.mappers.toExam
 import com.sergius.core.database.mappers.toExamEntity
+import com.sergius.core.database.mappers.toExamResult
+import com.sergius.core.database.mappers.toExamResultEntity
 import com.sergius.core.database.mappers.toQuestion
 import com.sergius.core.database.mappers.toQuestionAndAnswer
 import com.sergius.core.database.mappers.toQuestionCountBySubject
@@ -20,6 +25,8 @@ import com.sergius.core.domain.exam.AnswerId
 import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamId
+import com.sergius.core.domain.exam.ExamResult
+import com.sergius.core.domain.exam.ExamResultId
 import com.sergius.core.domain.exam.LocalExamDataSource
 import com.sergius.core.domain.exam.Question
 import com.sergius.core.domain.exam.QuestionAndAnswer
@@ -28,6 +35,7 @@ import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.ResultState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlin.collections.map
 
 class RoomLocalExamDataSource(
     private val examDao: ExamDao,
@@ -36,6 +44,8 @@ class RoomLocalExamDataSource(
     private val examWithQuestionsDao: ExamWithQuestionsDao,
     private val questionsWithOptionsDao: QuestionsWithOptionsDao,
     private val answerDao: AnswerDao,
+    private val examResultDao: ExamResultDao,
+    private val examResultWithAnswers: ExamResultWithAnswers
 ) : LocalExamDataSource {
     override fun getExams(): Flow<List<Exam>> {
         return examDao.getExams()
@@ -79,8 +89,8 @@ class RoomLocalExamDataSource(
             }
 
             ResultState.Success(examEntities)
-        } catch (e: Exception) {
-            TODO("Not yet implemented")
+        } catch (_: SQLiteFullException) {
+            ResultState.Error(DataError.Local.DISK_FULL)
         }
     }
 
@@ -93,7 +103,7 @@ class RoomLocalExamDataSource(
     }
 
     override suspend fun getQuestionSubjects(category: ExamCategory): List<String> {
-        return examWithQuestionsDao.getExamWithQuestions(category.name)
+        return examWithQuestionsDao.getSubjectsByCategory(category.name)
     }
 
     override suspend fun getExamCategories(): List<ExamCategory> {
@@ -118,6 +128,19 @@ class RoomLocalExamDataSource(
         }
     }
 
+    override suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId): ResultState<AnswerId, DataError.Local> {
+        return try {
+            val existingAnswer = answerDao.getAnswerByQuestionId(answer.questionId, examResultId)
+            val entity = existingAnswer?.copy(selectedOption = answer.selectedOption)
+                ?: answer.toAnswerEntity()
+
+            answerDao.upsertAnswer(entity)
+            ResultState.Success(entity.id)
+        } catch (_: SQLiteFullException) {
+            ResultState.Error(DataError.Local.DISK_FULL)
+        }
+    }
+
     override suspend fun getQuestionsWithAnswers(): List<QuestionAndAnswer> {
         return questionsDao.getQuestionsWithAnswers()
             .map { it.toQuestionAndAnswer() }
@@ -131,5 +154,33 @@ class RoomLocalExamDataSource(
     override fun getQuestionsBySubject(subject: String, limit: Int): List<Question> {
         return questionsWithOptionsDao.getQuestionsWithOptions(subject, limit)
             .map { it.toQuestion() }
+    }
+
+    override suspend fun upsertExamResult(examResult: ExamResult): ResultState<ExamResultId, DataError.Local> {
+        return try {
+            val entity = examResult.toExamResultEntity()
+            examResultDao.upsertExamResult(entity)
+            ResultState.Success(entity.id)
+        } catch (_: SQLiteFullException) {
+            ResultState.Error(DataError.Local.DISK_FULL)
+        }
+    }
+
+    override fun getExamResult(examResultId: ExamResultId): ExamResult {
+        val entity = examResultWithAnswers.getExamResultWithAnswers(examResultId)
+        val questionIds = entity.answers.map { it.questionId }
+        val questionsWithOptions = questionsWithOptionsDao.getQuestionsWithOptions(questionIds)
+        return entity.toExamResult(questionsWithOptions)
+    }
+
+    override suspend fun upsertAnswers(answers: List<Answer>): ResultState<List<Answer>, DataError.Local> {
+        return try {
+            val entities = answers.map { it.toAnswerEntity() }
+            answerDao.upsertAnswers(entities)
+            val resultAnswers = entities.map { it.toAnswer() }
+            ResultState.Success(resultAnswers)
+        } catch (_: SQLiteFullException) {
+            ResultState.Error(DataError.Local.DISK_FULL)
+        }
     }
 }

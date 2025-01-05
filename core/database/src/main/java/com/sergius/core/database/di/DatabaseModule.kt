@@ -26,6 +26,8 @@ val databaseModule = module {
     single { get<ExamDatabase>().examWithQuestionsDao }
     single { get<ExamDatabase>().questionsWithOptionsDao }
     single { get<ExamDatabase>().answerDao }
+    single { get<ExamDatabase>().examResultDao }
+    single { get<ExamDatabase>().examResultWithAnswers }
 
     singleOf(::RoomLocalExamDataSource).bind<LocalExamDataSource>()
 }
