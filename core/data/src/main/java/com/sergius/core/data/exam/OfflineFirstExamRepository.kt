@@ -1,9 +1,9 @@
 package com.sergius.core.data.exam
 
 import com.sergius.core.domain.exam.Answer
-import com.sergius.core.domain.exam.AnswerId
 import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamHistory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResult
 import com.sergius.core.domain.exam.ExamResultId
@@ -83,7 +83,7 @@ class OfflineFirstExamRepository(
         }
     }
 
-    override suspend fun getQuestionSubjects(category: ExamCategory): List<String> {
+    override suspend fun getQuestionSubjects(category: ExamCategory): List<ExamSubject> {
         return applicationScope.async {
             localExamDataSource.getQuestionSubjects(category)
         }.await()
@@ -95,7 +95,7 @@ class OfflineFirstExamRepository(
         }.await()
     }
 
-    override suspend fun getQuestionsBySubject(subject: String): List<Question> {
+    override suspend fun getQuestionsBySubject(subject: ExamSubject): List<Question> {
         return applicationScope.async {
             localExamDataSource.getQuestionsBySubject(subject)
         }.await()
@@ -103,11 +103,11 @@ class OfflineFirstExamRepository(
 
     override suspend fun getExamQuestionsBySubject(subject: ExamSubject): List<Question> {
         return return applicationScope.async {
-            localExamDataSource.getQuestionsBySubject(subject.title, subject.questionsAmount)
+            localExamDataSource.getQuestionsBySubject(subject, subject.questionsAmount)
         }.await()
     }
 
-    override suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: String): List<Question> {
+    override suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: ExamSubject): List<Question> {
         return applicationScope.async {
             val questionBySubject = localExamDataSource.getQuestionsBySubject(subject)
             val questionsWithAnswers = localExamDataSource.getQuestionsWithAnswers()
@@ -198,6 +198,12 @@ class OfflineFirstExamRepository(
             } else {
                 emptyList()
             }
+        }.await()
+    }
+
+    override suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory> {
+        return applicationScope.async {
+            localExamDataSource.getExamsHistory(category)
         }.await()
     }
 }

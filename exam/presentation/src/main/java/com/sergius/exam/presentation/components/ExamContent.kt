@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -16,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.sergius.core.presentation.designsystem.components.ExamTitle
 import com.sergius.core.presentation.designsystem.components.NextQuestionButton
@@ -55,7 +57,9 @@ fun ExamContent(
         val scope = rememberCoroutineScope()
         val questionNumbersScrollState = rememberScrollState()
         val maxValue = questionNumbersScrollState.maxValue
-        val scrollStep = if (questionsNumbers.isNotEmpty()) { maxValue / questionsNumbers.size } else 0
+        val scrollStep = if (questionsNumbers.isNotEmpty()) {
+            maxValue / questionsNumbers.size
+        } else 0
         var mutableScrollAmount by remember { mutableIntStateOf(scrollStep) }
         QuestionNumbersRow(
             questionsNumbers = questionsNumbers,
@@ -100,6 +104,11 @@ fun ExamContent(
 
                         QuestionOptionCard(
                             text = option.optionText,
+                            textColor = if ((option.isCorrect && answered) || option.selected) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.secondary
+                            },
                             onClick = {
                                 mutableQuestionNumber = question.questionNumber
                                 if (!answered) {
@@ -132,8 +141,8 @@ fun ExamContent(
                             },
                             modifier = Modifier
                                 .padding(vertical = 8.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = option.getBackgroundColor(showCorrectOption)
+                            cardColors = CardDefaults.cardColors(
+                                containerColor = option.getBackgroundColor(showCorrectOption),
                             )
                         )
                     }

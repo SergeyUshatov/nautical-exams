@@ -13,6 +13,7 @@ import com.sergius.core.database.mappers.toAnswer
 import com.sergius.core.database.mappers.toAnswerEntity
 import com.sergius.core.database.mappers.toExam
 import com.sergius.core.database.mappers.toExamEntity
+import com.sergius.core.database.mappers.toExamHistory
 import com.sergius.core.database.mappers.toExamResult
 import com.sergius.core.database.mappers.toExamResultEntity
 import com.sergius.core.database.mappers.toQuestion
@@ -20,13 +21,16 @@ import com.sergius.core.database.mappers.toQuestionAndAnswer
 import com.sergius.core.database.mappers.toQuestionCountBySubject
 import com.sergius.core.database.mappers.toQuestionEntity
 import com.sergius.core.database.mappers.toQuestionOptionEntity
+import com.sergius.core.database.views.ExamResultHistoryView
 import com.sergius.core.domain.exam.Answer
 import com.sergius.core.domain.exam.AnswerId
 import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamHistory
 import com.sergius.core.domain.exam.ExamId
 import com.sergius.core.domain.exam.ExamResult
 import com.sergius.core.domain.exam.ExamResultId
+import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.LocalExamDataSource
 import com.sergius.core.domain.exam.Question
 import com.sergius.core.domain.exam.QuestionAndAnswer
@@ -102,15 +106,15 @@ class RoomLocalExamDataSource(
         examDao.deleteAllExams()
     }
 
-    override suspend fun getQuestionSubjects(category: ExamCategory): List<String> {
-        return examWithQuestionsDao.getSubjectsByCategory(category.name)
+    override suspend fun getQuestionSubjects(category: ExamCategory): List<ExamSubject> {
+        return examWithQuestionsDao.getSubjectsByCategory(category)
     }
 
     override suspend fun getExamCategories(): List<ExamCategory> {
         return examDao.getExamsCategories()
     }
 
-    override fun getQuestionsBySubject(subject: String): List<Question> {
+    override fun getQuestionsBySubject(subject: ExamSubject): List<Question> {
         return questionsWithOptionsDao.getQuestionsWithOptions(subject)
             .map { it.toQuestion() }
     }
@@ -151,7 +155,7 @@ class RoomLocalExamDataSource(
             .map { it.toQuestionCountBySubject() }
     }
 
-    override fun getQuestionsBySubject(subject: String, limit: Int): List<Question> {
+    override fun getQuestionsBySubject(subject: ExamSubject, limit: Int): List<Question> {
         return questionsWithOptionsDao.getQuestionsWithOptions(subject, limit)
             .map { it.toQuestion() }
     }
@@ -182,5 +186,10 @@ class RoomLocalExamDataSource(
         } catch (_: SQLiteFullException) {
             ResultState.Error(DataError.Local.DISK_FULL)
         }
+    }
+
+    override suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory> {
+        val entities: List<ExamResultHistoryView> = examResultDao.getExamResults(category)
+        return entities.map { it.toExamHistory() }
     }
 }

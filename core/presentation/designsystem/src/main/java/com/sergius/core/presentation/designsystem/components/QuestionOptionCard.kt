@@ -12,6 +12,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -19,7 +20,8 @@ fun QuestionOptionCard(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    colors: CardColors = CardDefaults.outlinedCardColors()
+    cardColors: CardColors = CardDefaults.outlinedCardColors(),
+    textColor: Color = Color.Unspecified
 ) {
     OutlinedCard(
         onClick = onClick,
@@ -27,7 +29,7 @@ fun QuestionOptionCard(
             .wrapContentSize(),
         shape = RoundedCornerShape(8.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant),
-        colors = colors
+        colors = cardColors
 
     ) {
         Text(
@@ -35,6 +37,7 @@ fun QuestionOptionCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(8.dp),
+            color = textColor
         )
     }
 }

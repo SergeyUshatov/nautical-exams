@@ -10,6 +10,7 @@ import com.sergius.core.domain.exam.CategoryId
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamSubMode
+import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.exam.domain.ExamResultUi
 import com.sergius.exam.domain.QuestionNumberUiDto
 import com.sergius.exam.domain.QuestionUiDto
@@ -29,7 +30,7 @@ class ExamBySubjectViewModel(
     var selectedCategory by mutableStateOf(ExamCategory.PER)
         private set
 
-    private val _subject = MutableStateFlow("")
+    private val _subject = MutableStateFlow(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
     private val _mode = MutableStateFlow(ExamSubMode.ALL_QUESTIONS)
 
     private val _examId = MutableStateFlow("")
@@ -48,7 +49,7 @@ class ExamBySubjectViewModel(
     }
 
     private fun getQuestionsBySubjectAndMode(): List<QuestionUiDto> {
-        if (_questionsUi.isEmpty() && _subject.value.isNotEmpty()) {
+        if (_questionsUi.isEmpty()) {
             viewModelScope.launch {
                 val questionsBySubject = if (_mode.value == ExamSubMode.ALL_QUESTIONS) {
                     examRepository.getQuestionsBySubject(_subject.value)
@@ -84,7 +85,7 @@ class ExamBySubjectViewModel(
     }
 
     fun updateSubject(subject: String) {
-        _subject.value = subject
+        _subject.value = ExamSubject.valueOfTitle(subject)
         getQuestionsBySubjectAndMode()
     }
 

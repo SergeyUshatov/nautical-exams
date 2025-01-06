@@ -1,5 +1,6 @@
 package com.sergius.exam.network
 
+import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.Question
 import kotlinx.serialization.Serializable
 
@@ -22,7 +23,7 @@ fun QuestionDto.toQuestion(): Question {
     return Question(
         id = id,
         question = question,
-        subject = subject,
+        subject = ExamSubject.valueOfTitle(subject),
         options = options.map { it.toQuestionOption() }
     )
 }

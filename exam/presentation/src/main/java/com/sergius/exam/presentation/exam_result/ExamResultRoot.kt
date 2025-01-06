@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,7 +39,7 @@ import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.domain.AnswerResultUi
 import com.sergius.exam.domain.ExamResultUi
-import com.sergius.exam.domain.ExamStatus
+import com.sergius.core.domain.exam.ExamStatus
 import com.sergius.exam.domain.QuestionOptionUiDto
 import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.domain.isValid

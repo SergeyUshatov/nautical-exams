@@ -20,6 +20,10 @@ enum class ExamSubject(val title: String, val questionsAmount: Int) {
     CY_ENGLISH("Inglés", 10);
 
     companion object {
+        fun valueOfTitle(title: String): ExamSubject {
+            return entries.find { it.title == title }!!
+        }
+
         fun pnbSubjects() = listOf(
             PNB_PER_NAUTICAL_NOMENCLATURE,
             PNB_PER_MOORING_AND_ANCHORING_ELEMENTS,

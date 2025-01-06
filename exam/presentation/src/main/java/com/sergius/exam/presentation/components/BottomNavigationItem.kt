@@ -1,4 +1,4 @@
-package com.sergius.exam.presentation.exams_overview.util
+package com.sergius.exam.presentation.components
 
 import androidx.compose.ui.graphics.vector.ImageVector
 

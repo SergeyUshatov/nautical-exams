@@ -15,6 +15,7 @@ import com.sergius.core.database.entities.ExamEntity
 import com.sergius.core.database.entities.ExamResultEntity
 import com.sergius.core.database.entities.QuestionEntity
 import com.sergius.core.database.entities.QuestionOptionEntity
+import com.sergius.core.database.views.ExamResultHistoryView
 
 @Database(
     entities = [
@@ -23,6 +24,9 @@ import com.sergius.core.database.entities.QuestionOptionEntity
         QuestionOptionEntity::class,
         AnswerEntity::class,
         ExamResultEntity::class
+    ],
+    views = [
+        ExamResultHistoryView::class
     ],
     version = 1,
     exportSchema = true

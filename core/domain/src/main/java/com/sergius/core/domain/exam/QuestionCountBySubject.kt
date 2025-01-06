@@ -1,6 +1,6 @@
 package com.sergius.core.domain.exam
 
 data class QuestionCountBySubject(
-    val subject: String,
+    val subject: ExamSubject,
     val count: Int
 )

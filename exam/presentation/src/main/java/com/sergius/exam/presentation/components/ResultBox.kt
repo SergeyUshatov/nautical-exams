@@ -15,7 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrectResult
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedIncorrectResult
-import com.sergius.exam.domain.ExamStatus
+import com.sergius.core.domain.exam.ExamStatus
 
 @Composable
 fun ResultBox(
