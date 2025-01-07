@@ -2,6 +2,7 @@ package com.sergius.exam.presentation
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.ui.graphics.Color
 import com.sergius.core.presentation.designsystem.NauticalExamsCurrentQuestion
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrectResult
@@ -64,5 +65,14 @@ fun QuestionOptionUiDto.getResultBorderColor(): Color {
         NauticalExamsSelectedIncorrectResult
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
+    }
+}
+
+@Composable
+fun QuestionOptionUiDto.getAnsweredTextColor(answered: MutableState<Boolean>): Color {
+    return if ((this.isCorrect && answered.value) || this.selected) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.secondary
     }
 }
