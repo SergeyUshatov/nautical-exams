@@ -192,4 +192,9 @@ class RoomLocalExamDataSource(
         val entities: List<ExamResultHistoryView> = examResultDao.getExamResults(category)
         return entities.map { it.toExamHistory() }
     }
+
+    override suspend fun resetProgress() {
+        answerDao.deleteAnswers()
+        examResultDao.deleteExams()
+    }
 }

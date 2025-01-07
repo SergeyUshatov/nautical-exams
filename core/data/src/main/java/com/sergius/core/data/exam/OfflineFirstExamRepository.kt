@@ -206,4 +206,10 @@ class OfflineFirstExamRepository(
             localExamDataSource.getExamsHistory(category)
         }.await()
     }
+
+    override suspend fun resetProgress() {
+        applicationScope.async {
+            localExamDataSource.resetProgress()
+        }.await()
+    }
 }

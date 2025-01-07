@@ -21,4 +21,7 @@ interface AnswerDao {
 
     @Query("SELECT * FROM AnswerEntity WHERE questionId = :questionId AND examResultId = :examResultId")
     fun getAnswerByQuestionId(questionId: QuestionId, examResultId: ExamResultId): AnswerEntity?
+
+    @Query("DELETE FROM answerentity")
+    fun deleteAnswers()
 }
