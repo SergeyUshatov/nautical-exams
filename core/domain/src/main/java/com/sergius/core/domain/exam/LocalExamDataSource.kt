@@ -19,11 +19,11 @@ interface LocalExamDataSource {
     suspend fun deleteExam(id: String)
     suspend fun deleteAllExams()
 
-    suspend fun getQuestionSubjects(category: ExamCategory): List<String>
+    suspend fun getQuestionSubjects(category: ExamCategory): List<ExamSubject>
     suspend fun getExamCategories(): List<ExamCategory>
     suspend fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubject>
-    fun getQuestionsBySubject(subject: String): List<Question>
-    fun getQuestionsBySubject(subject: String, limit: Int): List<Question>
+    fun getQuestionsBySubject(subject: ExamSubject): List<Question>
+    fun getQuestionsBySubject(subject: ExamSubject, limit: Int): List<Question>
 
     suspend fun upsertAnswer(answer: Answer): ResultState<AnswerId, DataError.Local>
     suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId): ResultState<AnswerId, DataError.Local>
@@ -32,4 +32,6 @@ interface LocalExamDataSource {
 
     suspend fun upsertExamResult(examResult: ExamResult): ResultState<ExamResultId, DataError.Local>
     fun getExamResult(examResultId: ExamResultId): ExamResult
+
+    suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory>
 }

@@ -1,10 +1,9 @@
 package com.sergius.exam.presentation.mappers
 
-import com.sergius.core.domain.exam.Answer
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamResult
 import com.sergius.exam.domain.ExamResultUi
-import com.sergius.exam.domain.ExamStatus
+import com.sergius.core.domain.exam.ExamStatus
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 

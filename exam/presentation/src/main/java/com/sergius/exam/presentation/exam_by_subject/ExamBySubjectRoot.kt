@@ -48,7 +48,8 @@ fun ExamBySubjectRoot(
                 ExamAction.OnCompleteExamClick -> onCompleteExamClick()
                 else -> Unit
             }
-        })
+        }
+    )
 }
 
 @Composable
@@ -94,8 +95,12 @@ fun ExamRunPreview() {
         options = listOf(
             option.copy(selected = true),
             option.copy(optionText = "option 2", selected = true, isCorrect = false),
-            option.copy(optionText = "option 3"),
-            option.copy(optionText = "option 4 option 4 option 4 option 4 option 4 option 4 option 4 option 4 "),
+            option.copy(optionText = "option 3", selected = false, isCorrect = false),
+            option.copy(
+                optionText = "option 4 option 4 option 4 option 4 option 4 option 4 option 4 option 4 ",
+                selected = false,
+                isCorrect = false
+            ),
         ),
         answered = false,
     )

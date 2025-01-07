@@ -4,7 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 import com.sergius.core.database.entities.QuestionWithOptions
-import kotlinx.coroutines.flow.Flow
+import com.sergius.core.domain.exam.ExamSubject
 
 @Dao
 interface QuestionsWithOptionsDao {
@@ -13,7 +13,7 @@ interface QuestionsWithOptionsDao {
     @Query("SELECT DISTINCT * FROM QuestionEntity " +
             "WHERE subject = :subject " +
             "ORDER BY RANDOM()")
-    fun getQuestionsWithOptions(subject: String): List<QuestionWithOptions>
+    fun getQuestionsWithOptions(subject: ExamSubject): List<QuestionWithOptions>
 
     @Transaction
     @Query("SELECT DISTINCT * " +
@@ -21,7 +21,7 @@ interface QuestionsWithOptionsDao {
             "WHERE q.subject = :subject " +
             "ORDER BY RANDOM() " +
             "LIMIT :limit")
-    fun getQuestionsWithOptions(subject: String, limit: Int): List<QuestionWithOptions>
+    fun getQuestionsWithOptions(subject: ExamSubject, limit: Int): List<QuestionWithOptions>
 
     @Transaction
     @Query("SELECT DISTINCT * " +

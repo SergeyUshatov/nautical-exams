@@ -1,7 +1,6 @@
 package com.sergius.nautical_exams
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.navigation.NavGraphBuilder
@@ -14,9 +13,6 @@ import androidx.navigation.navigation
 import com.sergius.exam.presentation.exam_by_subject.ExamBySubjectRoot
 import com.sergius.exam.presentation.exam_result.ExamResultRoot
 import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOverviewRoot
-import com.sergius.exam.presentation.exams_overview.ExamsNavigationBar
-import com.sergius.exam.presentation.exams_overview.ExamsOverviewScreenRoot
-import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
 import com.sergius.exam.presentation.settings.SettingOverviewRoot
 import com.sergius.exam.presentation.simulate_exam.SimulateExamRoot
 import com.sergius.exam.presentation.simulate_exam_overview.SimulateExamOverviewRoot
@@ -36,37 +32,23 @@ fun NavigationRoot(
         val bottomBar = getBottomBar(navController, selectedItemIndex)
 
         // add here new routes
-        mainOverView(navController = navController, bottomBar = bottomBar)
         testBySubjectGraph(navController = navController, bottomBar = bottomBar)
         simulateExam(navController = navController, bottomBar = bottomBar)
         settingsOverview(navController = navController, bottomBar = bottomBar)
     }
 }
 
-private fun NavGraphBuilder.mainOverView(navController: NavHostController, bottomBar: @Composable () -> Unit) {
-    navigation(
-        startDestination = NavScreen.ExamsOverview.route,
-        route = NavScreen.Start.route
-    ) {
-        composable(route = NavScreen.ExamsOverview.route) {
-            ExamsOverviewScreenRoot(
-                bottomBar = bottomBar,
-            )
-        }
-    }
-}
-
 private fun NavGraphBuilder.testBySubjectGraph(navController: NavHostController, bottomBar: @Composable () -> Unit) {
     navigation(
         startDestination = NavScreen.ExamBySubjectOverview.route,
-        route = NavScreen.ExamBySubject.route
+        route = NavScreen.Start.route
     ) {
         composable(route = NavScreen.ExamBySubjectOverview.route) {
             ExamBySubjectOverviewRoot(
                 bottomBar = bottomBar,
                 onSubjectClick = { category, subject, mode ->
                     navController.navigate("${NavScreen.ExamBySubject.route}/$category/$subject/$mode") {
-                        popUpTo(NavScreen.ExamsOverview.route)
+                        popUpTo(NavScreen.ExamBySubjectOverview.route)
                     }
                 },
             )
@@ -105,8 +87,11 @@ private fun NavGraphBuilder.simulateExam(navController: NavHostController, botto
                 bottomBar = bottomBar,
                 onStartClick = { category ->
                     navController.navigate("${NavScreen.SimulateExam.route}/$category") {
-                        popUpTo(NavScreen.ExamsOverview.route)
+                        popUpTo(NavScreen.SimulateExamOverView.route)
                     }
+                },
+                onOpenResultClick = { resultId ->
+                    navController.navigate("${NavScreen.ExamResult.route}/$resultId")
                 }
             )
         }
@@ -150,10 +135,7 @@ private fun NavGraphBuilder.settingsOverview(navController: NavHostController, b
     ) {
         composable(route = NavScreen.SettingsOverview.route) {
             SettingOverviewRoot(
-                bottomBar = bottomBar,
-                onGetResultClick = { resultId ->
-                    navController.navigate("${NavScreen.ExamResult.route}/$resultId")
-                }
+                bottomBar = bottomBar
             )
         }
     }

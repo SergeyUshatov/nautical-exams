@@ -1,6 +1,7 @@
 package com.sergius.exam.domain
 
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamStatus
 
 data class ExamResultUi(
     val id: String? = null,

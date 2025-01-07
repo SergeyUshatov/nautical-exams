@@ -1,11 +1,22 @@
 package com.sergius.core.database.dao
 
 import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import com.sergius.core.database.entities.ExamResultEntity
+import com.sergius.core.database.entities.ExamResultWithAnswersEntity
+import com.sergius.core.database.views.ExamResultHistoryView
+import com.sergius.core.domain.exam.ExamCategory
 
 @Dao
 interface ExamResultDao {
     @Upsert
     suspend fun upsertExamResult(examResult: ExamResultEntity)
+
+    @Transaction
+    @Query("SELECT * FROM examresulthistoryview " +
+            "WHERE category = :category " +
+            "LIMIT 5")
+    fun getExamResults(category: ExamCategory): List<ExamResultHistoryView>
 }

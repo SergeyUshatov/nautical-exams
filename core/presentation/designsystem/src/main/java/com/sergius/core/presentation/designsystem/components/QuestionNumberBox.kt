@@ -16,7 +16,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun QuestionNumberBox(
     questionNumber: Int, modifier: Modifier = Modifier,
-    borderColor: Color = MaterialTheme.colorScheme.onSurfaceVariant
+    borderColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    textColor: Color = MaterialTheme.colorScheme.secondary
 ) {
     Box(
         modifier = modifier
@@ -31,7 +32,8 @@ fun QuestionNumberBox(
     ) {
         Text(
             text = questionNumber.toString(),
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            color = textColor,
         )
     }
 }

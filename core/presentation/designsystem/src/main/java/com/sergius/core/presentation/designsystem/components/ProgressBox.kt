@@ -13,14 +13,14 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrect
+import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrectResult
 
 @Composable
 fun ProgressBox(
     text: String,
     shape: Shape = RectangleShape,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = NauticalExamsSelectedCorrect,
+    backgroundColor: Color = NauticalExamsSelectedCorrectResult,
     textStyle: TextStyle = MaterialTheme.typography.bodySmall
 ) {
     Box(

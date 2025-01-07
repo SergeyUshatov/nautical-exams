@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
@@ -15,22 +16,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergius.core.domain.exam.CategoryId
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamModeId
 import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.SubjectId
+import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubModeUi
-import com.sergius.exam.presentation.model.ExamSubjectUi
-import com.sergius.exam.presentation.components.CategorySubjects
+import com.sergius.exam.domain.ExamSubjectStatisticsUi
+import com.sergius.exam.presentation.components.CategorySubjectsStatistics
 import com.sergius.exam.presentation.components.ExamCategories
 import com.sergius.exam.presentation.components.ExamSubModes
-import com.sergius.exam.presentation.exams_overview.ExamsNavigationBar
-import com.sergius.exam.presentation.model.getSubjectImage
+import com.sergius.exam.presentation.components.ExamsNavigationBar
 import org.koin.androidx.compose.koinViewModel
 
 
@@ -43,11 +45,19 @@ fun ExamBySubjectOverviewRoot(
 ) {
     val categories = viewModel.getCategoriesUi()
     val subModes = viewModel.getSubModes()
-    val subjects = viewModel.getSubjects()
+//    val subjects = viewModel.getSubjects()
+
+    val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
+    val subjectStatistics = if (isLoading.value) {
+        CircularProgressIndicator()
+        emptyList()
+    } else {
+        viewModel.getStatistics()
+    }
 
     ExamBySubjectOverview(
         bottomBar = bottomBar,
-        subjects = subjects,
+        subjectsWithStats = subjectStatistics,
         categories = categories,
         subModes = subModes,
         onAction = { action ->
@@ -67,7 +77,7 @@ fun ExamBySubjectOverviewRoot(
 @Composable
 fun ExamBySubjectOverview(
     bottomBar: @Composable () -> Unit,
-    subjects: List<ExamSubjectUi>,
+    subjectsWithStats: List<ExamSubjectStatisticsUi>,
     categories: List<ExamCategoryUi>,
     subModes: List<ExamSubModeUi>,
     onAction: (ExamBySubjectOverviewAction) -> Unit,
@@ -106,8 +116,8 @@ fun ExamBySubjectOverview(
             Text(text = "Select Subject")
 
             Spacer(modifier = Modifier.padding(vertical = 8.dp))
-            CategorySubjects(
-                subjects = subjects,
+            CategorySubjectsStatistics(
+                subjects = subjectsWithStats,
                 onAction = onAction,
                 modifier = Modifier.weight(0.25f)
             )
@@ -127,8 +137,15 @@ private fun RunOverviewScreenPreview() {
         .toList()
 
     val subjects = ExamSubject.perSubjects().map {
-        ExamSubjectUi(
-            subject = it,
+        ExamSubjectStatisticsUi(
+            subjectWithStats = SubjectWithStatistics(
+                id = "1",
+                subject = it,
+                totalQuestions = 10,
+                correctAnswers = 5,
+                incorrectAnswers = 5,
+                unansweredQuestions = 5
+            ),
             onClick = { }
         )
     }
@@ -152,7 +169,7 @@ private fun RunOverviewScreenPreview() {
     NauticalExamsTheme {
         ExamBySubjectOverview(
             bottomBar = bottomBar,
-            subjects = subjects,
+            subjectsWithStats = subjects,
             categories = categories,
             subModes = subModes,
             onAction = {}

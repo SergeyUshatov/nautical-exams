@@ -18,26 +18,19 @@ import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.ExamResultId
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
-import com.sergius.exam.presentation.exams_overview.ExamsNavigationBar
-import com.sergius.exam.presentation.exams_overview.util.BottomNavigationAction
+import com.sergius.exam.presentation.components.ExamsNavigationBar
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun SettingOverviewRoot(
     viewmodel: SettingsViewModel = koinViewModel(),
     bottomBar: @Composable () -> Unit,
-    onGetResultClick: (ExamResultId) -> Unit
 ) {
-    // todo fo instance/ to remove in the future
-    val resultId = "677a7acbe054455382518530"
     SettingOverview(
         bottomBar = bottomBar,
         onAction = { action ->
             when (action) {
                 SettingOverviewAction.OnSyncQuestionsClick -> viewmodel.syncQuestions()
-                SettingOverviewAction.OnGetExamResultClick -> {
-                    onGetResultClick(resultId)
-                }
                 else -> Unit
             }
         },
@@ -64,17 +57,6 @@ fun SettingOverview(
             ) {
                 Text(
                     text = "Sync Questions",
-                    textAlign = TextAlign.Center
-                )
-            }
-
-            Spacer(modifier = Modifier.padding(vertical = 16.dp))
-
-            OutlinedButton(
-                onClick = { onAction(SettingOverviewAction.OnGetExamResultClick) }
-            ) {
-                Text(
-                    text = "Get Result",
                     textAlign = TextAlign.Center
                 )
             }

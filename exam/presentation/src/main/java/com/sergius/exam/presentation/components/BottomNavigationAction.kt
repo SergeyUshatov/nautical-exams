@@ -1,7 +1,6 @@
-package com.sergius.exam.presentation.exams_overview.util
+package com.sergius.exam.presentation.components
 
 sealed interface BottomNavigationAction {
-    data object onHomeClick: BottomNavigationAction
     data object onExamBySubjectClick: BottomNavigationAction
     data object onSimulateExamClick: BottomNavigationAction
     data object onSettingsClick: BottomNavigationAction

@@ -8,20 +8,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.sergius.core.presentation.designsystem.AnchorIcon
 import com.sergius.core.presentation.designsystem.NauticalExamsDarkRed
 import com.sergius.core.presentation.designsystem.NauticalExamsUnanswered
 
 @Composable
 fun SubjectStatisticsOutlinedCard(
     subject: String,
+    image: ImageVector,// = AnchorIcon,
     totalQuestions: Int,
     correctAnswers: Int,
     incorrectAnswers: Int,
@@ -38,6 +43,11 @@ fun SubjectStatisticsOutlinedCard(
             modifier = modifier,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Icon(
+                imageVector = image,
+                contentDescription = subject,
+                modifier = Modifier.padding(8.dp)
+            )
             Column(
                 modifier = Modifier
                     .weight(0.8f)
@@ -117,4 +127,19 @@ fun SubjectStatisticsOutlinedCard(
             }
         }
     }
+}
+
+@Preview
+@Composable
+fun SubjectStatisticsOutlinedCardPreview() {
+    SubjectStatisticsOutlinedCard(
+        subject = "Nautical Nomenclature",
+        image = AnchorIcon,
+        totalQuestions = 45,
+        correctAnswers = 10,
+        incorrectAnswers = 20,
+        unansweredQuestions = 15,
+        completionPercentage = 30,
+        onClick = {},
+    )
 }
