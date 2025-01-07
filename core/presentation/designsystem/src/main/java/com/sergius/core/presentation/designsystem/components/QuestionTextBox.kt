@@ -15,12 +15,12 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun QuestionTextBox(text: String, modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier
-            .border(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            shape = RoundedCornerShape(8.dp)
-        ),
+        modifier = modifier,
+//            .border(
+//            width = 1.dp,
+//            color = MaterialTheme.colorScheme.onSurfaceVariant,
+//            shape = RoundedCornerShape(8.dp)
+//        ),
         contentAlignment = Alignment.Center
     ) {
         Text(

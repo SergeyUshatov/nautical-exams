@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -17,16 +15,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.sergius.core.presentation.designsystem.components.ExamTitle
 import com.sergius.core.presentation.designsystem.components.NextQuestionButton
-import com.sergius.core.presentation.designsystem.components.QuestionOptionCard
 import com.sergius.core.presentation.designsystem.components.QuestionTextBox
 import com.sergius.core.presentation.designsystem.components.StopExamButton
 import com.sergius.exam.domain.QuestionNumberUiDto
 import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.exam.ExamAction
+import com.sergius.exam.presentation.getAnsweredTextColor
 import com.sergius.exam.presentation.getBackgroundColor
 import kotlinx.coroutines.launch
 
@@ -40,7 +37,7 @@ fun ExamContent(
 ) {
     var mutableQuestionNumber by remember { mutableIntStateOf(question.questionNumber) }
     var isCorrectOptionSelected by remember { mutableStateOf(false) }
-    var answered by remember { mutableStateOf(false) }
+    var answered = remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -84,73 +81,44 @@ fun ExamContent(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // question options
                 Spacer(modifier = Modifier.padding(vertical = 8.dp))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    var showCorrectOption by remember { mutableStateOf(false) }
-                    if (mutableQuestionNumber != question.questionNumber) {
-                        answered = false
-                        showCorrectOption = false
-                    }
-
-                    question.options.forEach { option ->
-                        var selected by remember { mutableStateOf(false) }
-                        if (mutableQuestionNumber != question.questionNumber) {
-                            selected = false
+                QuestionOptions(
+                    options = question.options,
+                    onQuestionChanged = {
+                        val isQuestionChanged = mutableQuestionNumber != question.questionNumber
+                        if (isQuestionChanged) {
+                            answered.value = false
                         }
+                        isQuestionChanged
+                    },
+                    backgroundColor = { option, showCorrectOption -> option.getBackgroundColor(showCorrectOption.value) },
+                    textColor = { option -> option.getAnsweredTextColor(answered) },
+                    onOptionClick = { option ->
+                        mutableQuestionNumber = question.questionNumber
+                        questionsNumbers
+                            .find { it.questionNumber == question.questionNumber }
+                            ?.let { qn ->
+                                qn.answered = true
+                                qn.isCorrect = option.isCorrect
+                            }
 
-                        QuestionOptionCard(
-                            text = option.optionText,
-                            textColor = if ((option.isCorrect && answered) || option.selected) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.secondary
-                            },
-                            onClick = {
-                                mutableQuestionNumber = question.questionNumber
-                                if (!answered) {
-                                    questionsNumbers
-                                        .find { it.questionNumber == question.questionNumber }
-                                        ?.let { qn ->
-                                            qn.answered = true
-                                            qn.isCorrect = option.isCorrect
-                                        }
+                        question.answered = true
+                        isCorrectOptionSelected = option.isCorrect
+                        onAction(ExamAction.OnQuestionOptionClick)
 
-                                    question.answered = true
-                                    selected = !selected
-                                    option.selected = selected
-                                    if (!option.isCorrect) {
-                                        showCorrectOption = true
-                                        isCorrectOptionSelected = false
-                                    } else {
-                                        isCorrectOptionSelected = true
-                                    }
-                                    onAction(ExamAction.OnQuestionOptionClick)
-
-                                    scope.launch {
-                                        mutableScrollAmount += scrollStep
-                                        questionNumbersScrollState.animateScrollTo(
-                                            mutableScrollAmount
-                                        )
-                                    }
-                                }
-                                answered = question.answered
-                            },
-                            modifier = Modifier
-                                .padding(vertical = 8.dp),
-                            cardColors = CardDefaults.cardColors(
-                                containerColor = option.getBackgroundColor(showCorrectOption),
+                        scope.launch {
+                            mutableScrollAmount += scrollStep
+                            questionNumbersScrollState.animateScrollTo(
+                                mutableScrollAmount
                             )
-                        )
+                        }
+                        answered.value = question.answered
                     }
-                }
+                )
             }
         }
 
-        if (answered && !isCorrectOptionSelected || (answered && isLastQuestion)) {
+        if (answered.value && !isCorrectOptionSelected || (answered.value && isLastQuestion)) {
             NextQuestionButton(
                 modifier = Modifier
                     .weight(0.05f),
