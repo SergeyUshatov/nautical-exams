@@ -10,7 +10,8 @@ fun ExamResult.toExamResultEntity(): ExamResultEntity {
     return ExamResultEntity(
         id = id ?: ObjectId.get().toHexString(),
         createdAt = createdAt ?: System.currentTimeMillis(),
-        category = category
+        category = category,
+        type = type
     )
 }
 
@@ -19,6 +20,7 @@ fun ExamResultWithAnswersEntity.toExamResult(questions: List<QuestionWithOptions
         id = examResult.id,
         createdAt = examResult.createdAt,
         category = examResult.category,
+        type = examResult.type,
         answers = answers.map { it.toAnswerDetails(questions) }.sortedBy { it.questionNumber }
     )
 }

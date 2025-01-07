@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sergius.core.domain.exam.AnswerOption
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrectResult
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedIncorrectResult
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
@@ -265,6 +266,7 @@ private fun ExamResultPreview() {
         id = "1",
         createdAt = "12-12-2023 12:12:12",
         category = ExamCategory.PER,
+        type = ExamResultType.Simulation,
         correctAnswers = 20,
         incorrectAnswers = 25,
         totalQuestions = 45,

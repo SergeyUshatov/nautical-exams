@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamResultType
 import org.bson.types.ObjectId
 
 @Entity(tableName = "exam_result")
@@ -14,5 +15,6 @@ data class ExamResultEntity(
     @ColumnInfo(name = "created_at")
     val createdAt: Long = System.currentTimeMillis(),
 
-    val category: ExamCategory
+    val category: ExamCategory,
+    val type: ExamResultType = ExamResultType.Simulation
 )
