@@ -3,5 +3,7 @@
 
     <style name="Theme.Nauticalexams" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:windowBackground">@color/nautical_dark_blue</item>
+        <item name="android:logo">@drawable/logo</item>
     </style>
 </resources>

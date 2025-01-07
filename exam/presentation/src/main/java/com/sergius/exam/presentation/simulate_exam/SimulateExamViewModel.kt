@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.sergius.core.domain.exam.Answer
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
+import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.exam.domain.ExamResultUi
 import com.sergius.exam.domain.QuestionNumberUiDto
@@ -37,7 +38,7 @@ class SimulateExamViewModel(
 
     private val _answers = mutableStateListOf<Answer>()
 
-    private val _examResult = MutableStateFlow(ExamResultUi(category = _category.value))
+    private val _examResult = MutableStateFlow(ExamResultUi(category = _category.value, type = ExamResultType.Simulation))
 
     private val _currentQuestion = MutableStateFlow(QuestionUiDto(id = ""))
     val currentQuestion = _currentQuestion.asStateFlow()

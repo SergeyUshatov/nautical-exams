@@ -2,6 +2,7 @@ package com.sergius.exam.presentation.mappers
 
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamResult
+import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.exam.domain.ExamResultUi
 import com.sergius.core.domain.exam.ExamStatus
 import java.time.ZonedDateTime
@@ -13,11 +14,12 @@ fun ExamResultUi.toExamResult(): ExamResult {
         createdAt = if (createdAt == null) {
             System.currentTimeMillis()
         } else {
-            val dateFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss")
+            val dateFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm")
             val parsed = ZonedDateTime.parse(createdAt, dateFormat)
             parsed.toInstant().toEpochMilli()
         },
-        category = category ?: ExamCategory.PER
+        category = category ?: ExamCategory.PER,
+        type = type ?: ExamResultType.BySubject,
     )
 }
 
@@ -28,6 +30,7 @@ fun ExamResult.toExamResultUi(): ExamResultUi {
         id = id,
         createdAt = createdAt.toString(),
         category = category,
+        type = type,
         correctAnswers = correctAnswers,
         incorrectAnswers = incorrectAnswers,
         totalQuestions = answers.size,
