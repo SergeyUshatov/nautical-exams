@@ -19,4 +19,7 @@ interface ExamResultDao {
             "WHERE category = :category " +
             "LIMIT 5")
     fun getExamResults(category: ExamCategory): List<ExamResultHistoryView>
+
+    @Query("DELETE FROM exam_result")
+    fun deleteExams()
 }

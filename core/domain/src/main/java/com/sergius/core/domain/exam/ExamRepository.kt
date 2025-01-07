@@ -27,4 +27,5 @@ interface ExamRepository {
     suspend fun getExamResult(examResultId: ExamResultId): ExamResult
 
     suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory>
+    suspend fun resetProgress()
 }

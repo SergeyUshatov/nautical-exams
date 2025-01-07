@@ -34,4 +34,5 @@ interface LocalExamDataSource {
     fun getExamResult(examResultId: ExamResultId): ExamResult
 
     suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory>
+    suspend fun resetProgress()
 }

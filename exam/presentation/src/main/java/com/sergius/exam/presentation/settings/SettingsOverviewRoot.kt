@@ -31,6 +31,7 @@ fun SettingOverviewRoot(
         onAction = { action ->
             when (action) {
                 SettingOverviewAction.OnSyncQuestionsClick -> viewmodel.syncQuestions()
+                SettingOverviewAction.OnResetProgress -> viewmodel.resetProgress()
                 else -> Unit
             }
         },
@@ -60,6 +61,17 @@ fun SettingOverview(
                     textAlign = TextAlign.Center
                 )
             }
+
+            Spacer(modifier = Modifier.padding(vertical = 8.dp))
+            OutlinedButton(
+                onClick = { onAction(SettingOverviewAction.OnResetProgress) }
+            ) {
+                Text(
+                    text = "Reset Progress",
+                    textAlign = TextAlign.Center
+                )
+            }
+
         }
     }
 }
