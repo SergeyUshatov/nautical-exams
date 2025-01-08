@@ -15,3 +15,5 @@
 local.properties
 /.idea/
 /queries.sql
+/auth/presentation/src/main/res/values/strings.xml
+/app/google-services.json

@@ -24,14 +24,12 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    if(!viewModel.state.isCheckingAuth) {
-                        val navController = rememberNavController()
-                        val isLoggedIn = viewModel.state.isLoggedIn
-                        NavigationRoot(
-                            navController = navController,
-                            isLoggedIn = isLoggedIn
-                        )
-                    }
+                    val navController = rememberNavController()
+                    val isLoggedIn = viewModel.isLoggedIn()
+                    NavigationRoot(
+                        navController = navController,
+                        isLoggedIn = isLoggedIn
+                    )
                 }
             }
         }

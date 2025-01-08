@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.nautical.exam.android.application.compose)
     alias(libs.plugins.nautical.exam.jvm.ktor)
     alias(libs.plugins.mapsplatform.secrets.plugin)
+    alias(libs.plugins.google.gms.services)
 }
 
 android {

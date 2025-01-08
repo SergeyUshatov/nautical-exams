@@ -1,6 +1,8 @@
 package com.sergius.nautical_exams
 
 import android.app.Application
+import com.sergius.auth.data.di.authModule
+import com.sergius.auth.presentation.di.signInModule
 import com.sergius.core.data.di.coreDataModule
 import com.sergius.core.database.di.databaseModule
 import com.sergius.exam.network.di.networkModule
@@ -33,6 +35,8 @@ class NauticalExamsApp: Application() {
             androidContext(this@NauticalExamsApp)
             modules(
                 appModule,
+                authModule,
+                signInModule,
                 coreDataModule,
                 databaseModule,
                 networkModule,

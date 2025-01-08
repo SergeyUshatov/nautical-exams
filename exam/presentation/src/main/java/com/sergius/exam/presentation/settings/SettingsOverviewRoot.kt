@@ -25,6 +25,7 @@ import org.koin.androidx.compose.koinViewModel
 fun SettingOverviewRoot(
     viewmodel: SettingsViewModel = koinViewModel(),
     bottomBar: @Composable () -> Unit,
+    onSignOutClick: () -> Unit,
 ) {
     SettingOverview(
         bottomBar = bottomBar,
@@ -32,6 +33,10 @@ fun SettingOverviewRoot(
             when (action) {
                 SettingOverviewAction.OnSyncQuestionsClick -> viewmodel.syncQuestions()
                 SettingOverviewAction.OnResetProgress -> viewmodel.resetProgress()
+                SettingOverviewAction.OnSignOut -> {
+                    viewmodel.signOut()
+                    onSignOutClick()
+                }
                 else -> Unit
             }
         },
@@ -68,6 +73,16 @@ fun SettingOverview(
             ) {
                 Text(
                     text = "Reset Progress",
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            Spacer(modifier = Modifier.padding(vertical = 8.dp))
+            OutlinedButton(
+                onClick = { onAction(SettingOverviewAction.OnSignOut) }
+            ) {
+                Text(
+                    text = "Sign Out",
                     textAlign = TextAlign.Center
                 )
             }

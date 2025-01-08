@@ -1,6 +1,8 @@
 package com.sergius.nautical_exams
 
 sealed class NavScreen(val route: String) {
+    object Intro: NavScreen("intro")
+    object Authorize: NavScreen("authorize")
     object Start: NavScreen("start")
     object ExamBySubject: NavScreen("exam_by_subject")
     object ExamBySubjectOverview: NavScreen("exam_by_subject_overview")

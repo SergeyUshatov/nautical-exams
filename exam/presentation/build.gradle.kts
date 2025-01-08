@@ -13,4 +13,5 @@ dependencies {
 
     implementation(projects.core.domain)
     implementation(projects.exam.domain)
+    implementation(projects.auth.domain)
 }
