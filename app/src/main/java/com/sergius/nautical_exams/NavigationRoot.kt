@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import com.sergius.auth.presentation.IntroScreenRoot
 import com.sergius.exam.presentation.exam_by_subject.ExamBySubjectRoot
 import com.sergius.exam.presentation.exam_result.ExamResultRoot
 import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOverviewRoot
@@ -20,11 +21,10 @@ import com.sergius.exam.presentation.simulate_exam_overview.SimulateExamOverview
 @Composable
 fun NavigationRoot(
     navController: NavHostController,
-    isLoggedIn: Boolean = true
+    isLoggedIn: Boolean = false
 ) {
-    val startDestination = NavScreen.Start.route
+    val startDestination = if (isLoggedIn) NavScreen.Start.route else NavScreen.Authorize.route
     var selectedItemIndex = remember { mutableIntStateOf(0) }
-//        if (isLoggedIn) NavScreen.ExamsOverview.route else NavScreen.ExamsOverview.route
     NavHost(
         navController = navController,
         startDestination = startDestination
@@ -32,9 +32,25 @@ fun NavigationRoot(
         val bottomBar = getBottomBar(navController, selectedItemIndex)
 
         // add here new routes
+        authGraph(navController = navController)
         testBySubjectGraph(navController = navController, bottomBar = bottomBar)
         simulateExam(navController = navController, bottomBar = bottomBar)
         settingsOverview(navController = navController, bottomBar = bottomBar)
+    }
+}
+
+private fun NavGraphBuilder.authGraph(navController: NavHostController) {
+    navigation(
+        startDestination = NavScreen.Intro.route,
+        route = NavScreen.Authorize.route
+    ){
+        composable(route = NavScreen.Intro.route) {
+            IntroScreenRoot(
+                onSignInSuccessful = {
+                    navController.navigate(NavScreen.Start.route)
+                }
+            )
+        }
     }
 }
 
@@ -135,7 +151,10 @@ private fun NavGraphBuilder.settingsOverview(navController: NavHostController, b
     ) {
         composable(route = NavScreen.SettingsOverview.route) {
             SettingOverviewRoot(
-                bottomBar = bottomBar
+                bottomBar = bottomBar,
+                onSignOutClick = {
+                    navController.navigate(NavScreen.Authorize.route)
+                }
             )
         }
     }

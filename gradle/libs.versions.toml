@@ -13,7 +13,7 @@ activityCompose = "1.9.3"
 composeBom = "2024.12.01"
 coroutines = "1.8.0"
 jetbrainsKotlinJvm = "2.1.0"
-desugar_jdk_libs = "2.1.3"
+desugar_jdk_libs = "2.1.4"
 androidTools = "31.7.3"
 room = "2.6.1"
 ksp = "2.1.0-1.0.29"
@@ -27,6 +27,13 @@ coilCompose = "2.6.0"
 navigationCompose = "2.8.5"
 materialIconsExtended = "1.7.6"
 firebase = "33.7.0"
+firebaseAuthKtx = "23.1.0"
+androidx_credentials = "1.3.0"
+play_services_auth = "1.3.0"
+gms_play_services_auth = "21.3.0"
+google_gms_services = "4.4.2"
+
+googleid = "1.1.1"
 bson = "5.2.1"
 securityCryptoKtx = "1.1.0-alpha06"
 
@@ -91,8 +98,18 @@ room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 org-mongodb-bson = { module = "org.mongodb:bson", version.ref = "bson" }
 
+# google - firebase services
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom" , version.ref = "firebase" }
+firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
+firebase-auth-ktx = { group = "com.google.firebase", name = "firebase-auth-ktx", version.ref = "firebaseAuthKtx" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
+google-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" }
+google-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
+
+androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "play_services_auth" }
+androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "androidx_credentials" }
+googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
+google-gms-play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "gms_play_services_auth" }
 
 # Logging
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
@@ -125,6 +142,8 @@ nautical-exam-android-feature-ui = { id = "nautical.exam.android.feature.ui", ve
 nautical-exam-android-room = { id = "nautical.exam.android.room", version = "unspecified" }
 nautical-exam-jvm-library = { id = "nautical.exam.jvm.library", version = "unspecified" }
 nautical-exam-jvm-ktor = { id = "nautical.exam.jvm.ktor", version = "unspecified" }
+
+google-gms-services = { id = "com.google.gms.google-services", version.ref = "google_gms_services" }
 
 [bundles]
 compose = [

@@ -8,6 +8,16 @@ android {
 }
 
 dependencies {
+    implementation(libs.timber)
+    implementation(libs.bundles.koin)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.auth.ktx)
+    implementation(libs.androidx.credentials)
+    implementation(libs.googleid)
+    implementation(libs.google.gms.play.services.auth)
+
     implementation(projects.auth.domain)
     implementation(projects.core.domain)
     implementation(projects.core.data)

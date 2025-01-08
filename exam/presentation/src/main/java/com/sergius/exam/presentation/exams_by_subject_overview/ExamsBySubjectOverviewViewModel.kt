@@ -48,10 +48,6 @@ class ExamsBySubjectOverviewViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2000), false)
 
 
-//    init {
-//        updateSubjects()
-//    }
-
     fun getCategoriesUi(): List<ExamCategoryUi> {
         return _categories.map {
             ExamCategoryUi(

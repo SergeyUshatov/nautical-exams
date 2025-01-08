@@ -1,0 +1,94 @@
+package com.sergius.auth.data
+
+import android.app.Activity
+import android.widget.Toast
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
+import com.sergius.auth.domain.AuthRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import timber.log.Timber
+import java.security.MessageDigest
+import java.util.UUID
+
+class FirebaseAuthRepository(
+    private val firebaseAuth: FirebaseAuth,
+    private val credentialManager: CredentialManager,
+    private val applicationScope: CoroutineScope
+) : AuthRepository {
+
+    override fun isLoggedIn(): Boolean {
+        val currentUser = firebaseAuth.currentUser
+        return currentUser != null
+    }
+
+    override fun signInWithGoogle(clientId: String, activityContext: Any, onSignInSuccess: () -> Unit) {
+        val googleIdOption = GetGoogleIdOption.Builder()
+            .setFilterByAuthorizedAccounts(false)
+            .setServerClientId(clientId)
+            .setNonce(getNonce())
+            .build()
+
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(googleIdOption)
+            .build()
+
+        applicationScope.launch {
+            try {
+                val result = credentialManager.getCredential(
+                    context = activityContext as Activity,
+                    request = request
+                )
+                val googleIdToken = GoogleIdTokenCredential
+                    .createFrom(result.credential.data)
+                    .idToken
+
+                val firebaseCred = GoogleAuthProvider.getCredential(googleIdToken, null)
+                firebaseAuth.signInWithCredential(firebaseCred)
+                    .addOnFailureListener {
+                        Timber.w("Firebase sign in failed")
+                    }
+                    .addOnCanceledListener {
+                        Timber.w("Firebase sign in cancelled")
+                    }
+                    .addOnCompleteListener { task ->
+                        Timber.w("Firebase sign in completed")
+                        if (task.isSuccessful) {
+                            onSignInSuccess()
+                            Timber.w("Firebase sign in successful")
+                        }
+                    }.await()
+            } catch (e: GetCredentialException) {
+                Toast.makeText(activityContext as Activity, e.message, Toast.LENGTH_SHORT).show()
+                Timber.e(e.message!!)
+            } catch (e: GoogleIdTokenParsingException) {
+                Timber.e(e, "Received an invalid google id token response")
+            } catch (e: Exception) {
+                Timber.e(e, "Unknown error occurred")
+            }
+        }
+    }
+
+    override fun signOut() {
+        applicationScope.launch {
+            firebaseAuth.signOut()
+            credentialManager.clearCredentialState(ClearCredentialStateRequest())
+        }
+    }
+
+    private fun getNonce(): String {
+        val rawNance = UUID.randomUUID().toString()
+        val bytes = rawNance.toByteArray()
+        val md = MessageDigest.getInstance("SHA-256")
+        val digest = md.digest(bytes)
+        return digest.fold("") { str, it -> str + "%02x".format(it) }
+    }
+}

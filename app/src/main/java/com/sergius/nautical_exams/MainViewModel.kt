@@ -1,19 +1,13 @@
 package com.sergius.nautical_exams
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.launch
+import com.sergius.auth.domain.AuthRepository
 
-class MainViewModel: ViewModel() {
-    var state by mutableStateOf(MainState())
-        private set
+class MainViewModel(
+    private val authRepository: AuthRepository
+): ViewModel() {
+    fun isLoggedIn(): Boolean {
+        return authRepository.isLoggedIn()
+    }
 
-//    init {
-//        viewModelScope.launch {
-//            state = state.copy(isCheckingAuth = false)
-//        }
-//    }
 }
