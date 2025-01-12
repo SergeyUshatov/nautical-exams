@@ -35,8 +35,6 @@ import com.sergius.exam.presentation.components.ExamSubModes
 import com.sergius.exam.presentation.components.ExamsNavigationBar
 import org.koin.androidx.compose.koinViewModel
 
-
-
 @Composable
 fun ExamBySubjectOverviewRoot(
     viewModel: ExamsBySubjectOverviewViewModel = koinViewModel(),
@@ -45,7 +43,6 @@ fun ExamBySubjectOverviewRoot(
 ) {
     val categories = viewModel.getCategoriesUi()
     val subModes = viewModel.getSubModes()
-//    val subjects = viewModel.getSubjects()
 
     val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
     val subjectStatistics = if (isLoading.value) {

@@ -36,10 +36,14 @@ fun ExamSubject.getSubjectImage(): ImageVector {
         ExamSubject.PER_METEOROLOGY -> MeteorologyIcon
         ExamSubject.PER_NAVIGATION_THEORY -> NavigationTheoryIcon
         ExamSubject.PER_NAVIGATION_CHART -> CompassIcon
-        ExamSubject.PY_CY_SAFETY_AT_SEA -> SafetyIcon
-        ExamSubject.PY_CY_METEOROLOGY -> MeteorologyIcon
+
+        ExamSubject.PY_SAFETY_AT_SEA -> SafetyIcon
+        ExamSubject.PY_METEOROLOGY -> MeteorologyIcon
         ExamSubject.PY_NAVIGATION_THEORY -> NavigationTheoryIcon
         ExamSubject.PY_NAVIGATION_CHART -> CompassIcon
+
+        ExamSubject.CY_NAVIGATION_THEORY -> NavigationTheoryIcon
+        ExamSubject.CY_METEOROLOGY -> MeteorologyIcon
         ExamSubject.CY_NAVIGATION_CALCULATIONS -> NavigationCalculationIcon
         ExamSubject.CY_ENGLISH -> EnglishIcon
         else -> AnchorIcon

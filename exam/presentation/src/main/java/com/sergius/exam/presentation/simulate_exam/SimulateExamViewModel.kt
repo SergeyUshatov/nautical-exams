@@ -111,16 +111,16 @@ class SimulateExamViewModel(
                     }
 
                     ExamCategory.PY -> {
-                        examRepository.getExamQuestionsBySubject(ExamSubject.PY_CY_SAFETY_AT_SEA) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PY_CY_METEOROLOGY) +
+                        examRepository.getExamQuestionsBySubject(ExamSubject.PY_SAFETY_AT_SEA) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PY_METEOROLOGY) +
                                 examRepository.getExamQuestionsBySubject(ExamSubject.PY_NAVIGATION_THEORY) +
                                 examRepository.getExamQuestionsBySubject(ExamSubject.PY_NAVIGATION_CHART)
                     }
 
                     ExamCategory.CY -> {
-                        examRepository.getExamQuestionsBySubject(ExamSubject.PY_CY_SAFETY_AT_SEA) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PY_CY_METEOROLOGY) +
+                        examRepository.getExamQuestionsBySubject(ExamSubject.CY_NAVIGATION_THEORY) +
                                 examRepository.getExamQuestionsBySubject(ExamSubject.CY_NAVIGATION_CALCULATIONS) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.CY_METEOROLOGY) +
                                 examRepository.getExamQuestionsBySubject(ExamSubject.CY_ENGLISH)
                     }
                 }
