@@ -91,7 +91,6 @@ fun SimulateExamOverview(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            Spacer(modifier = Modifier.padding(vertical = 16.dp))
             Text(text = "Select Category")
 
             Spacer(modifier = Modifier.padding(vertical = 8.dp))
