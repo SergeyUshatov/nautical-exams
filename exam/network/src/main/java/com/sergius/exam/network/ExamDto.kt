@@ -1,9 +1,11 @@
 package com.sergius.exam.network
 
+import android.annotation.SuppressLint
 import kotlinx.serialization.Serializable
 import org.bson.types.ObjectId
 import java.time.Month
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class ExamDto(
     val id: String? = ObjectId.get().toString(),

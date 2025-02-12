@@ -19,12 +19,29 @@ internal fun Project.configureBuildTypes(
         }
 
         val apiKey = gradleLocalProperties(rootDir, providers).getProperty("API_KEY")
+        val baseUrl = gradleLocalProperties(rootDir, providers).getProperty("BASE_URL")
+        val useEmulator = gradleLocalProperties(rootDir, providers).getProperty("USE_EMULATOR")
+        val authEmulatorHost = gradleLocalProperties(rootDir, providers).getProperty("AUTH_EMULATOR_HOST")
+        val authEmulatorPort = gradleLocalProperties(rootDir, providers).getProperty("AUTH_EMULATOR_PORT")
+        val firestoreEmulatorHost = gradleLocalProperties(rootDir, providers).getProperty("FIRESTORE_EMULATOR_HOST")
+        val firestoreEmulatorPort = gradleLocalProperties(rootDir, providers).getProperty("FIRESTORE_EMULATOR_PORT")
+
+        val props = mapOf(
+            "baseUrl" to baseUrl,
+            "useEmulator" to (useEmulator == "true"),
+            "authEmulatorHost" to authEmulatorHost,
+            "authEmulatorPort" to authEmulatorPort.toInt(),
+            "firestoreEmulatorHost" to firestoreEmulatorHost,
+            "firestoreEmulatorPort" to firestoreEmulatorPort.toInt(),
+        )
+
         when (extensionType) {
             ExtensionType.APPLICATION -> {
                 extensions.configure<ApplicationExtension> {
                     buildTypes {
                         debug {
                             configureDebugBuildType(apiKey)
+                            configureDebugBuildType(props)
                         }
 
                         release {
@@ -40,6 +57,7 @@ internal fun Project.configureBuildTypes(
                     buildTypes {
                         debug {
                             configureDebugBuildType(apiKey)
+                            configureDebugBuildType(props)
                         }
 
                         release {
@@ -50,6 +68,15 @@ internal fun Project.configureBuildTypes(
             }
         }
     }
+}
+
+private fun BuildType.configureDebugBuildType(props: Map<String, Any>) {
+    buildConfigField("String", "BASE_URL", "\"${props["baseUrl"]}\"")
+    buildConfigField("Boolean", "USE_EMULATOR", "${props["useEmulator"]}")
+    buildConfigField("String", "AUTH_EMULATOR_HOST", "\"${props["authEmulatorHost"]}\"")
+    buildConfigField("Integer", "AUTH_EMULATOR_PORT", "${props["authEmulatorPort"]}")
+    buildConfigField("String", "FIRESTORE_EMULATOR_HOST", "\"${props["firestoreEmulatorHost"]}\"")
+    buildConfigField("Integer", "FIRESTORE_EMULATOR_PORT", "${props["firestoreEmulatorPort"]}")
 }
 
 private fun BuildType.configureDebugBuildType(apiKey: String) {

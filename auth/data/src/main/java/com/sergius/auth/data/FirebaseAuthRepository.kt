@@ -25,6 +25,20 @@ class FirebaseAuthRepository(
     private val applicationScope: CoroutineScope
 ) : AuthRepository {
 
+    init {
+        if (BuildConfig.USE_EMULATOR) {
+            firebaseAuth.useEmulator(BuildConfig.AUTH_EMULATOR_HOST, BuildConfig.AUTH_EMULATOR_PORT)
+        }
+    }
+
+    /**
+     * Checks if a user is currently logged in.
+     *
+     * This function determines if a user is authenticated with Firebase by checking if a current user
+     * object exists.
+     *
+     * @return `true` if a user is logged in, `false` otherwise.
+     */
     override fun isLoggedIn(): Boolean {
         val currentUser = firebaseAuth.currentUser
         return currentUser != null

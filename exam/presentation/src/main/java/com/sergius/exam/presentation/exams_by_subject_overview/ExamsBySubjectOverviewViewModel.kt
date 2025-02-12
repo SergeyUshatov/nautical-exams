@@ -88,19 +88,17 @@ class ExamsBySubjectOverviewViewModel(
 
     private fun updateSubjects() {
         viewModelScope.launch {
-            val subjects: List<ExamSubject> = if (selectedCategory == ExamCategory.PNB) {
-                examRepository.getQuestionSubjects(ExamCategory.PER)
-                    .toMutableList()
-                    .filter {
-                        ExamSubject.pnbSubjects()
-                            .map { it.name }
-                            .contains("PNB")
-                    }
-            } else {
-                examRepository.getQuestionSubjects(selectedCategory)
+            _isLoading.value = true
+            val subjects: List<ExamSubject> = when (selectedCategory) {
+                ExamCategory.PNB -> ExamSubject.pnbSubjects()
+                ExamCategory.PER -> ExamSubject.perSubjects()
+                ExamCategory.PY -> ExamSubject.pySubjects()
+                ExamCategory.CY -> ExamSubject.cySubjects()
             }
             _subjects.clear()
             _subjects.addAll(subjects)
+            updateSubjectsStats()
+            _isLoading.value = false
         }
     }
 
@@ -109,15 +107,6 @@ class ExamsBySubjectOverviewViewModel(
             chosenSubject = subject.title
         }
     }
-
-//    fun getSubjects(): List<ExamSubjectUi> {
-//        return _subjects.map {
-//            ExamSubjectUi(
-//                subject = it,
-//                onClick = { setSelectedSubject(it) }
-//            )
-//        }
-//    }
 
     fun updateSubjectsStats(): List<SubjectWithStatistics> {
         viewModelScope.launch {
@@ -133,7 +122,8 @@ class ExamsBySubjectOverviewViewModel(
                     .toList()
             } else {
                 examRepository.getQuestionSubjectsWithStatistics(selectedCategory)
-            }
+            }.sortedBy { it.subject.order }
+
             _subjectsStats.clear()
             _subjectsStats.addAll(statistics)
             _isLoading.value = false
