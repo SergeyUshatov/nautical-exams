@@ -28,7 +28,7 @@ class SimulateExamViewModel(
     private val examRepository: ExamRepository
 ) : ViewModel() {
 
-    private val _category = MutableStateFlow(ExamCategory.PER)
+    private val _category = MutableStateFlow(ExamCategory.UNDEFINED)
     private val _questionsUi = mutableStateListOf<QuestionUiDto>()
     private val _questionsNumbers = mutableStateListOf<QuestionNumberUiDto>()
     val questionsNumbers: List<QuestionNumberUiDto> = _questionsNumbers
@@ -37,8 +37,6 @@ class SimulateExamViewModel(
         private set
 
     private val _answers = mutableStateListOf<Answer>()
-
-    private val _examResult = MutableStateFlow(ExamResultUi(category = _category.value, type = ExamResultType.Simulation))
 
     private val _currentQuestion = MutableStateFlow(QuestionUiDto(id = ""))
     val currentQuestion = _currentQuestion.asStateFlow()
@@ -110,6 +108,14 @@ class SimulateExamViewModel(
                                 examRepository.getExamQuestionsBySubject(ExamSubject.PER_NAVIGATION_CHART)
                     }
 
+                    ExamCategory.PER_Reducido -> {
+                        examRepository.getExamQuestionsBySubject(ExamSubject.PER_MANEUVERING_AND_NAVIGATION) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_EMERGENCIES_AT_SEA) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_METEOROLOGY) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_NAVIGATION_THEORY) +
+                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_NAVIGATION_CHART)
+                    }
+
                     ExamCategory.PY -> {
                         examRepository.getExamQuestionsBySubject(ExamSubject.PY_SAFETY_AT_SEA) +
                                 examRepository.getExamQuestionsBySubject(ExamSubject.PY_METEOROLOGY) +
@@ -123,6 +129,8 @@ class SimulateExamViewModel(
                                 examRepository.getExamQuestionsBySubject(ExamSubject.CY_METEOROLOGY) +
                                 examRepository.getExamQuestionsBySubject(ExamSubject.CY_ENGLISH)
                     }
+
+                    else -> emptyList()
                 }
 
                 var index = 0
@@ -147,16 +155,16 @@ class SimulateExamViewModel(
     private fun prepopulateExamResult() {
         viewModelScope.launch {
             if (isFirstQuestion() || examId == "") {
-                val examResult = _examResult.value.toExamResult()
+                val examResult = ExamResultUi(category = _category.value, type = ExamResultType.Simulation)
+                    .toExamResult()
                 examId = examRepository.upsertExamResult(examResult)
             }
 
             val answers = _questionsUi.map {
-                it.toAnswer()
-                    .copy(
-                        examResultId = examId,
-                        selectedOption = null
-                    )
+                it.toAnswer().copy(
+                    examResultId = examId,
+                    selectedOption = null
+                )
             }
             val upsertAnswers = examRepository.upsertAnswers(answers)
             _answers.clear()

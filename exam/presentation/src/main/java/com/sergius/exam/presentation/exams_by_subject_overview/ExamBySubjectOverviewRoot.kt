@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -30,9 +29,10 @@ import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubModeUi
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
 import com.sergius.exam.presentation.components.CategorySubjectsStatistics
-import com.sergius.exam.presentation.components.ExamCategories
+import com.sergius.exam.presentation.components.CategoryTitle
 import com.sergius.exam.presentation.components.ExamSubModes
 import com.sergius.exam.presentation.components.ExamsNavigationBar
+import com.sergius.exam.presentation.components.SelectSubjectText
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -41,9 +41,6 @@ fun ExamBySubjectOverviewRoot(
     bottomBar: @Composable () -> Unit,
     onSubjectClick: (CategoryId, SubjectId, ExamModeId) -> Unit
 ) {
-    val categories = viewModel.getCategoriesUi()
-    val subModes = viewModel.getSubModes()
-
     val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
     val subjectStatistics = if (isLoading.value) {
         CircularProgressIndicator()
@@ -55,8 +52,8 @@ fun ExamBySubjectOverviewRoot(
     ExamBySubjectOverview(
         bottomBar = bottomBar,
         subjectsWithStats = subjectStatistics,
-        categories = categories,
-        subModes = subModes,
+        category = viewModel.getCategoriesUi().first(),
+        subModes = viewModel.getSubModes(),
         onAction = { action ->
             when (action) {
                 ExamBySubjectOverviewAction.onSubjectClick -> onSubjectClick(
@@ -64,6 +61,7 @@ fun ExamBySubjectOverviewRoot(
                     viewModel.chosenSubject,
                     viewModel.selectedSubMode.name
                 )
+
                 ExamBySubjectOverviewAction.onCategoryClick -> viewModel.fetchCurrentCategorySubjects()
                 else -> Unit
             }
@@ -75,13 +73,15 @@ fun ExamBySubjectOverviewRoot(
 fun ExamBySubjectOverview(
     bottomBar: @Composable () -> Unit,
     subjectsWithStats: List<ExamSubjectStatisticsUi>,
-    categories: List<ExamCategoryUi>,
+    category: ExamCategoryUi,
     subModes: List<ExamSubModeUi>,
     onAction: (ExamBySubjectOverviewAction) -> Unit,
 ) {
-    NauticalExamsScaffold(bottomBar = bottomBar
+    NauticalExamsScaffold(
+        bottomBar = bottomBar
     ) { innerPadding ->
-        Spacer(modifier = Modifier.padding(vertical = 8.dp))
+        val horizontalPadding = 8.dp
+        Spacer(modifier = Modifier.padding(vertical = horizontalPadding))
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -90,28 +90,19 @@ fun ExamBySubjectOverview(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            Text(text = "Select Category")
-
-            Spacer(modifier = Modifier.padding(vertical = 8.dp))
-            ExamCategories(
-                categories = categories,
-                onCategoryClick = {
-                    onAction(ExamBySubjectOverviewAction.onCategoryClick)
-                },
-                modifier = Modifier.padding(horizontal = 8.dp)
+            CategoryTitle(
+                text = category.category.name,
+                modifier = Modifier.padding(horizontal = horizontalPadding)
             )
 
-            Spacer(modifier = Modifier.padding(vertical = 8.dp))
             ExamSubModes(
                 subModes = subModes,
                 onAction = onAction,
-                modifier = Modifier.padding(horizontal = 8.dp)
+                modifier = Modifier.padding(horizontal = horizontalPadding)
             )
 
-            Spacer(modifier = Modifier.padding(vertical = 8.dp))
-            Text(text = "Select Subject")
+            SelectSubjectText(modifier = Modifier.padding(horizontal = horizontalPadding))
 
-            Spacer(modifier = Modifier.padding(vertical = 8.dp))
             CategorySubjectsStatistics(
                 subjects = subjectsWithStats,
                 onAction = onAction,
@@ -125,12 +116,7 @@ fun ExamBySubjectOverview(
 @Preview
 @Composable
 private fun RunOverviewScreenPreview() {
-    val categories = ExamCategory.entries
-        .map {
-            val selected = it == ExamCategory.PER
-            ExamCategoryUi(category = it, selected = selected)
-        }
-        .toList()
+    val category = ExamCategoryUi(category = ExamCategory.PER, selected = true)
 
     val subjects = ExamSubject.perSubjects().map {
         ExamSubjectStatisticsUi(
@@ -166,7 +152,7 @@ private fun RunOverviewScreenPreview() {
         ExamBySubjectOverview(
             bottomBar = bottomBar,
             subjectsWithStats = subjects,
-            categories = categories,
+            category = category,
             subModes = subModes,
             onAction = {}
         )

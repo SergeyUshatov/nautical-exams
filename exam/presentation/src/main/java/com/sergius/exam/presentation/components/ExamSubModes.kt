@@ -2,6 +2,7 @@ package com.sergius.exam.presentation.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
@@ -34,8 +35,7 @@ fun ExamSubModes(
                 },
                 modifier = Modifier
                     .padding(horizontal = 4.dp),
-                border =
-                if (item.selected) {
+                border = if (item.selected) {
                     BorderStroke(width = 1.dp, color = Color.Green)
                 } else {
                     BorderStroke(
@@ -48,4 +48,6 @@ fun ExamSubModes(
             }
         }
     }
+
+    Spacer(modifier = Modifier.padding(vertical = 8.dp))
 }

@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamSubMode
@@ -14,7 +15,6 @@ import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubModeUi
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
-import com.sergius.exam.presentation.model.ExamSubjectUi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
@@ -22,9 +22,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class ExamsBySubjectOverviewViewModel(
-    private val examRepository: ExamRepository
+    private val examRepository: ExamRepository,
+    private val dataStoreSettings: AppSettings
 ) : ViewModel() {
-    var selectedCategory by mutableStateOf(ExamCategory.PER)
+    var selectedCategory by mutableStateOf(ExamCategory.UNDEFINED)
         private set
 
     var selectedSubMode by mutableStateOf(ExamSubMode.ALL_QUESTIONS)
@@ -33,7 +34,6 @@ class ExamsBySubjectOverviewViewModel(
     var chosenSubject by mutableStateOf("")
         private set
 
-    private val _categories = ExamCategory.allCategories
     private val _subjects = mutableStateListOf<ExamSubject>()
 
     private val _subjectsStats = mutableStateListOf<SubjectWithStatistics>()
@@ -47,15 +47,11 @@ class ExamsBySubjectOverviewViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2000), false)
 
-
     fun getCategoriesUi(): List<ExamCategoryUi> {
-        return _categories.map {
-            ExamCategoryUi(
-                category = it,
-                selected = it == selectedCategory,
-                onClick = { setCurrentCategory(it) }
-            )
-        }
+        return listOf(ExamCategoryUi(
+            category = selectedCategory,
+            selected = true
+        ))
     }
 
     fun getSubModes(): List<ExamSubModeUi> {
@@ -65,12 +61,6 @@ class ExamsBySubjectOverviewViewModel(
                 selected = it == selectedSubMode,
                 onClick = { setCurrentSubMode(it) }
             )
-        }
-    }
-
-    fun setCurrentCategory(category: ExamCategory) {
-        viewModelScope.launch {
-            selectedCategory = category
         }
     }
 
@@ -89,11 +79,14 @@ class ExamsBySubjectOverviewViewModel(
     private fun updateSubjects() {
         viewModelScope.launch {
             _isLoading.value = true
+            selectedCategory = dataStoreSettings.get()
             val subjects: List<ExamSubject> = when (selectedCategory) {
                 ExamCategory.PNB -> ExamSubject.pnbSubjects()
                 ExamCategory.PER -> ExamSubject.perSubjects()
+                ExamCategory.PER_Reducido -> ExamSubject.perReducedSubjects()
                 ExamCategory.PY -> ExamSubject.pySubjects()
                 ExamCategory.CY -> ExamSubject.cySubjects()
+                else -> emptyList()
             }
             _subjects.clear()
             _subjects.addAll(subjects)
@@ -119,13 +112,21 @@ class ExamsBySubjectOverviewViewModel(
                             .map { it.title }
                             .contains(it.subject.title)
                     }
-                    .toList()
-            } else {
+            } else if (selectedCategory == ExamCategory.PER_Reducido) {
+                examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER)
+                    .toMutableList()
+                    .filter {
+                        ExamSubject.perReducedSubjects()
+                            .map { it.title }
+                            .contains(it.subject.title)
+                    }
+            }
+            else {
                 examRepository.getQuestionSubjectsWithStatistics(selectedCategory)
-            }.sortedBy { it.subject.order }
+            }
 
             _subjectsStats.clear()
-            _subjectsStats.addAll(statistics)
+            _subjectsStats.addAll(statistics.sortedBy { it.subject.order })
             _isLoading.value = false
         }
 

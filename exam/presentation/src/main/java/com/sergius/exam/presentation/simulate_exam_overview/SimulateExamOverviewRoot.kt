@@ -4,12 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -24,10 +20,11 @@ import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamHistoryUI
+import com.sergius.exam.presentation.components.CategoryTitle
 import com.sergius.exam.presentation.components.ExamsNavigationBar
 import com.sergius.exam.presentation.components.ResultsHistory
+import com.sergius.exam.presentation.components.StartExamButton
 import com.sergius.exam.presentation.mappers.toExamHistoryUI
-import com.sergius.exam.presentation.simulate_exam_overview.components.SimulateExamCategories
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -38,15 +35,6 @@ fun SimulateExamOverviewRoot(
     onOpenResultClick: (String) -> Unit
 ) {
     val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
-
-    val categories = viewModel.categories.map {
-        ExamCategoryUi(
-            category = it,
-            selected = it == viewModel.selectedCategory,
-            onClick = { viewModel.setCurrentCategory(it) }
-        )
-    }.toList()
-
     val historyResults = if (isLoading.value) {
         CircularProgressIndicator()
         emptyList()
@@ -60,7 +48,7 @@ fun SimulateExamOverviewRoot(
 
     SimulateExamOverview(
         bottomBar = bottomBar,
-        categories = categories,
+        category = viewModel.getCategoryUi(),
         historyResults = historyResults,
         onAction = { action ->
             when (action) {
@@ -75,7 +63,7 @@ fun SimulateExamOverviewRoot(
 @Composable
 fun SimulateExamOverview(
     bottomBar: @Composable () -> Unit,
-    categories: List<ExamCategoryUi>,
+    category: ExamCategoryUi,
     historyResults: List<ExamHistoryUI> = emptyList(),
     onAction: (SimulateExamOverviewAction) -> Unit,
 ) {
@@ -91,26 +79,15 @@ fun SimulateExamOverview(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            Text(text = "Select Category")
-
-            Spacer(modifier = Modifier.padding(vertical = 8.dp))
-            SimulateExamCategories(
-                categories = categories,
-                onAction = onAction,
+            CategoryTitle(
+                text = category.category.name,
+                modifier = Modifier.padding(horizontal = 8.dp)
             )
 
-            Spacer(modifier = Modifier.padding(vertical = 16.dp))
-            OutlinedButton(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                onClick = {
-                    onAction(SimulateExamOverviewAction.OnStartClick)
-                }
-            ) {
-                Text(text = "Start", color = MaterialTheme.colorScheme.primary)
-            }
+            StartExamButton(onClick = {
+                onAction(SimulateExamOverviewAction.OnStartClick)
+            })
 
-            Spacer(modifier = Modifier.padding(vertical = 16.dp))
             ResultsHistory(historyResults)
         }
     }
@@ -119,12 +96,10 @@ fun SimulateExamOverview(
 @Preview
 @Composable
 fun SimulateExamPreview() {
-    val categories = ExamCategory.entries
-        .map {
-            val selected = it == ExamCategory.PER
-            ExamCategoryUi(category = it, selected = selected)
-        }
-        .toList()
+    val category = ExamCategoryUi(
+        category = ExamCategory.PER,
+        selected = true
+    )
 
     var selectedItemIndex = remember { mutableIntStateOf(2) }
     val bottomBar: @Composable () -> Unit = {
@@ -156,7 +131,7 @@ fun SimulateExamPreview() {
     NauticalExamsTheme {
         SimulateExamOverview(
             bottomBar = bottomBar,
-            categories = categories,
+            category = category,
             historyResults = historyResults,
             onAction = {},
         )

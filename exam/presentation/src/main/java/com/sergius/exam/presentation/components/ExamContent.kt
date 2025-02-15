@@ -27,6 +27,12 @@ import com.sergius.exam.presentation.getAnsweredTextColor
 import com.sergius.exam.presentation.getBackgroundColor
 import kotlinx.coroutines.launch
 
+private fun getScrollStep(questionsNumbers: List<QuestionNumberUiDto>, maxScrollValue: Int): Int {
+    return if (questionsNumbers.isNotEmpty()) {
+        maxScrollValue / questionsNumbers.size
+    } else 0
+}
+
 @Composable
 fun ExamContent(
     subject: String,
@@ -53,10 +59,7 @@ fun ExamContent(
 
         val scope = rememberCoroutineScope()
         val questionNumbersScrollState = rememberScrollState()
-        val maxValue = questionNumbersScrollState.maxValue
-        val scrollStep = if (questionsNumbers.isNotEmpty()) {
-            maxValue / questionsNumbers.size
-        } else 0
+        val scrollStep = getScrollStep(questionsNumbers, questionNumbersScrollState.maxValue)
         var mutableScrollAmount by remember { mutableIntStateOf(scrollStep) }
         QuestionNumbersRow(
             questionsNumbers = questionsNumbers,
@@ -118,20 +121,41 @@ fun ExamContent(
             }
         }
 
-        if (answered.value && !isCorrectOptionSelected || (answered.value && isLastQuestion)) {
-            NextQuestionButton(
-                modifier = Modifier
-                    .weight(0.05f),
-                text = if (isLastQuestion) "Finish Exam" else "Next Question",
-                onClick = {
-                    if (isLastQuestion) {
-                        onAction(ExamAction.OnCompleteExamClick)
-                    } else {
-                        onAction(ExamAction.OnNextQuestionClick)
-                    }
-                }
-            )
+        val buttonText = if (isLastQuestion) "Finish Exam" else "Next Question"
+        val correctlyAnswered = answered.value && !isCorrectOptionSelected
+        val lastQuestionAnswered = answered.value && isLastQuestion
+        val clickAction = {
+            if (isLastQuestion) {
+                onAction(ExamAction.OnCompleteExamClick)
+            } else {
+                onAction(ExamAction.OnNextQuestionClick)
+            }
         }
-        Spacer(modifier = Modifier.padding(vertical = 24.dp))
+
+        ExamActionButton(
+            correctlyAnswered = correctlyAnswered,
+            lastQuestionAnswered = lastQuestionAnswered,
+            modifier = Modifier.weight(0.05f),
+            text = buttonText,
+            onClick = clickAction
+        )
     }
+}
+
+@Composable
+fun ExamActionButton(
+    text: String,
+    correctlyAnswered: Boolean,
+    lastQuestionAnswered: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
+) {
+    if (correctlyAnswered || lastQuestionAnswered) {
+        NextQuestionButton(
+            modifier = modifier,
+            text = text,
+            onClick = onClick
+        )
+    }
+    Spacer(modifier = Modifier.padding(vertical = 24.dp))
 }
