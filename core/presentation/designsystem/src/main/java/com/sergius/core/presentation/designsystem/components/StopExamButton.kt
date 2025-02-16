@@ -8,6 +8,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.sergius.core.presentation.designsystem.R
 
 @Composable
 fun StopExamButton(
@@ -20,7 +22,7 @@ fun StopExamButton(
     ) {
         Icon(
             imageVector = Icons.Filled.Close,
-            contentDescription = "Stop test",
+            contentDescription = stringResource(R.string.stop_test),
             tint = Color.Red
         )
     }

@@ -1,8 +1,17 @@
 package com.sergius.exam.presentation.components
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.sergius.core.presentation.designsystem.SyncQuestionsIcon
+import com.sergius.exam.presentation.R
 
 @Composable
 fun SyncQuestionSettingsItem(
@@ -11,10 +20,14 @@ fun SyncQuestionSettingsItem(
     SettingsItem(
         onClick = onClick,
         content = {
-            Text(
-                text = "Sync Questions",
-                textAlign = TextAlign.Center
-            )
+            Row {
+                Icon(imageVector = SyncQuestionsIcon, contentDescription = stringResource(R.string.sync_questions))
+                Spacer(modifier = Modifier.padding(horizontal = 8.dp))
+                Text(
+                    text = stringResource(R.string.sync_questions),
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     )
 }

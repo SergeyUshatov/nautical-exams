@@ -41,7 +41,6 @@ fun SubjectOutlinedCard(
                     .weight(0.8f)
                     .padding(start = 8.dp)
             ) {
-//                Spacer(modifier = Modifier.padding(horizontal = 16.dp))
                 Text(
                     text = subject,
                     modifier = Modifier

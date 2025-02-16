@@ -11,11 +11,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrectResult
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedIncorrectResult
 import com.sergius.core.domain.exam.ExamStatus
+import com.sergius.exam.presentation.R
 
 @Composable
 fun ResultBox(
@@ -40,7 +42,7 @@ fun ResultBox(
                 .padding(horizontal = 8.dp)
         ) {
             Text(
-                text = "Correct answers:",
+                text = stringResource(R.string.correct_answers),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(4.dp)
@@ -67,7 +69,7 @@ fun ResultBox(
                 .padding(horizontal = 8.dp)
         ) {
             Text(
-                text = "Incorrect answers:",
+                text = stringResource(R.string.incorrect_answers),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 4.dp)
@@ -89,7 +91,7 @@ fun ResultBox(
         Spacer(modifier = Modifier.padding(vertical = 2.dp))
 
         Text(
-            text = "Exam : ${status}",
+            text = stringResource(R.string.exam, status),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp),
