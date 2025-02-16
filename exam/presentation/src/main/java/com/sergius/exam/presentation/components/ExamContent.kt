@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sergius.core.presentation.designsystem.components.ExamTitle
 import com.sergius.core.presentation.designsystem.components.NextQuestionButton
@@ -22,6 +23,7 @@ import com.sergius.core.presentation.designsystem.components.QuestionTextBox
 import com.sergius.core.presentation.designsystem.components.StopExamButton
 import com.sergius.exam.domain.QuestionNumberUiDto
 import com.sergius.exam.domain.QuestionUiDto
+import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.exam.ExamAction
 import com.sergius.exam.presentation.getAnsweredTextColor
 import com.sergius.exam.presentation.getBackgroundColor
@@ -121,7 +123,7 @@ fun ExamContent(
             }
         }
 
-        val buttonText = if (isLastQuestion) "Finish Exam" else "Next Question"
+        val buttonText = if (isLastQuestion) stringResource(R.string.finish_exam) else stringResource(R.string.next_question)
         val correctlyAnswered = answered.value && !isCorrectOptionSelected
         val lastQuestionAnswered = answered.value && isLastQuestion
         val clickAction = {

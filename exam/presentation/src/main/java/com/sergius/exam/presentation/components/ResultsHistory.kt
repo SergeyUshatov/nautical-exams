@@ -14,12 +14,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.ExamStatus
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrectResult
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedIncorrectResult
 import com.sergius.exam.domain.ExamHistoryUI
+import com.sergius.exam.presentation.R
 
 @Composable
 fun ResultsHistory(
@@ -50,7 +52,7 @@ fun ResultsHistory(
                             .weight(0.75f)
                     ) {
                         Text(
-                            text = "Correct answers: ${it.correctAnswers}/${it.totalQuestions}",
+                            text = stringResource(R.string.correct_answers_result, it.correctAnswers, it.totalQuestions),
                             color = color,
                             style = MaterialTheme.typography.bodyMedium
                         )

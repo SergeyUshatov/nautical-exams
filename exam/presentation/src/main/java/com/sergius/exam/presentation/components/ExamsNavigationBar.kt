@@ -1,9 +1,7 @@
 package com.sergius.exam.presentation.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -13,7 +11,13 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.sergius.core.presentation.designsystem.ExamBySubjectFilledIcon
+import com.sergius.core.presentation.designsystem.ExamBySubjectOutlinedIcon
+import com.sergius.core.presentation.designsystem.ExamSimulationFilledIcon
+import com.sergius.core.presentation.designsystem.ExamSimulationOutlinedIcon
+import com.sergius.exam.presentation.R
 
 @Composable
 fun ExamsNavigationBar(
@@ -22,21 +26,21 @@ fun ExamsNavigationBar(
 ) {
     val bottomItems = listOf(
         BottomNavigationItem(
-            "Exam by subject",
-            Icons.Filled.Email,
-            Icons.Outlined.Email,
+            stringResource(R.string.exam_by_subject),
+            ExamBySubjectFilledIcon,
+            ExamBySubjectOutlinedIcon,
             false,
             onClick = { onAction(BottomNavigationAction.onExamBySubjectClick) }
         ),
         BottomNavigationItem(
-            "Simulate Test",
-            Icons.Filled.Email,
-            Icons.Outlined.Email,
+            stringResource(R.string.simulate_test),
+            ExamSimulationFilledIcon,
+            ExamSimulationOutlinedIcon,
             false,
             onClick = { onAction(BottomNavigationAction.onSimulateExamClick) }
         ),
         BottomNavigationItem(
-            "Settings",
+            stringResource(R.string.settings),
             Icons.Filled.Settings,
             Icons.Outlined.Settings,
             false,

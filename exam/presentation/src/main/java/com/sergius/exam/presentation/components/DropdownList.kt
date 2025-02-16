@@ -19,12 +19,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.sergius.core.presentation.designsystem.KeyboardArrowDownIcon
 import com.sergius.core.presentation.designsystem.KeyboardArrowUpIcon
+import com.sergius.exam.presentation.R
 
 data class DropdownItem(
     val text: String,
@@ -118,7 +120,7 @@ fun DropdownList(
 
         Image(
             imageVector = if (showDropdown) KeyboardArrowUpIcon else KeyboardArrowDownIcon,
-            contentDescription = "dropdown icon",
+            contentDescription = stringResource(R.string.dropdown_icon),
             modifier = Modifier.weight(0.1f)
         )
     }
