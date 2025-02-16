@@ -18,7 +18,7 @@ fun ExamResultUi.toExamResult(): ExamResult {
             val parsed = ZonedDateTime.parse(createdAt, dateFormat)
             parsed.toInstant().toEpochMilli()
         },
-        category = category ?: ExamCategory.PER,
+        category = category ?: ExamCategory.UNDEFINED,
         type = type ?: ExamResultType.BySubject,
     )
 }

@@ -3,13 +3,38 @@ package com.sergius.exam.presentation.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sergius.auth.domain.AuthRepository
+import com.sergius.core.domain.AppSettings
+import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val examRepository: ExamRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val dataStoreSettings: AppSettings
 ) : ViewModel() {
+    var selectedCategory = MutableStateFlow(ExamCategory.UNDEFINED)
+        private set
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading = _isLoading
+        .onStart {
+            getSelectedCategory()
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2000), false)
+
+    private fun loadingFinished() {
+        _isLoading.value = false
+    }
+
+    private fun loadingStarted() {
+        _isLoading.value = true
+    }
+
     fun syncQuestions() {
         viewModelScope.launch {
             examRepository.getQuestions()
@@ -24,5 +49,19 @@ class SettingsViewModel(
 
     fun signOut() {
         authRepository.signOut()
+    }
+
+    fun getSelectedCategory() {
+        viewModelScope.launch {
+            loadingStarted()
+            selectedCategory.value = dataStoreSettings.get()
+            loadingFinished()
+        }
+    }
+
+    fun selectCategory(value: String) {
+        viewModelScope.launch {
+            dataStoreSettings.set(ExamCategory.valueOf(value))
+        }
     }
 }

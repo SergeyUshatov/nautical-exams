@@ -9,19 +9,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,35 +35,31 @@ data class DropdownItem(
 @Composable
 fun DropdownList(
     items: List<DropdownItem>,
+    showDropdown: Boolean,
     selectedIndex: Int,
     modifier: Modifier = Modifier,
+    onItemClick: (String) -> Unit = {},
+    onDismissRequest: () -> Unit = {},
     itemsListHeight: Dp = 200.dp,
     itemsDividerColor: Color = MaterialTheme.colorScheme.onPrimary,
     itemsDividerThickness: Dp = 2.dp
 ) {
-    var showDropdown by rememberSaveable { mutableStateOf(false) }
-
     Row(
         modifier = Modifier
-            .padding(horizontal = 8.dp)
             .fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(
             modifier = Modifier.weight(0.9f),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.Start,
             verticalArrangement = Arrangement.Center
         ) {
             // button
             Box(
-                modifier = modifier
-                    .clickable { showDropdown = false },
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.CenterStart
             ) {
-                Text(
-                    text = items[selectedIndex].text,
-                    modifier = Modifier.padding(4.dp))
+                Text(text = items[selectedIndex].text)
             }
 
             // dropdown list
@@ -81,7 +71,7 @@ fun DropdownList(
                             excludeFromSystemGesture = true,
                         ),
                         // to dismiss on click outside
-                        onDismissRequest = { showDropdown = false }
+                        onDismissRequest = onDismissRequest
                     ) {
                         Column(
                             modifier = modifier
@@ -98,7 +88,8 @@ fun DropdownList(
                                     if (index != 0) {
                                         HorizontalDivider(
                                             thickness = itemsDividerThickness,
-                                            color = itemsDividerColor)
+                                            color = itemsDividerColor
+                                        )
                                     }
 
                                     Box(
@@ -108,11 +99,14 @@ fun DropdownList(
                                             .fillMaxWidth()
                                             .clickable {
                                                 item.onClick()
-                                                showDropdown = !showDropdown
+                                                onItemClick(item.text)
                                             },
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Text(text = item.text, color = MaterialTheme.colorScheme.onSurface)
+                                        Text(
+                                            text = item.text,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
                                     }
                                 }
                             }
@@ -128,6 +122,4 @@ fun DropdownList(
             modifier = Modifier.weight(0.1f)
         )
     }
-
-
 }
