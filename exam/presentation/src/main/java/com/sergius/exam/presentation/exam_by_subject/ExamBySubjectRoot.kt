@@ -1,8 +1,10 @@
 package com.sergius.exam.presentation.exam_by_subject
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.AnswerOption
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.QuestionOption
@@ -18,20 +20,17 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun ExamBySubjectRoot(
     viewmodel: ExamBySubjectViewModel = koinViewModel(),
-    category: String,
     subject: String,
     mode: String,
     onCompleteExamClick: () -> Unit
 ) {
-    viewmodel.updateCategory(category)
     viewmodel.updateMode(mode)
     viewmodel.updateSubject(subject)
-    val currentQuestion = viewmodel.currentQuestion.collectAsStateWithLifecycle()
 
     ExamBySubject(
         subject = subject,
         questionsNumbers = viewmodel.questionsNumbers,
-        question = currentQuestion.value,
+        question = viewmodel.currentQuestion.value,
         isLastQuestion = viewmodel.isLastQuestion(),
         onAction = { action ->
             when (action) {
@@ -66,7 +65,8 @@ fun ExamBySubject(
             questionsNumbers = questionsNumbers,
             question = question,
             isLastQuestion = isLastQuestion,
-            onAction = onAction
+            onAction = onAction,
+            modifier = Modifier.padding(top = 48.dp)
         )
     }
 }

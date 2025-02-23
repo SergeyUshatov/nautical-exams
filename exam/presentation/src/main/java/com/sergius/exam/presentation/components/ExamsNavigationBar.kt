@@ -26,7 +26,7 @@ fun ExamsNavigationBar(
 ) {
     val bottomItems = listOf(
         BottomNavigationItem(
-            stringResource(R.string.exam_by_subject),
+            stringResource(R.string.test_by_subject),
             ExamBySubjectFilledIcon,
             ExamBySubjectOutlinedIcon,
             false,

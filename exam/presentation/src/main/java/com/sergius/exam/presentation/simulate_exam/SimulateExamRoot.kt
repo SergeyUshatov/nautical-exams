@@ -1,8 +1,10 @@
 package com.sergius.exam.presentation.simulate_exam
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.AnswerOption
 import com.sergius.core.domain.exam.QuestionOption
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
@@ -17,16 +19,12 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun SimulateExamRoot(
     viewmodel: SimulateExamViewModel = koinViewModel(),
-    category: String,
     onCompleteExamClick: (String) -> Unit,
 ) {
-    viewmodel.updateCategory(category)
-    val currentQuestion = viewmodel.currentQuestion.collectAsStateWithLifecycle()
-
     SimulateExam(
-        subject = category,
+        subject = viewmodel.category.name,
         questionsNumbers = viewmodel.questionsNumbers,
-        question = currentQuestion.value,
+        question = viewmodel.currentQuestion.value,
         isLastQuestion = viewmodel.isLastQuestion(),
         onAction = { action ->
             when (action) {
@@ -62,7 +60,8 @@ fun SimulateExam(
             questionsNumbers = questionsNumbers,
             question = question,
             isLastQuestion = isLastQuestion,
-            onAction = onAction
+            onAction = onAction,
+            modifier = Modifier.padding(top = 48.dp)
         )
     }
 }
@@ -91,6 +90,7 @@ fun SimulateExamPreview() {
 
     val question = QuestionUiDto(
         id = "1",
+        userId = "",
         questionNumber = 3,
         question = "Question 1 Question 1 Question 1 Question 1 Question 1 Question 1 ",
         options = listOf(

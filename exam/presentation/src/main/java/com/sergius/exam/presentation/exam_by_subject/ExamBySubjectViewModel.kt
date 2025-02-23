@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sergius.core.domain.exam.CategoryId
+import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResultType
@@ -21,41 +21,53 @@ import com.sergius.exam.presentation.mappers.toQuestionNumberUiDto
 import com.sergius.exam.presentation.mappers.toQuestionUiDto
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ExamBySubjectViewModel(
-    private val examRepository: ExamRepository
+    private val examRepository: ExamRepository,
+    private val appSettings: AppSettings
 ) : ViewModel() {
 
-    var selectedCategory by mutableStateOf(ExamCategory.PER)
+    init {
+        viewModelScope.launch {
+            val externalUserId = appSettings.getCurrentUserId()
+            val user = examRepository.getUserByExternalId(externalUserId)
+            userId = user.id ?: ""
+            selectedCategory = appSettings.getSelectedCategory()
+        }
+    }
+
+    var selectedCategory by mutableStateOf(ExamCategory.UNDEFINED)
         private set
 
-    private val _subject = MutableStateFlow(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
+    var subject by mutableStateOf(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
+        private set
+
     private val _mode = MutableStateFlow(ExamSubMode.ALL_QUESTIONS)
 
+    private var userId by mutableStateOf("")
     private val _examId = MutableStateFlow("")
-    private val _examResult = MutableStateFlow(ExamResultUi(category = selectedCategory, type = ExamResultType.BySubject))
+    private val _examResult = mutableStateOf(ExamResultUi(category = selectedCategory, type = ExamResultType.BySubject))
 
     private val _questionsUi = mutableStateListOf<QuestionUiDto>()
 
     private val _questionsNumbers = mutableStateListOf<QuestionNumberUiDto>()
     val questionsNumbers: List<QuestionNumberUiDto> = _questionsNumbers
 
-    private val _currentQuestion = MutableStateFlow(QuestionUiDto(id = ""))
-    val currentQuestion = _currentQuestion.asStateFlow()
+    var currentQuestion = mutableStateOf(QuestionUiDto(id = "", userId = ""))
+        private set
 
     fun isSelectedOptionCorrect(): Boolean {
         return currentQuestion.value.options.first { it.selected }.isCorrect
     }
 
-    private fun getQuestionsBySubjectAndMode(): List<QuestionUiDto> {
-        if (_questionsUi.isEmpty()) {
-            viewModelScope.launch {
+    private fun initQuestionsBySubjectAndMode(): List<QuestionUiDto> {
+        viewModelScope.launch {
+            if (_questionsUi.isEmpty()) {
                 val questionsBySubject = if (_mode.value == ExamSubMode.ALL_QUESTIONS) {
-                    examRepository.getQuestionsBySubject(_subject.value)
+                    examRepository.getQuestionsBySubject(subject)
                 } else {
-                    examRepository.getUnansweredAndIncorrectQuestionsBySubject(_subject.value)
+                    examRepository.getUnansweredAndIncorrectQuestionsBySubject(subject, userId)
                 }
 
                 val questionsUi = questionsBySubject.map {
@@ -66,28 +78,23 @@ class ExamBySubjectViewModel(
                 _questionsUi.addAll(questionsUi)
                 _questionsNumbers.clear()
                 _questionsNumbers.addAll(numbers)
-
             }
-        }
 
-        if (_questionsUi.isNotEmpty() && _currentQuestion.value.questionNumber == 0) {
-            _currentQuestion.value = _questionsUi.first()
+            if (_questionsUi.isNotEmpty() && currentQuestion.value.questionNumber == 0) {
+                currentQuestion.value = _questionsUi.first()
+            }
         }
 
         return _questionsUi
     }
 
     fun getCurrentQuestion(): QuestionUiDto {
-        return _currentQuestion.value
+        return currentQuestion.value
     }
 
-    fun updateCategory(categoryId: CategoryId) {
-        selectedCategory = ExamCategory.valueOf(categoryId)
-    }
-
-    fun updateSubject(subject: String) {
-        _subject.value = ExamSubject.valueOfTitle(subject)
-        getQuestionsBySubjectAndMode()
+    fun updateSubject(newSubject: String) {
+        subject = ExamSubject.valueOfTitle(newSubject)
+        initQuestionsBySubjectAndMode()
     }
 
     fun wait(timeToWait: Long = 1000, postWait: () -> Unit) {
@@ -100,19 +107,31 @@ class ExamBySubjectViewModel(
     fun proceedToTheNextQuestion() {
         if (!isLastQuestion()) {
             val currentIndex = _questionsUi.indexOf(currentQuestion.value)
-            _currentQuestion.value = _questionsUi[currentIndex + 1]
+            currentQuestion.value = _questionsUi[currentIndex + 1]
+        }
+    }
+
+    private fun initUserId() {
+        if (userId == "") {
+            viewModelScope.launch {
+                val externalUserId = appSettings.getCurrentUserId()
+                val user = examRepository.getUserByExternalId(externalUserId)
+                userId = user.id ?: ""
+            }
         }
     }
 
     fun saveAnswer() {
         viewModelScope.launch {
+            initUserId()
             if (isFirstQuestion() || _examId.value == "") {
-                val examResult = _examResult.value.toExamResult()
+                val examResult = _examResult.value.toExamResult().copy(userId = userId, category = selectedCategory)
                 _examId.value = examRepository.upsertExamResult(examResult)
             }
 
             val answer = currentQuestion.value.toAnswer().copy(
-                examResultId = _examId.value
+                examResultId = _examId.value,
+                userId = userId
             )
             examRepository.upsertAnswer(answer, _examId.value)
         }

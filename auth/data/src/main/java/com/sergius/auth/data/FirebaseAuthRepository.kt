@@ -44,6 +44,10 @@ class FirebaseAuthRepository(
         return currentUser != null
     }
 
+    override fun getCurrentUserId(): String? {
+        return firebaseAuth.currentUser?.uid
+    }
+
     override fun signInWithGoogle(clientId: String, activityContext: Any, onSignInSuccess: () -> Unit) {
         val googleIdOption = GetGoogleIdOption.Builder()
             .setFilterByAuthorizedAccounts(false)
@@ -55,10 +59,11 @@ class FirebaseAuthRepository(
             .addCredentialOption(googleIdOption)
             .build()
 
+        val context = activityContext as Activity
         applicationScope.launch {
             try {
                 val result = credentialManager.getCredential(
-                    context = activityContext as Activity,
+                    context = context,
                     request = request
                 )
                 val googleIdToken = GoogleIdTokenCredential
@@ -68,25 +73,25 @@ class FirebaseAuthRepository(
                 val firebaseCred = GoogleAuthProvider.getCredential(googleIdToken, null)
                 firebaseAuth.signInWithCredential(firebaseCred)
                     .addOnFailureListener {
-                        Timber.w("Firebase sign in failed")
+                        Timber.w(context.getString(R.string.firebase_sign_in_failed))
                     }
                     .addOnCanceledListener {
-                        Timber.w("Firebase sign in cancelled")
+                        Timber.w(context.getString(R.string.firebase_sign_in_cancelled))
                     }
                     .addOnCompleteListener { task ->
-                        Timber.w("Firebase sign in completed")
+                        Timber.w(context.getString(R.string.firebase_sign_in_completed))
                         if (task.isSuccessful) {
                             onSignInSuccess()
-                            Timber.w("Firebase sign in successful")
+                            Timber.w(context.getString(R.string.firebase_sign_in_successful))
                         }
                     }.await()
             } catch (e: GetCredentialException) {
-                Toast.makeText(activityContext as Activity, e.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, e.message, Toast.LENGTH_SHORT).show()
                 Timber.e(e.message!!)
             } catch (e: GoogleIdTokenParsingException) {
-                Timber.e(e, "Received an invalid google id token response")
+                Timber.e(e, context.getString(R.string.received_an_invalid_google_id_token_response))
             } catch (e: Exception) {
-                Timber.e(e, "Unknown error occurred")
+                Timber.e(e, context.getString(R.string.unknown_error_occurred))
             }
         }
     }

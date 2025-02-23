@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 
 class ExamsBySubjectOverviewViewModel(
     private val examRepository: ExamRepository,
-    private val dataStoreSettings: AppSettings
+    private val appSettings: AppSettings
 ) : ViewModel() {
     var selectedCategory by mutableStateOf(ExamCategory.UNDEFINED)
         private set
@@ -79,7 +79,7 @@ class ExamsBySubjectOverviewViewModel(
     private fun updateSubjects() {
         viewModelScope.launch {
             _isLoading.value = true
-            selectedCategory = dataStoreSettings.get()
+            selectedCategory = appSettings.getSelectedCategory()
             val subjects: List<ExamSubject> = when (selectedCategory) {
                 ExamCategory.PNB -> ExamSubject.pnbSubjects()
                 ExamCategory.PER -> ExamSubject.perSubjects()
@@ -104,8 +104,10 @@ class ExamsBySubjectOverviewViewModel(
     fun updateSubjectsStats(): List<SubjectWithStatistics> {
         viewModelScope.launch {
             _isLoading.value = true
+            val externalUserId = appSettings.getCurrentUserId()
+            val userId = examRepository.getUserByExternalId(externalUserId).id!!
             val statistics = if (selectedCategory == ExamCategory.PNB) {
-                examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER)
+                examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
                     .toMutableList()
                     .filter {
                         ExamSubject.pnbSubjects()
@@ -113,7 +115,7 @@ class ExamsBySubjectOverviewViewModel(
                             .contains(it.subject.title)
                     }
             } else if (selectedCategory == ExamCategory.PER_Reducido) {
-                examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER)
+                examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
                     .toMutableList()
                     .filter {
                         ExamSubject.perReducedSubjects()
@@ -122,7 +124,7 @@ class ExamsBySubjectOverviewViewModel(
                     }
             }
             else {
-                examRepository.getQuestionSubjectsWithStatistics(selectedCategory)
+                examRepository.getQuestionSubjectsWithStatistics(selectedCategory, userId)
             }
 
             _subjectsStats.clear()

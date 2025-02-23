@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="firebase_sign_in_failed">Firebase sign in failed</string>
+    <string name="firebase_sign_in_cancelled">Firebase sign in cancelled</string>
+    <string name="firebase_sign_in_completed">Firebase sign in completed</string>
+    <string name="firebase_sign_in_successful">Firebase sign in successful</string>
+    <string name="received_an_invalid_google_id_token_response">Received an invalid google id token response</string>
+    <string name="unknown_error_occurred">Unknown error occurred</string>
+</resources>

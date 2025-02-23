@@ -13,6 +13,7 @@ import com.sergius.core.domain.exam.Question
 import com.sergius.core.domain.exam.QuestionAndAnswer
 import com.sergius.core.domain.exam.RemoteExamDataSource
 import com.sergius.core.domain.exam.SubjectWithStatistics
+import com.sergius.core.domain.exam.User
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.EmptyResult
 import com.sergius.core.domain.util.ResultState
@@ -107,10 +108,10 @@ class OfflineFirstExamRepository(
         }.await()
     }
 
-    override suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: ExamSubject): List<Question> {
+    override suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: ExamSubject, userId: String): List<Question> {
         return applicationScope.async {
             val questionBySubject = localExamDataSource.getQuestionsBySubject(subject)
-            val questionsWithAnswers = localExamDataSource.getQuestionsWithAnswers()
+            val questionsWithAnswers = localExamDataSource.getQuestionsWithAnswers(userId)
             val correctlyAnsweredQuestionIds = questionsWithAnswers
                 .filter { q: QuestionAndAnswer ->
                     val correctOption = q.options.find { o -> o.isCorrect }?.answerOption
@@ -120,17 +121,6 @@ class OfflineFirstExamRepository(
             questionBySubject.filterNot { q -> correctlyAnsweredQuestionIds.contains(q.id) }
         }.await()
     }
-
-//    override suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError> {
-//        return applicationScope.async {
-//            val answerId = localExamDataSource.upsertAnswer(answer)
-//            if (answerId !is ResultState.Success) {
-//                answerId.asEmptyDataResult()
-//            } else {
-//                ResultState.Success(Unit)
-//            }
-//        }.await()
-//    }
 
     override suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId
     ): EmptyResult<DataError> {
@@ -144,9 +134,9 @@ class OfflineFirstExamRepository(
         }.await()
     }
 
-    override suspend fun getQuestionSubjectsWithStatistics(category: ExamCategory): List<SubjectWithStatistics> {
+    override suspend fun getQuestionSubjectsWithStatistics(category: ExamCategory, userId: String): List<SubjectWithStatistics> {
         return applicationScope.async {
-            val questionsWithAnswers = localExamDataSource.getQuestionsWithAnswers()
+            val questionsWithAnswers = localExamDataSource.getQuestionsWithAnswers(userId = userId)
             val questionsCountBySubject = localExamDataSource.getQuestionsCountBySubject(category)
 
             questionsCountBySubject.map { questionsBySubject ->
@@ -210,6 +200,12 @@ class OfflineFirstExamRepository(
     override suspend fun resetProgress() {
         applicationScope.async {
             localExamDataSource.resetProgress()
+        }.await()
+    }
+
+    override suspend fun getUserByExternalId(externalId: String): User {
+        return applicationScope.async {
+            localExamDataSource.getUserByExternalId(externalId)
         }.await()
     }
 }

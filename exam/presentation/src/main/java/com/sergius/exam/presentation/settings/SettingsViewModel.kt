@@ -54,14 +54,14 @@ class SettingsViewModel(
     fun getSelectedCategory() {
         viewModelScope.launch {
             loadingStarted()
-            selectedCategory.value = dataStoreSettings.get()
+            selectedCategory.value = dataStoreSettings.getSelectedCategory()
             loadingFinished()
         }
     }
 
     fun selectCategory(value: String) {
         viewModelScope.launch {
-            dataStoreSettings.set(ExamCategory.valueOf(value))
+            dataStoreSettings.saveSelectedCategory(ExamCategory.valueOf(value))
         }
     }
 }

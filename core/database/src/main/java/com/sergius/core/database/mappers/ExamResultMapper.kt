@@ -9,6 +9,7 @@ import org.bson.types.ObjectId
 fun ExamResult.toExamResultEntity(): ExamResultEntity {
     return ExamResultEntity(
         id = id ?: ObjectId.get().toHexString(),
+        userId = userId,
         createdAt = createdAt ?: System.currentTimeMillis(),
         category = category,
         type = type
@@ -18,6 +19,7 @@ fun ExamResult.toExamResultEntity(): ExamResultEntity {
 fun ExamResultWithAnswersEntity.toExamResult(questions: List<QuestionWithOptions>): ExamResult {
     return ExamResult(
         id = examResult.id,
+        userId = examResult.userId,
         createdAt = examResult.createdAt,
         category = examResult.category,
         type = examResult.type,

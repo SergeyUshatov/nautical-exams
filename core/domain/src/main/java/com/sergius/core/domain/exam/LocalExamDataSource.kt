@@ -9,8 +9,8 @@ typealias AnswerId = String
 typealias QuestionId = String
 typealias ExamResultId = String
 typealias SubjectId = String
-typealias CategoryId = String
 typealias ExamModeId = String
+typealias UserId = String
 
 interface LocalExamDataSource {
     fun getExams(): Flow<List<Exam>>
@@ -27,7 +27,7 @@ interface LocalExamDataSource {
 
     suspend fun upsertAnswer(answer: Answer): ResultState<AnswerId, DataError.Local>
     suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId): ResultState<AnswerId, DataError.Local>
-    suspend fun getQuestionsWithAnswers(): List<QuestionAndAnswer>
+    suspend fun getQuestionsWithAnswers(userId: String): List<QuestionAndAnswer>
     suspend fun upsertAnswers(answers: List<Answer>): ResultState<List<Answer>, DataError.Local>
 
     suspend fun upsertExamResult(examResult: ExamResult): ResultState<ExamResultId, DataError.Local>
@@ -35,4 +35,6 @@ interface LocalExamDataSource {
 
     suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory>
     suspend fun resetProgress()
+    suspend fun upsertUser(user: User): ResultState<UserId, DataError.Local>
+    fun getUserByExternalId(externalId: String): User
 }

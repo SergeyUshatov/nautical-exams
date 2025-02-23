@@ -17,11 +17,6 @@ import com.sergius.core.presentation.designsystem.NavigationTheoryIcon
 import com.sergius.core.presentation.designsystem.RipaIcon
 import com.sergius.core.presentation.designsystem.SafetyIcon
 
-data class ExamSubjectUi(
-    val subject: ExamSubject,
-    val onClick: () -> Unit = {}
-)
-
 @Composable
 fun ExamSubject.getSubjectImage(): ImageVector {
     return when (this) {

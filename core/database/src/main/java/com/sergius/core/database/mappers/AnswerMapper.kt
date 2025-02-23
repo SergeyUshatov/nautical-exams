@@ -9,6 +9,7 @@ import org.bson.types.ObjectId
 fun Answer.toAnswerEntity(): AnswerEntity {
     return AnswerEntity(
         id = id ?: ObjectId.get().toHexString(),
+        userId = userId,
         answeredAt = System.currentTimeMillis(),
         questionId = questionId,
         questionNumber = questionNumber,
@@ -21,6 +22,7 @@ fun Answer.toAnswerEntity(): AnswerEntity {
 fun AnswerEntity.toAnswer(): Answer {
     return Answer(
         id = id,
+        userId = userId,
         answeredAt = answeredAt,
         questionId = questionId,
         questionNumber = questionNumber,

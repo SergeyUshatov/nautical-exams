@@ -12,7 +12,9 @@ data class ExamResultEntity(
     @PrimaryKey(autoGenerate = false)
     val id: String = ObjectId.get().toHexString(),
 
-    @ColumnInfo(name = "created_at")
+    val userId: String,
+
+    @ColumnInfo(name = "createdAt")
     val createdAt: Long = System.currentTimeMillis(),
 
     val category: ExamCategory,

@@ -9,6 +9,7 @@ data class ExamResultUi(
     val createdAt: String? = null,
     val category: ExamCategory? = null,
     val type: ExamResultType? = null,
+    val userId: String? = null,
     val correctAnswers: Int = 0,
     val incorrectAnswers: Int = 0,
     val totalQuestions: Int = 0,

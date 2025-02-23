@@ -8,10 +8,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.sergius.core.presentation.designsystem.components.SubjectStatisticsOutlinedCard
+import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
 import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOverviewAction
-import com.sergius.exam.presentation.model.getSubjectImage
 
 @Composable
 fun CategorySubjectsStatistics(
@@ -25,14 +24,9 @@ fun CategorySubjectsStatistics(
             .padding(horizontal = 8.dp)
     ) {
         items(subjects) {
+            val subjectWithStats: SubjectWithStatistics = it.subjectWithStats
             SubjectStatisticsOutlinedCard(
-                subject = it.subjectWithStats.subject.title,
-                image = it.subjectWithStats.subject.getSubjectImage(),
-                totalQuestions = it.subjectWithStats.totalQuestions,
-                correctAnswers = it.subjectWithStats.correctAnswers,
-                incorrectAnswers = it.subjectWithStats.incorrectAnswers,
-                unansweredQuestions = it.subjectWithStats.unansweredQuestions,
-                completionPercentage = it.subjectWithStats.completionPercentage,
+                subjectWithStats = subjectWithStats,
                 onClick = {
                     it.onClick()
                     onAction(ExamBySubjectOverviewAction.onSubjectClick)

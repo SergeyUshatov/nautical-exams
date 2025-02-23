@@ -17,8 +17,8 @@ interface ExamRepository {
 
     suspend fun getQuestionsBySubject(subject: ExamSubject): List<Question>
     suspend fun getExamQuestionsBySubject(subject: ExamSubject): List<Question>
-    suspend fun getQuestionSubjectsWithStatistics(category: ExamCategory): List<SubjectWithStatistics>
-    suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: ExamSubject): List<Question>
+    suspend fun getQuestionSubjectsWithStatistics(category: ExamCategory, userId: String): List<SubjectWithStatistics>
+    suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: ExamSubject, userId: String): List<Question>
 
     suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId): EmptyResult<DataError>
     suspend fun upsertAnswers(answers: List<Answer>): List<Answer>
@@ -28,4 +28,5 @@ interface ExamRepository {
 
     suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory>
     suspend fun resetProgress()
+    suspend fun getUserByExternalId(externalId: String): User
 }
