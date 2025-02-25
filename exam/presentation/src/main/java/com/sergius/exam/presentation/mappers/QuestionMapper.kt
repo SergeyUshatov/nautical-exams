@@ -10,6 +10,7 @@ import com.sergius.exam.domain.QuestionUiDto
 fun Question.toQuestionUiDto(): QuestionUiDto {
     return QuestionUiDto(
         id = id!!,
+        userId = "",
         subject = subject,
         question = question,
         options = options.map { it.toQuestionOptionUiDto() }
@@ -27,6 +28,7 @@ fun QuestionUiDto.toQuestionNumberUiDto(): QuestionNumberUiDto {
 fun QuestionUiDto.toAnswer(): Answer {
     return Answer(
         questionId = id,
+        userId = userId ?: "guest",
         questionNumber = questionNumber,
         selectedOption = options.find { it.selected }?.answerOption,
         correctOption = options.find { it.isCorrect }?.answerOption,

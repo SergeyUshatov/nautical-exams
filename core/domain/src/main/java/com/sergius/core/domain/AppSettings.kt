@@ -3,6 +3,8 @@ package com.sergius.core.domain
 import com.sergius.core.domain.exam.ExamCategory
 
 interface AppSettings {
-    suspend fun get(): ExamCategory
-    suspend fun set(examCategory: ExamCategory)
+    suspend fun getSelectedCategory(): ExamCategory
+    suspend fun saveSelectedCategory(examCategory: ExamCategory)
+    suspend fun getCurrentUserId(): String
+    suspend fun saveCurrentUserId(userId: String)
 }

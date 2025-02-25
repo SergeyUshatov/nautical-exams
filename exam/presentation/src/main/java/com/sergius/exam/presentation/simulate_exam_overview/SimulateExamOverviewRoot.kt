@@ -31,7 +31,7 @@ import org.koin.androidx.compose.koinViewModel
 fun SimulateExamOverviewRoot(
     viewModel: SimulateExamOverviewViewModel = koinViewModel(),
     bottomBar: @Composable () -> Unit,
-    onStartClick: (String) -> Unit,
+    onStartClick: () -> Unit,
     onOpenResultClick: (String) -> Unit
 ) {
     val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
@@ -53,7 +53,7 @@ fun SimulateExamOverviewRoot(
         onAction = { action ->
             when (action) {
                 SimulateExamOverviewAction.OnCategoryClick -> viewModel.getExamsHistory()
-                SimulateExamOverviewAction.OnStartClick -> onStartClick(viewModel.selectedCategory.name)
+                SimulateExamOverviewAction.OnStartClick -> onStartClick()
                 else -> Unit
             }
         },

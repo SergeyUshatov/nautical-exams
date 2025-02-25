@@ -62,8 +62,8 @@ private fun NavGraphBuilder.testBySubjectGraph(navController: NavHostController,
         composable(route = NavScreen.ExamBySubjectOverview.route) {
             ExamBySubjectOverviewRoot(
                 bottomBar = bottomBar,
-                onSubjectClick = { category, subject, mode ->
-                    navController.navigate("${NavScreen.ExamBySubject.route}/$category/$subject/$mode") {
+                onSubjectClick = { subject, mode ->
+                    navController.navigate("${NavScreen.ExamBySubject.route}/$subject/$mode") {
                         popUpTo(NavScreen.ExamBySubjectOverview.route)
                     }
                 },
@@ -71,18 +71,15 @@ private fun NavGraphBuilder.testBySubjectGraph(navController: NavHostController,
         }
 
         composable(
-            route = "${NavScreen.ExamBySubject.route}/{category}/{subject}/{mode}",
+            route = "${NavScreen.ExamBySubject.route}/{subject}/{mode}",
             arguments = listOf(
-                navArgument("category") { type = NavType.StringType },
                 navArgument("subject") { type = NavType.StringType },
                 navArgument("mode") { type = NavType.StringType }
             )
         ) {
-            val category = it.arguments?.getString("category") ?: ""
             val subject = it.arguments?.getString("subject") ?: ""
             val mode = it.arguments?.getString("mode") ?: ""
             ExamBySubjectRoot(
-                category = category,
                 subject = subject,
                 mode = mode,
                 onCompleteExamClick = {
@@ -96,13 +93,13 @@ private fun NavGraphBuilder.testBySubjectGraph(navController: NavHostController,
 private fun NavGraphBuilder.simulateExam(navController: NavHostController, bottomBar: @Composable () -> Unit) {
     navigation(
         startDestination = NavScreen.SimulateExamOverView.route,
-        route = NavScreen.SimulateExam.route
+        route = NavScreen.SimulateExamRoot.route
     ) {
         composable(route = NavScreen.SimulateExamOverView.route) {
             SimulateExamOverviewRoot(
                 bottomBar = bottomBar,
-                onStartClick = { category ->
-                    navController.navigate("${NavScreen.SimulateExam.route}/$category") {
+                onStartClick = {
+                    navController.navigate(NavScreen.SimulateExam.route) {
                         popUpTo(NavScreen.SimulateExamOverView.route)
                     }
                 },
@@ -112,15 +109,8 @@ private fun NavGraphBuilder.simulateExam(navController: NavHostController, botto
             )
         }
 
-        composable(
-            route = "${NavScreen.SimulateExam.route}/{category}",
-            arguments = listOf(
-                navArgument("category") { type = NavType.StringType }
-            )
-        ) {
-            val category = it.arguments?.getString("category") ?: ""
+        composable(route = NavScreen.SimulateExam.route) {
             SimulateExamRoot(
-                category = category,
                 onCompleteExamClick = { resultId ->
                     navController.navigate("${NavScreen.ExamResult.route}/$resultId")
                 }

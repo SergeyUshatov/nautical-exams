@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.sergius.core.domain.exam.CategoryId
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamModeId
 import com.sergius.core.domain.exam.ExamSubMode
@@ -39,7 +38,7 @@ import org.koin.androidx.compose.koinViewModel
 fun ExamBySubjectOverviewRoot(
     viewModel: ExamsBySubjectOverviewViewModel = koinViewModel(),
     bottomBar: @Composable () -> Unit,
-    onSubjectClick: (CategoryId, SubjectId, ExamModeId) -> Unit
+    onSubjectClick: (SubjectId, ExamModeId) -> Unit
 ) {
     val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
     val subjectStatistics = if (isLoading.value) {
@@ -57,7 +56,6 @@ fun ExamBySubjectOverviewRoot(
         onAction = { action ->
             when (action) {
                 ExamBySubjectOverviewAction.onSubjectClick -> onSubjectClick(
-                    viewModel.selectedCategory.name,
                     viewModel.chosenSubject,
                     viewModel.selectedSubMode.name
                 )

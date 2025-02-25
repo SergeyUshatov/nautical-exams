@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -42,9 +41,7 @@ fun DropdownList(
     modifier: Modifier = Modifier,
     onItemClick: (String) -> Unit = {},
     onDismissRequest: () -> Unit = {},
-    itemsListHeight: Dp = 200.dp,
-    itemsDividerColor: Color = MaterialTheme.colorScheme.onPrimary,
-    itemsDividerThickness: Dp = 2.dp
+    itemsListHeight: Dp = 200.dp
 ) {
     Row(
         modifier = Modifier
@@ -75,10 +72,11 @@ fun DropdownList(
                         // to dismiss on click outside
                         onDismissRequest = onDismissRequest
                     ) {
+                        val color = MaterialTheme.colorScheme.onPrimary
                         Column(
                             modifier = modifier
                                 .heightIn(max = itemsListHeight)
-                                .border(width = 1.dp, color = itemsDividerColor),
+                                .border(width = 1.dp, color = color),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             LazyColumn(
@@ -89,8 +87,8 @@ fun DropdownList(
                                 itemsIndexed(items) { index, item ->
                                     if (index != 0) {
                                         HorizontalDivider(
-                                            thickness = itemsDividerThickness,
-                                            color = itemsDividerColor
+                                            thickness = 2.dp,
+                                            color = color
                                         )
                                     }
 

@@ -60,14 +60,14 @@ fun IntroScreen(
         ) {
             Icon(
                 imageVector = AnchorIcon,
-                contentDescription = "Login",
+                contentDescription = stringResource(R.string.login),
                 modifier = Modifier.size(80.dp)
             )
 
             Spacer(modifier = Modifier.size(32.dp))
             Button(onClick = { onAction(IntroScreenAction.OnLoginWithGoogleClick) }) {
                 Text(
-                    text = "Sign in with Google",
+                    text = stringResource(R.string.sign_in_with_google),
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 20.sp

@@ -5,5 +5,6 @@ data class ExamResult(
     val createdAt: Long? = null,
     val category: ExamCategory,
     val type: ExamResultType,
-    val answers: List<AnswerDetails> = emptyList()
+    val userId: String,
+    val answers: List<AnswerDetails> = emptyList(),
 )

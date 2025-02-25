@@ -11,6 +11,7 @@ import java.time.format.DateTimeFormatter
 fun ExamResultUi.toExamResult(): ExamResult {
     return ExamResult(
         id = id,
+        userId = userId ?: "guest",
         createdAt = if (createdAt == null) {
             System.currentTimeMillis()
         } else {
@@ -29,6 +30,7 @@ fun ExamResult.toExamResultUi(): ExamResultUi {
     return ExamResultUi(
         id = id,
         createdAt = createdAt.toString(),
+        userId = userId,
         category = category,
         type = type,
         correctAnswers = correctAnswers,

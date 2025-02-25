@@ -41,14 +41,15 @@ fun ExamContent(
     questionsNumbers: List<QuestionNumberUiDto>,
     question: QuestionUiDto,
     isLastQuestion: Boolean = false,
-    onAction: (ExamAction) -> Unit
+    onAction: (ExamAction) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var mutableQuestionNumber by remember { mutableIntStateOf(question.questionNumber) }
     var isCorrectOptionSelected by remember { mutableStateOf(false) }
     var answered = remember { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
     ) {
         Spacer(modifier = Modifier.padding(vertical = 16.dp))
@@ -123,7 +124,7 @@ fun ExamContent(
             }
         }
 
-        val buttonText = if (isLastQuestion) stringResource(R.string.finish_exam) else stringResource(R.string.next_question)
+        val buttonText = getButtonText(isLastQuestion)
         val correctlyAnswered = answered.value && !isCorrectOptionSelected
         val lastQuestionAnswered = answered.value && isLastQuestion
         val clickAction = {
@@ -143,6 +144,10 @@ fun ExamContent(
         )
     }
 }
+
+@Composable
+private fun getButtonText(isLastQuestion: Boolean): String =
+    if (isLastQuestion) stringResource(R.string.finish_exam) else stringResource(R.string.next_question)
 
 @Composable
 fun ExamActionButton(

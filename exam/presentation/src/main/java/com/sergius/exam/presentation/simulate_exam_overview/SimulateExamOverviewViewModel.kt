@@ -44,7 +44,7 @@ class SimulateExamOverviewViewModel(
     fun getExamsHistory() {
         viewModelScope.launch {
             _isLoading.value = true
-            selectedCategory = dataStoreSettings.get()
+            selectedCategory = dataStoreSettings.getSelectedCategory()
             val history = examRepository.getExamsHistory(selectedCategory)
             _history.clear()
             _history.addAll(history)

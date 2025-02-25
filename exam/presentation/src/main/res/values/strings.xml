@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="exam_by_subject">Exam by subject</string>
+    <string name="test_by_subject">Test by subject</string>
     <string name="simulate_test">Simulate Test</string>
     <string name="settings">Settings</string>
     <string name="sign_out">Sign Out</string>

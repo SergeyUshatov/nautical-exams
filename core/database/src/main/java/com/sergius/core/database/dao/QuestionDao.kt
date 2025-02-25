@@ -36,8 +36,9 @@ interface QuestionDao {
             "JOIN questionoptionentity o ON q.id = o.questionId " +
             "WHERE o.isCorrect = 1 " +
             "AND a.answeredAt = (SELECT max(a.answeredAt) AS latestAnswer FROM answerentity a WHERE a.questionId = q.id) " +
+            "AND a.userId = :userId " +
             "ORDER BY q.subject, q.id")
-    fun getQuestionsWithAnswers(): List<QuestionAndAnswerEntity>
+    fun getQuestionsWithAnswers(userId: String): List<QuestionAndAnswerEntity>
 
     @Query("Select q.subject, count(q.question) AS count " +
             "FROM QuestionEntity q " +
@@ -47,15 +48,4 @@ interface QuestionDao {
             "WHERE e.category = :category) " +
             "Group By q.subject")
     fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubjectEntity>
-
-//    @Transaction
-//    @Query("SELECT DISTINCT q.id, a.id, a.selectedOption, " +
-//            "o.option AS correctOption, q.question, q.subject " +
-//            "FROM questionentity q JOIN answerentity a ON q.id = a.questionId " +
-//            "JOIN questionoptionentity o ON q.id = o.questionId " +
-//            "WHERE o.isCorrect = 1 " +
-//            "AND q.id IN (:questionIds) " +
-//            "AND a.id IN (:answersIds) " +
-//            "ORDER BY q.subject, q.id")
-//    fun getQuestionsWithAnswers(questionIds: List<String>, answersIds: List<String>): List<QuestionAndAnswerEntity>
 }

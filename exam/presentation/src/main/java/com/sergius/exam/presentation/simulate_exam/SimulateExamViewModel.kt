@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.exam.Answer
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
@@ -20,15 +21,26 @@ import com.sergius.exam.presentation.mappers.toExamResult
 import com.sergius.exam.presentation.mappers.toQuestionNumberUiDto
 import com.sergius.exam.presentation.mappers.toQuestionUiDto
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class SimulateExamViewModel(
-    private val examRepository: ExamRepository
+    private val examRepository: ExamRepository,
+    private val appSettings: AppSettings
 ) : ViewModel() {
 
-    private val _category = MutableStateFlow(ExamCategory.UNDEFINED)
+    init {
+        viewModelScope.launch {
+            val externalUserId = appSettings.getCurrentUserId()
+            val user = examRepository.getUserByExternalId(externalUserId)
+            userId = user.id ?: ""
+            category = appSettings.getSelectedCategory()
+            initExamQuestions()
+        }
+    }
+
+    var category by mutableStateOf(ExamCategory.UNDEFINED)
+        private set
+
     private val _questionsUi = mutableStateListOf<QuestionUiDto>()
     private val _questionsNumbers = mutableStateListOf<QuestionNumberUiDto>()
     val questionsNumbers: List<QuestionNumberUiDto> = _questionsNumbers
@@ -36,10 +48,12 @@ class SimulateExamViewModel(
     var examId by mutableStateOf("")
         private set
 
+    private var userId by mutableStateOf("")
+
     private val _answers = mutableStateListOf<Answer>()
 
-    private val _currentQuestion = MutableStateFlow(QuestionUiDto(id = ""))
-    val currentQuestion = _currentQuestion.asStateFlow()
+    var currentQuestion = mutableStateOf(QuestionUiDto(id = "", userId = ""))
+        private set
 
     fun isLastQuestion(): Boolean {
         return currentQuestion.value.questionNumber == _questionsNumbers.size
@@ -47,11 +61,6 @@ class SimulateExamViewModel(
 
     private fun isFirstQuestion(): Boolean {
         return currentQuestion.value.questionNumber == 1
-    }
-
-    fun updateCategory(category: String) {
-        _category.value = ExamCategory.valueOf(category)
-        getExamQuestions()
     }
 
     fun saveAnswer() {
@@ -77,14 +86,14 @@ class SimulateExamViewModel(
     fun proceedToTheNextQuestion() {
         if (!isLastQuestion()) {
             val currentIndex = _questionsUi.indexOf(currentQuestion.value)
-            _currentQuestion.value = _questionsUi[currentIndex + 1]
+            currentQuestion.value = _questionsUi[currentIndex + 1]
         }
     }
 
-    private fun getExamQuestions(): List<QuestionUiDto> {
-        if (_questionsUi.isEmpty()) {
-            viewModelScope.launch {
-                val questions = when (_category.value) {
+    private fun initExamQuestions(): List<QuestionUiDto> {
+        viewModelScope.launch {
+            if (_questionsUi.isEmpty()) {
+                val questions = when (category) {
                     ExamCategory.PNB -> {
                         examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE) +
                                 examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_MOORING_AND_ANCHORING_ELEMENTS) +
@@ -143,10 +152,10 @@ class SimulateExamViewModel(
 
                 prepopulateExamResult()
             }
-        }
 
-        if (_questionsUi.isNotEmpty() && _currentQuestion.value.questionNumber == 0) {
-            _currentQuestion.value = _questionsUi.first()
+            if (_questionsUi.isNotEmpty() && currentQuestion.value.questionNumber == 0) {
+                currentQuestion.value = _questionsUi.first()
+            }
         }
 
         return _questionsUi
@@ -155,13 +164,14 @@ class SimulateExamViewModel(
     private fun prepopulateExamResult() {
         viewModelScope.launch {
             if (isFirstQuestion() || examId == "") {
-                val examResult = ExamResultUi(category = _category.value, type = ExamResultType.Simulation)
+                val examResult = ExamResultUi(userId = userId, category = category, type = ExamResultType.Simulation)
                     .toExamResult()
-                examId = examRepository.upsertExamResult(examResult)
+                examId = examRepository.upsertExamResult(examResult = examResult)
             }
 
             val answers = _questionsUi.map {
                 it.toAnswer().copy(
+                    userId = userId,
                     examResultId = examId,
                     selectedOption = null
                 )

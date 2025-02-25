@@ -6,6 +6,7 @@ sealed class NavScreen(val route: String) {
     object Start: NavScreen("start")
     object ExamBySubject: NavScreen("exam_by_subject")
     object ExamBySubjectOverview: NavScreen("exam_by_subject_overview")
+    object SimulateExamRoot: NavScreen("simulate_exam_root")
     object SimulateExam: NavScreen("simulate_exam")
     object SimulateExamOverView: NavScreen("simulate_exam_overview")
     object ExamResult: NavScreen("exam_result")
