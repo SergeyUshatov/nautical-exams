@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.AnswerOption
 import com.sergius.core.domain.exam.QuestionOption
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
@@ -54,14 +53,14 @@ fun SimulateExam(
     isLastQuestion: Boolean = false,
     onAction: (ExamAction) -> Unit,
 ) {
-    NauticalExamsScaffold {
+    NauticalExamsScaffold { innerPadding ->
         ExamContent(
             subject = subject,
             questionsNumbers = questionsNumbers,
             question = question,
             isLastQuestion = isLastQuestion,
             onAction = onAction,
-            modifier = Modifier.padding(top = 48.dp)
+            modifier = Modifier.padding(innerPadding)
         )
     }
 }

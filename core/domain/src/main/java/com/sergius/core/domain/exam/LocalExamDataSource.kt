@@ -26,7 +26,7 @@ interface LocalExamDataSource {
     fun getQuestionsBySubject(subject: ExamSubject, limit: Int): List<Question>
 
     suspend fun upsertAnswer(answer: Answer): ResultState<AnswerId, DataError.Local>
-    suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId): ResultState<AnswerId, DataError.Local>
+//    suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId): ResultState<AnswerId, DataError.Local>
     suspend fun getQuestionsWithAnswers(userId: String): List<QuestionAndAnswer>
     suspend fun upsertAnswers(answers: List<Answer>): ResultState<List<Answer>, DataError.Local>
 

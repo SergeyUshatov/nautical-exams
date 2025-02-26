@@ -52,7 +52,6 @@ fun ExamContent(
         modifier = modifier
             .fillMaxSize()
     ) {
-        Spacer(modifier = Modifier.padding(vertical = 16.dp))
         StopExamButton(
             onClick = { onAction(ExamAction.OnCompleteExamClick) }
         )
@@ -138,9 +137,11 @@ fun ExamContent(
         ExamActionButton(
             correctlyAnswered = correctlyAnswered,
             lastQuestionAnswered = lastQuestionAnswered,
-            modifier = Modifier.weight(0.05f),
             text = buttonText,
-            onClick = clickAction
+            onClick = clickAction,
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .weight(0.05f)
         )
     }
 }

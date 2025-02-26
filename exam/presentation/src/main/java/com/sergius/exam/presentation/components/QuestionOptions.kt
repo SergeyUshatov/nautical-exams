@@ -22,7 +22,7 @@ fun QuestionOptions(
     onQuestionChanged: () -> Boolean,
     onOptionClick: (option: QuestionOptionUiDto) -> Unit,
     textColor: @Composable (QuestionOptionUiDto) -> Color,
-    backgroundColor: (QuestionOptionUiDto, shouldShowCorrectOption: MutableState<Boolean>) -> Color,
+    backgroundColor: @Composable (QuestionOptionUiDto, shouldShowCorrectOption: MutableState<Boolean>) -> Color,
 ) {
     Column(
         modifier = Modifier

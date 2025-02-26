@@ -21,6 +21,9 @@ import com.sergius.exam.presentation.mappers.toQuestionNumberUiDto
 import com.sergius.exam.presentation.mappers.toQuestionUiDto
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class ExamBySubjectViewModel(
@@ -28,17 +31,26 @@ class ExamBySubjectViewModel(
     private val appSettings: AppSettings
 ) : ViewModel() {
 
-    init {
-        viewModelScope.launch {
-            val externalUserId = appSettings.getCurrentUserId()
-            val user = examRepository.getUserByExternalId(externalUserId)
-            userId = user.id ?: ""
+
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading = _isLoading
+        .onStart {
+            initUserId()
             selectedCategory = appSettings.getSelectedCategory()
         }
-    }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2000), false)
 
     var selectedCategory by mutableStateOf(ExamCategory.UNDEFINED)
         private set
+
+    init {
+        viewModelScope.launch {
+            _isLoading.value = true
+            selectedCategory = appSettings.getSelectedCategory()
+            _isLoading.value = false
+        }
+    }
 
     var subject by mutableStateOf(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
         private set
@@ -57,12 +69,22 @@ class ExamBySubjectViewModel(
     var currentQuestion = mutableStateOf(QuestionUiDto(id = "", userId = ""))
         private set
 
+    /**
+     * Checks if the currently selected option in the current question is correct.
+     *
+     * This function determines the correctness of the user's answer for the currently displayed question.
+     * It searches through the options of the `currentQuestion` and identifies the option that has been marked as `selected`.
+     * Then, it checks the `isCorrect` property of that selected option to return whether the selected option is the correct answer.
+     *
+     * @return `true` if the selected option is correct, `false` otherwise.
+     */
     fun isSelectedOptionCorrect(): Boolean {
         return currentQuestion.value.options.first { it.selected }.isCorrect
     }
 
     private fun initQuestionsBySubjectAndMode(): List<QuestionUiDto> {
         viewModelScope.launch {
+            _isLoading.value = true
             if (_questionsUi.isEmpty()) {
                 val questionsBySubject = if (_mode.value == ExamSubMode.ALL_QUESTIONS) {
                     examRepository.getQuestionsBySubject(subject)
@@ -83,13 +105,11 @@ class ExamBySubjectViewModel(
             if (_questionsUi.isNotEmpty() && currentQuestion.value.questionNumber == 0) {
                 currentQuestion.value = _questionsUi.first()
             }
+
+            _isLoading.value = false
         }
 
         return _questionsUi
-    }
-
-    fun getCurrentQuestion(): QuestionUiDto {
-        return currentQuestion.value
     }
 
     fun updateSubject(newSubject: String) {
@@ -105,18 +125,25 @@ class ExamBySubjectViewModel(
     }
 
     fun proceedToTheNextQuestion() {
-        if (!isLastQuestion()) {
-            val currentIndex = _questionsUi.indexOf(currentQuestion.value)
-            currentQuestion.value = _questionsUi[currentIndex + 1]
+        viewModelScope.launch {
+            _isLoading.value = true
+            if (!isLastQuestion()) {
+                val currentIndex = _questionsUi.indexOf(currentQuestion.value)
+                currentQuestion.value = _questionsUi[currentIndex + 1]
+                currentQuestion.value.answered = false
+            }
+            _isLoading.value = false
         }
     }
 
     private fun initUserId() {
         if (userId == "") {
             viewModelScope.launch {
+                _isLoading.value = true
                 val externalUserId = appSettings.getCurrentUserId()
                 val user = examRepository.getUserByExternalId(externalUserId)
                 userId = user.id ?: ""
+                _isLoading.value = false
             }
         }
     }
@@ -124,7 +151,7 @@ class ExamBySubjectViewModel(
     fun saveAnswer() {
         viewModelScope.launch {
             initUserId()
-            if (isFirstQuestion() || _examId.value == "") {
+            if (_examId.value == "" || currentQuestion.value.questionNumber == 1) {
                 val examResult = _examResult.value.toExamResult().copy(userId = userId, category = selectedCategory)
                 _examId.value = examRepository.upsertExamResult(examResult)
             }
@@ -133,12 +160,8 @@ class ExamBySubjectViewModel(
                 examResultId = _examId.value,
                 userId = userId
             )
-            examRepository.upsertAnswer(answer, _examId.value)
+            examRepository.upsertAnswer(answer)
         }
-    }
-
-    private fun isFirstQuestion(): Boolean {
-        return currentQuestion.value.questionNumber == 1
     }
 
     fun isLastQuestion(): Boolean {

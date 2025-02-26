@@ -28,7 +28,7 @@ fun QuestionUiDto.toQuestionNumberUiDto(): QuestionNumberUiDto {
 fun QuestionUiDto.toAnswer(): Answer {
     return Answer(
         questionId = id,
-        userId = userId ?: "guest",
+        userId = if (userId == null || userId!!.isBlank()) "unknown" else userId!!,
         questionNumber = questionNumber,
         selectedOption = options.find { it.selected }?.answerOption,
         correctOption = options.find { it.isCorrect }?.answerOption,

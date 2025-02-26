@@ -14,7 +14,7 @@ fun ExamTitle(title: String, modifier: Modifier = Modifier) {
         text = title,
         modifier = modifier
             .fillMaxWidth()
-            .padding(8.dp),
+            .padding(bottom = 8.dp, start = 8.dp, end = 8.dp),
         textAlign = TextAlign.Center
     )
 }

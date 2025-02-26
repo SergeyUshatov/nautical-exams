@@ -34,6 +34,7 @@ fun QuestionNumberUiDto.questionNumberBorderColor(question: QuestionUiDto): Colo
     }
 }
 
+@Composable
 fun QuestionOptionUiDto.getBackgroundColor(showCorrectOption: Boolean): Color {
     return if (selected && this.isCorrect) {
         NauticalExamsSelectedCorrectResult
@@ -42,7 +43,7 @@ fun QuestionOptionUiDto.getBackgroundColor(showCorrectOption: Boolean): Color {
     } else if (selected && !this.isCorrect) {
         NauticalExamsSelectedIncorrectResult
     } else {
-        Color.Unspecified
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
     }
 }
 
