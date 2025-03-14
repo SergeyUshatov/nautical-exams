@@ -6,6 +6,8 @@ import com.sergius.convention.configureBuildTypes
 import com.sergius.convention.configureKotlinAndroid
 import com.sergius.convention.libs
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.kotlin
 
 class AndroidApplicationConventionPlugin: Plugin<Project> {
     override fun apply(target: Project) {
@@ -13,6 +15,7 @@ class AndroidApplicationConventionPlugin: Plugin<Project> {
             pluginManager.run {
                 apply("com.android.application")
                 apply("org.jetbrains.kotlin.android")
+                apply("jacoco")
             }
 
             extensions.configure<ApplicationExtension> {

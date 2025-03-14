@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergius.core.domain.exam.AnswerOption
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.QuestionOption
@@ -19,31 +19,44 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun ExamBySubjectRoot(
-    viewmodel: ExamBySubjectViewModel = koinViewModel(),
+    viewModel: ExamBySubjectViewModel = koinViewModel(),
     subject: String,
     mode: String,
     onCompleteExamClick: () -> Unit
 ) {
-    viewmodel.updateMode(mode)
-    viewmodel.updateSubject(subject)
+    viewModel.updateMode(mode)
+    viewModel.updateSubject(subject)
+
+    val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
+    val questionNumbers = if (isLoading.value) {
+        emptyList()
+    } else {
+        viewModel.questionsNumbers
+    }
+
+    val currentQuestion = if (isLoading.value) {
+        QuestionUiDto(id = "", userId = "")
+    } else {
+        viewModel.currentQuestion.value
+    }
 
     ExamBySubject(
         subject = subject,
-        questionsNumbers = viewmodel.questionsNumbers,
-        question = viewmodel.currentQuestion.value,
-        isLastQuestion = viewmodel.isLastQuestion(),
+        questionsNumbers = questionNumbers,
+        question = currentQuestion,
+        isLastQuestion = viewModel.isLastQuestion(),
         onAction = { action ->
             when (action) {
                 ExamAction.OnQuestionOptionClick -> {
-                    viewmodel.saveAnswer()
-                    if (viewmodel.isSelectedOptionCorrect()) {
-                        viewmodel.wait {
-                            viewmodel.proceedToTheNextQuestion()
+                    viewModel.saveAnswer()
+                    if (viewModel.isSelectedOptionCorrect()) {
+                        viewModel.wait {
+                            viewModel.proceedToTheNextQuestion()
                         }
                     }
                 }
 
-                ExamAction.OnNextQuestionClick -> viewmodel.proceedToTheNextQuestion()
+                ExamAction.OnNextQuestionClick -> viewModel.proceedToTheNextQuestion()
                 ExamAction.OnCompleteExamClick -> onCompleteExamClick()
                 else -> Unit
             }
@@ -59,14 +72,14 @@ fun ExamBySubject(
     isLastQuestion: Boolean = false,
     onAction: (ExamAction) -> Unit
 ) {
-    NauticalExamsScaffold {
+    NauticalExamsScaffold { innerPadding ->
         ExamContent(
             subject = subject,
             questionsNumbers = questionsNumbers,
             question = question,
             isLastQuestion = isLastQuestion,
             onAction = onAction,
-            modifier = Modifier.padding(top = 48.dp)
+            modifier = Modifier.padding(innerPadding)
         )
     }
 }

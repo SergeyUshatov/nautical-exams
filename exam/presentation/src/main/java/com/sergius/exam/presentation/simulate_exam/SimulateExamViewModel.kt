@@ -71,7 +71,7 @@ class SimulateExamViewModel(
             correctOption = currentQuestion.value.options.find { it.isCorrect }?.answerOption!!,
         )
         viewModelScope.launch {
-            examRepository.upsertAnswer(answer!!, examId)
+            examRepository.upsertAnswer(answer!!)
         }
 
     }

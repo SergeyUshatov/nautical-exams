@@ -8,5 +8,5 @@ data class Answer(
     val questionNumber: Int,
     val selectedOption: AnswerOption? = null,
     val correctOption: AnswerOption? = null,
-    val examResultId: String? = null
+    val examResultId: ExamResultId? = null
 )

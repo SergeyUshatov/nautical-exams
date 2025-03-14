@@ -122,10 +122,9 @@ class OfflineFirstExamRepository(
         }.await()
     }
 
-    override suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId
-    ): EmptyResult<DataError> {
+    override suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError> {
         return applicationScope.async {
-            val answerId = localExamDataSource.upsertAnswer(answer, examResultId)
+            val answerId = localExamDataSource.upsertAnswer(answer)
             if (answerId !is ResultState.Success) {
                 answerId.asEmptyDataResult()
             } else {

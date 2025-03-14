@@ -42,6 +42,8 @@ internal fun Project.configureBuildTypes(
                         debug {
                             configureDebugBuildType(apiKey)
                             configureDebugBuildType(props)
+                            enableAndroidTestCoverage = true
+                            enableUnitTestCoverage = true
                         }
 
                         release {

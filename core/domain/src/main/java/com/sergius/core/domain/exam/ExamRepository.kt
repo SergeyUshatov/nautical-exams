@@ -20,7 +20,7 @@ interface ExamRepository {
     suspend fun getQuestionSubjectsWithStatistics(category: ExamCategory, userId: String): List<SubjectWithStatistics>
     suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: ExamSubject, userId: String): List<Question>
 
-    suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId): EmptyResult<DataError>
+    suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError>
     suspend fun upsertAnswers(answers: List<Answer>): List<Answer>
 
     suspend fun upsertExamResult(examResult: ExamResult): String

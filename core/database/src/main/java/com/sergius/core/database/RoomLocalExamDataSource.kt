@@ -127,20 +127,7 @@ class RoomLocalExamDataSource(
 
     override suspend fun upsertAnswer(answer: Answer): ResultState<AnswerId, DataError.Local> {
         return try {
-            val existingAnswer = answerDao.getAnswerByQuestionId(answer.questionId)
-            val entity = existingAnswer?.copy(selectedOption = answer.selectedOption)
-                ?: answer.toAnswerEntity()
-
-            answerDao.upsertAnswer(entity)
-            ResultState.Success(entity.id)
-        } catch (_: SQLiteFullException) {
-            ResultState.Error(DataError.Local.DISK_FULL)
-        }
-    }
-
-    override suspend fun upsertAnswer(answer: Answer, examResultId: ExamResultId): ResultState<AnswerId, DataError.Local> {
-        return try {
-            val existingAnswer = answerDao.getAnswerByQuestionId(answer.questionId, examResultId)
+            val existingAnswer = answerDao.getAnswerByQuestionId(questionId = answer.questionId, examResultId = answer.examResultId!!)
             val entity = existingAnswer?.copy(selectedOption = answer.selectedOption)
                 ?: answer.toAnswerEntity()
 

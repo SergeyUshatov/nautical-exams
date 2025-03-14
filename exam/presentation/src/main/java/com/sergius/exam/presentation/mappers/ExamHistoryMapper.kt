@@ -9,7 +9,7 @@ import java.util.Locale
 
 fun Long.toDateString(): String {
     val date = Date(this)
-    val format = SimpleDateFormat("dd MM yyyy HH:mm", Locale.getDefault())
+    val format = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
     return format.format(date)
 }
 

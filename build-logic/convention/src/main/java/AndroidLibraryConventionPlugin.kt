@@ -2,6 +2,7 @@ import com.android.build.api.dsl.LibraryExtension
 import com.sergius.convention.ExtensionType
 import com.sergius.convention.configureBuildTypes
 import com.sergius.convention.configureKotlinAndroid
+import com.sergius.convention.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -15,6 +16,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             pluginManager.run {
                 apply("com.android.library")
                 apply("org.jetbrains.kotlin.android")
+                apply("jacoco")
             }
 
             extensions.configure<LibraryExtension> {
@@ -33,6 +35,13 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
             dependencies {
                 "testImplementation"(kotlin("test"))
+                "testImplementation"(libs.findLibrary("junit.jupiter.api").get())
+                "testImplementation"(libs.findLibrary("junit.jupiter.engine").get())
+                "testImplementation"(libs.findLibrary("junit.jupiter.params").get())
+                "testImplementation"(libs.findLibrary("mockk").get())
+                "testImplementation"(libs.findLibrary("kotlinx.coroutines.test").get())
+                "testImplementation"(libs.findLibrary("androidx.arch.core.test").get())
+                "testImplementation"(libs.findLibrary("cash.turbine").get())
             }
         }
     }
