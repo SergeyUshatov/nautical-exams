@@ -51,7 +51,7 @@ fun ExamBySubjectOverviewRoot(
     ExamBySubjectOverview(
         bottomBar = bottomBar,
         subjectsWithStats = subjectStatistics,
-        category = viewModel.getCategoriesUi().first(),
+        category = viewModel.getCategoryUi(),
         subModes = viewModel.getSubModes(),
         onAction = { action ->
             when (action) {

@@ -47,11 +47,11 @@ class ExamsBySubjectOverviewViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2000), false)
 
-    fun getCategoriesUi(): List<ExamCategoryUi> {
-        return listOf(ExamCategoryUi(
+    fun getCategoryUi(): ExamCategoryUi {
+        return ExamCategoryUi(
             category = selectedCategory,
             selected = true
-        ))
+        )
     }
 
     fun getSubModes(): List<ExamSubModeUi> {

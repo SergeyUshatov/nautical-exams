@@ -4,5 +4,5 @@ import com.sergius.core.domain.exam.SubjectWithStatistics
 
 data class ExamSubjectStatisticsUi(
     val subjectWithStats: SubjectWithStatistics,
-    val onClick: () -> Unit
+    val onClick: () -> Unit = {}
 )
