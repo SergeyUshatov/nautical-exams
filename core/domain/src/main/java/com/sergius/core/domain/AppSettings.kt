@@ -7,4 +7,5 @@ interface AppSettings {
     suspend fun saveSelectedCategory(examCategory: ExamCategory)
     suspend fun getCurrentUserId(): String
     suspend fun saveCurrentUserId(userId: String)
+    suspend fun clearCurrentUserId()
 }

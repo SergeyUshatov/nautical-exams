@@ -1,9 +1,14 @@
 package com.sergius.exam.presentation.exam_by_subject
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergius.core.domain.exam.AnswerOption
 import com.sergius.core.domain.exam.ExamSubject
@@ -17,6 +22,7 @@ import com.sergius.exam.presentation.exam.ExamAction
 import com.sergius.exam.presentation.mappers.toQuestionOptionUiDto
 import org.koin.androidx.compose.koinViewModel
 
+
 @Composable
 fun ExamBySubjectRoot(
     viewModel: ExamBySubjectViewModel = koinViewModel(),
@@ -24,11 +30,14 @@ fun ExamBySubjectRoot(
     mode: String,
     onCompleteExamClick: () -> Unit
 ) {
-    viewModel.updateMode(mode)
-    viewModel.updateSubject(subject)
+    viewModel.start(mode = mode, subject = subject)
 
     val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
     val questionNumbers = if (isLoading.value) {
+        CircularProgressIndicator(
+            modifier = Modifier.padding(16.dp),
+            color = MaterialTheme.colorScheme.secondary,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant)
         emptyList()
     } else {
         viewModel.questionsNumbers
@@ -40,6 +49,7 @@ fun ExamBySubjectRoot(
         viewModel.currentQuestion.value
     }
 
+    val context = LocalContext.current
     ExamBySubject(
         subject = subject,
         questionsNumbers = questionNumbers,
@@ -48,7 +58,9 @@ fun ExamBySubjectRoot(
         onAction = { action ->
             when (action) {
                 ExamAction.OnQuestionOptionClick -> {
-                    viewModel.saveAnswer()
+                    viewModel.saveAnswer(onError = {
+                        Toast.makeText(context, "Failed to save answer", Toast.LENGTH_SHORT).show()
+                    })
                     if (viewModel.isSelectedOptionCorrect()) {
                         viewModel.wait {
                             viewModel.proceedToTheNextQuestion()
@@ -58,7 +70,6 @@ fun ExamBySubjectRoot(
 
                 ExamAction.OnNextQuestionClick -> viewModel.proceedToTheNextQuestion()
                 ExamAction.OnCompleteExamClick -> onCompleteExamClick()
-                else -> Unit
             }
         }
     )

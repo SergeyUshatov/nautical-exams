@@ -12,29 +12,42 @@ import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.domain.exam.ExamSubject
+import com.sergius.core.domain.util.ResultState
 import com.sergius.exam.domain.ExamResultUi
 import com.sergius.exam.domain.QuestionNumberUiDto
-import com.sergius.exam.domain.QuestionOptionUiDto
 import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.mappers.toAnswer
 import com.sergius.exam.presentation.mappers.toExamResult
 import com.sergius.exam.presentation.mappers.toQuestionNumberUiDto
 import com.sergius.exam.presentation.mappers.toQuestionUiDto
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 class SimulateExamViewModel(
     private val examRepository: ExamRepository,
     private val appSettings: AppSettings
 ) : ViewModel() {
-
-    init {
-        viewModelScope.launch {
-            val externalUserId = appSettings.getCurrentUserId()
-            val user = examRepository.getUserByExternalId(externalUserId)
-            userId = user.id ?: ""
+    private val _isStarted = MutableStateFlow(false)
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading = _isLoading
+        .onStart {
+            userId = appSettings.getCurrentUserId()
             category = appSettings.getSelectedCategory()
             initExamQuestions()
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2000), false)
+
+
+    fun start() {
+        if (!_isStarted.value) {
+            _isStarted.value = true
+            Timber.i("Started exam simulation")
+            _isLoading.value = true
         }
     }
 
@@ -63,15 +76,24 @@ class SimulateExamViewModel(
         return currentQuestion.value.questionNumber == 1
     }
 
-    fun saveAnswer() {
-        val find = _answers.find { it.questionId == currentQuestion.value.id }
-        val op = currentQuestion.value.options.find { it.selected }
-        val answer = find?.copy(
-            selectedOption = op?.answerOption!!,
+    fun saveAnswer(onError: () -> Unit = {}) {
+        val prePopulatedAnswer = _answers.find { it.questionId == currentQuestion.value.id }
+        val selectedOption = currentQuestion.value.options.find { it.selected }
+
+        val answer = prePopulatedAnswer?.copy(
+            selectedOption = selectedOption?.answerOption!!,
             correctOption = currentQuestion.value.options.find { it.isCorrect }?.answerOption!!,
         )
+
         viewModelScope.launch {
-            examRepository.upsertAnswer(answer!!)
+            Timber.i("Saving answer")
+            val answerResult = examRepository.upsertAnswer(answer!!)
+            if (answerResult !is ResultState.Success) {
+                Timber.e("Failed to save answer due to: $answerResult")
+                onError()
+            } else {
+                Timber.i("Answer saved with id: ${answerResult.data}")
+            }
         }
 
     }
@@ -85,6 +107,7 @@ class SimulateExamViewModel(
 
     fun proceedToTheNextQuestion() {
         if (!isLastQuestion()) {
+            Timber.i("Proceeding To The Next Question")
             val currentIndex = _questionsUi.indexOf(currentQuestion.value)
             currentQuestion.value = _questionsUi[currentIndex + 1]
         }
@@ -92,7 +115,9 @@ class SimulateExamViewModel(
 
     private fun initExamQuestions(): List<QuestionUiDto> {
         viewModelScope.launch {
+            _isLoading.value = true
             if (_questionsUi.isEmpty()) {
+                Timber.e("Initializing exam questions")
                 val questions = when (category) {
                     ExamCategory.PNB -> {
                         examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE) +
@@ -156,6 +181,7 @@ class SimulateExamViewModel(
             if (_questionsUi.isNotEmpty() && currentQuestion.value.questionNumber == 0) {
                 currentQuestion.value = _questionsUi.first()
             }
+            _isLoading.value = false
         }
 
         return _questionsUi
@@ -183,7 +209,10 @@ class SimulateExamViewModel(
     }
 
     fun isSelectedOptionCorrect(): Boolean {
-        return currentQuestion.value.options.first<QuestionOptionUiDto> { it.selected }.isCorrect
+        val selectedOption = currentQuestion.value.options.first { it.selected }
+        val isCorrect = selectedOption.isCorrect
+        Timber.i("Checking selected option: ${selectedOption.answerOption}, is correct: $isCorrect")
+        return isCorrect
     }
 
 }

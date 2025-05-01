@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.sergius.core.presentation.designsystem.components.QuestionOptionCard
 import com.sergius.exam.domain.QuestionOptionUiDto
+import timber.log.Timber
 
 @Composable
 fun QuestionOptions(
@@ -31,11 +32,13 @@ fun QuestionOptions(
         var answered by remember { mutableStateOf(false) }
         var showCorrectOption = remember { mutableStateOf(false) }
         if (onQuestionChanged()) {
+            Timber.i("Resetting options selection")
             showCorrectOption.value = false
             answered = false
         }
 
         options.forEach { option ->
+            Timber.e("Option ${option.answerOption}, selected: ${option.selected}, answered: $answered")
             QuestionOptionCard(
                 text = option.optionText,
                 textColor = textColor(option),

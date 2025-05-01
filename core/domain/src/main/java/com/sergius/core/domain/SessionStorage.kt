@@ -1,6 +1,6 @@
 package com.sergius.core.domain
 
 interface SessionStorage {
-    suspend fun get(): AuthInfo?
-    suspend fun set(info: AuthInfo?)
+    suspend fun fetch(): AuthInfo?
+    suspend fun save(info: AuthInfo?)
 }

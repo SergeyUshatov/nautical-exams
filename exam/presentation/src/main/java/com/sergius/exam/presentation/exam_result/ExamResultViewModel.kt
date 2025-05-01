@@ -10,6 +10,7 @@ import com.sergius.exam.presentation.mappers.toExamResultUi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 class ExamResultViewModel(
     private val examRepository: ExamRepository
@@ -19,11 +20,11 @@ class ExamResultViewModel(
     val examResult = _examResult.asStateFlow()
 
     fun updateExamResult(examResultId: ExamResultId) {
-        if (!examResult.value.isValid()) {
+        if (examResult.value.isValid()) {
+            Timber.i("Exam result already loaded")
+        } else {
             viewModelScope.launch {
-                val examResult1 = examRepository.getExamResult(examResultId)
-                val toExamResultUi = examResult1.toExamResultUi()
-                _examResult.value = toExamResultUi
+                _examResult.value = examRepository.getExamResult(examResultId).toExamResultUi()
             }
         }
     }

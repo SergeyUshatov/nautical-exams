@@ -58,4 +58,12 @@ class DataStoreSettings(
         }
         Unit
     }
+
+    override suspend fun clearCurrentUserId() {
+        withContext(dispatcher) {
+            dataStore.edit { preferences ->
+                preferences.remove(ACTIVE_USER)
+            }
+        }
+    }
 }

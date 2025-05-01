@@ -16,7 +16,8 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             pluginManager.run {
                 apply("com.android.library")
                 apply("org.jetbrains.kotlin.android")
-                apply("jacoco")
+                apply("nautical.exam.jacoco.report")
+//                apply("jacoco")
             }
 
             extensions.configure<LibraryExtension> {
@@ -28,13 +29,14 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                 )
 
                 defaultConfig {
-                    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+                    testInstrumentationRunner = "com.sergius.common.android_test.KoinTestRunner"
                     consumerProguardFiles("consumer-rules.pro")
                 }
             }
 
             dependencies {
                 "testImplementation"(kotlin("test"))
+                "testImplementation"(libs.findLibrary("androidx.test.runner").get())
                 "testImplementation"(libs.findLibrary("junit.jupiter.api").get())
                 "testImplementation"(libs.findLibrary("junit.jupiter.engine").get())
                 "testImplementation"(libs.findLibrary("junit.jupiter.params").get())

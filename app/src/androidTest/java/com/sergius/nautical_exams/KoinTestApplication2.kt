@@ -1,0 +1,44 @@
+package com.sergius.nautical_exams
+
+import android.app.Application
+import androidx.test.platform.app.InstrumentationRegistry
+import com.sergius.auth.data.di.authModule
+import com.sergius.auth.presentation.di.signInModule
+import com.sergius.core.data.di.coreDataModule
+import com.sergius.core.database.di.databaseModule
+import com.sergius.exam.network.di.networkModule
+import com.sergius.exam.presentation.exam_by_subject.di.examBySubjectModule
+import com.sergius.exam.presentation.exam_result.di.examResultModule
+import com.sergius.exam.presentation.exams_by_subject_overview.di.examsBySubjectOverviewModule
+import com.sergius.exam.presentation.settings.di.settingsModule
+import com.sergius.exam.presentation.simulate_exam.di.simulateExamModule
+import com.sergius.exam.presentation.simulate_exam_overview.di.simulateExamOverviewModule
+import com.sergius.nautical_exams.di.testAppModule
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.GlobalContext.startKoin
+
+class KoinTestApplication2 : Application() {
+    val testApplicationScope = CoroutineScope(SupervisorJob())
+
+    override fun onCreate() {
+        super.onCreate()
+        startKoin {
+            androidContext(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext)
+            modules(
+                testAppModule,
+                authModule,
+                signInModule,
+                coreDataModule,
+                databaseModule,
+                networkModule,
+                examsBySubjectOverviewModule,
+                examBySubjectModule,
+                simulateExamOverviewModule,
+                simulateExamModule,
+                examResultModule,
+                settingsModule)
+        }
+    }
+}

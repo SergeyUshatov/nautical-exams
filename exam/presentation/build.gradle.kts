@@ -9,6 +9,7 @@ android {
 
 dependencies {
     implementation(projects.core.domain)
+    implementation(projects.core.data)
     implementation(projects.exam.domain)
     implementation(projects.auth.domain)
 
@@ -16,5 +17,11 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.timber)
 
-    testImplementation(projects.core.test)
+    testImplementation(projects.common.test)
+
+    androidTestImplementation(projects.common.test)
+    androidTestImplementation(projects.common.androidTest)
+    androidTestImplementation(libs.koin.test)
+    androidTestImplementation(libs.koin.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
 }

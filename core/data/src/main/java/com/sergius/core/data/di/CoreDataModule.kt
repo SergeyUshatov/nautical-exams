@@ -17,8 +17,12 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 private const val APP_SETTINGS = "app_settings"
+private const val SESSION_STORE = "session_store"
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = APP_SETTINGS
+)
+private val Context.sessionStore: DataStore<Preferences> by preferencesDataStore(
+    name = SESSION_STORE
 )
 
 val coreDataModule = module {
@@ -26,10 +30,13 @@ val coreDataModule = module {
         HttpClientFactory(get()).build()
     }
 
+    single<SessionStorage> {
+        EncryptedSessionStorage(androidContext().sessionStore)
+    }
+
     single<AppSettings> {
         DataStoreSettings(androidContext().dataStore)
     }
 
-    singleOf(::EncryptedSessionStorage).bind<SessionStorage>()
     singleOf(::OfflineFirstExamRepository).bind<ExamRepository>()
 }

@@ -6,7 +6,6 @@ import com.sergius.core.database.dao.AnswerDao
 import com.sergius.core.database.dao.ExamDao
 import com.sergius.core.database.dao.ExamResultDao
 import com.sergius.core.database.dao.ExamResultWithAnswers
-import com.sergius.core.database.dao.ExamWithQuestionsDao
 import com.sergius.core.database.dao.OptionDao
 import com.sergius.core.database.dao.QuestionDao
 import com.sergius.core.database.dao.QuestionsWithOptionsDao
@@ -39,7 +38,6 @@ abstract class ExamDatabase : RoomDatabase() {
     abstract val userDao: UserDao
     abstract val questionDao: QuestionDao
     abstract val optionDao: OptionDao
-    abstract val examWithQuestionsDao: ExamWithQuestionsDao
     abstract val questionsWithOptionsDao: QuestionsWithOptionsDao
     abstract val answerDao: AnswerDao
     abstract val examResultDao: ExamResultDao

@@ -12,6 +12,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingExcept
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.sergius.auth.domain.AuthRepository
+import com.sergius.core.domain.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -20,6 +21,7 @@ import java.security.MessageDigest
 import java.util.UUID
 
 class FirebaseAuthRepository(
+    private val appSettings: AppSettings,
     private val firebaseAuth: FirebaseAuth,
     private val credentialManager: CredentialManager,
     private val applicationScope: CoroutineScope
@@ -99,6 +101,7 @@ class FirebaseAuthRepository(
     override fun signOut() {
         applicationScope.launch {
             firebaseAuth.signOut()
+            appSettings.clearCurrentUserId()
             credentialManager.clearCredentialState(ClearCredentialStateRequest())
         }
     }

@@ -10,18 +10,11 @@ import com.sergius.core.domain.exam.ExamSubject
 interface QuestionsWithOptionsDao {
 
     @Transaction
-    @Query("SELECT DISTINCT * FROM QuestionEntity " +
+    @Query("SELECT DISTINCT * " +
+            "FROM QuestionEntity " +
             "WHERE subject = :subject " +
             "ORDER BY RANDOM()")
     fun getQuestionsWithOptions(subject: ExamSubject): List<QuestionWithOptions>
-
-    @Transaction
-    @Query("SELECT DISTINCT * " +
-            "FROM questionentity q " +
-            "WHERE q.subject = :subject " +
-            "ORDER BY RANDOM() " +
-            "LIMIT :limit")
-    fun getQuestionsWithOptions(subject: ExamSubject, limit: Int): List<QuestionWithOptions>
 
     @Transaction
     @Query("SELECT DISTINCT * " +

@@ -23,32 +23,26 @@ fun QuestionNumberUiDto.questionNumberBackgroundColor(): Color {
 
 @Composable
 fun QuestionNumberUiDto.questionNumberBorderColor(question: QuestionUiDto): Color {
-    return if (this.questionNumber == question.questionNumber) {
-        NauticalExamsCurrentQuestion
-    } else if (this.answered && this.isCorrect) {
-        NauticalExamsSelectedCorrectResult
-    } else if (this.answered && !this.isCorrect) {
-        NauticalExamsSelectedIncorrectResult
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
+    return when {
+        this.questionNumber == question.questionNumber -> NauticalExamsCurrentQuestion
+        this.answered && this.isCorrect -> NauticalExamsSelectedCorrectResult
+        this.answered && !this.isCorrect -> NauticalExamsSelectedIncorrectResult
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 }
 
 @Composable
 fun QuestionOptionUiDto.getBackgroundColor(showCorrectOption: Boolean): Color {
-    return if (selected && this.isCorrect) {
-        NauticalExamsSelectedCorrectResult
-    } else if (showCorrectOption && this.isCorrect) {
-        NauticalExamsSelectedCorrectResult
-    } else if (selected && !this.isCorrect) {
-        NauticalExamsSelectedIncorrectResult
-    } else {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+    return when {
+        selected && this.isCorrect -> NauticalExamsSelectedCorrectResult
+        showCorrectOption && this.isCorrect -> NauticalExamsSelectedCorrectResult
+        selected && !this.isCorrect -> NauticalExamsSelectedIncorrectResult
+        else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
     }
 }
 
 fun QuestionOptionUiDto.getResultBackgroundColor(): Color {
-    return if (this.isCorrect) {
+    return if (selected && this.isCorrect) {
         NauticalExamsSelectedCorrectResult
     } else if (selected && !this.isCorrect) {
         NauticalExamsSelectedIncorrectResult

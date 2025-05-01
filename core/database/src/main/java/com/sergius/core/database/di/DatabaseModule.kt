@@ -24,7 +24,6 @@ val databaseModule = module {
     single { get<ExamDatabase>().userDao }
     single { get<ExamDatabase>().questionDao }
     single { get<ExamDatabase>().optionDao }
-    single { get<ExamDatabase>().examWithQuestionsDao }
     single { get<ExamDatabase>().questionsWithOptionsDao }
     single { get<ExamDatabase>().answerDao }
     single { get<ExamDatabase>().examResultDao }
