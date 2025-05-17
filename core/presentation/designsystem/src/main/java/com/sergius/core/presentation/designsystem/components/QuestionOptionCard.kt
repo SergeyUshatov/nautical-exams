@@ -29,7 +29,6 @@ fun QuestionOptionCard(
         shape = RoundedCornerShape(8.dp),
         border = BorderStroke(1.dp, Color.Transparent),
         colors = cardColors
-
     ) {
         Text(
             text = text,

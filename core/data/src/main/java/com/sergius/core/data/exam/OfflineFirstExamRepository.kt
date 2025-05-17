@@ -1,7 +1,7 @@
 package com.sergius.core.data.exam
 
 import com.sergius.core.domain.exam.Answer
-import com.sergius.core.domain.exam.Exam
+import com.sergius.core.domain.exam.AnswerId
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamHistory
 import com.sergius.core.domain.exam.ExamRepository
@@ -20,57 +20,12 @@ import com.sergius.core.domain.util.ResultState
 import com.sergius.core.domain.util.asEmptyDataResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.Flow
 
 class OfflineFirstExamRepository(
     private val localExamDataSource: LocalExamDataSource,
     private val remoteExamDataSource: RemoteExamDataSource,
     private val applicationScope: CoroutineScope
 ) : ExamRepository {
-    override fun getExams(): Flow<List<Exam>> {
-        return localExamDataSource.getExams()
-    }
-
-    override suspend fun fetchExams(): EmptyResult<DataError> {
-        return when (val result = remoteExamDataSource.getExams()) {
-            is ResultState.Error -> result.asEmptyDataResult()
-            is ResultState.Success -> {
-                applicationScope.async {
-                    localExamDataSource.upsertExams(result.data).asEmptyDataResult()
-                }.await()
-            }
-        }
-    }
-
-    override suspend fun upsertExam(exam: Exam): EmptyResult<DataError> {
-        val localResult = localExamDataSource.upsertExam(exam)
-        if (localResult !is ResultState.Success) {
-            return localResult.asEmptyDataResult()
-        }
-
-        val examWithId = exam.copy(id = localResult.data)
-        val remoteResult = remoteExamDataSource.postExam(exam = examWithId)
-
-        return when (remoteResult) {
-            is ResultState.Error -> {
-                ResultState.Success(Unit)
-            }
-
-            is ResultState.Success -> {
-                applicationScope.async {
-                    localExamDataSource.upsertExam(remoteResult.data).asEmptyDataResult()
-                }.await()
-            }
-        }
-    }
-
-    override suspend fun deleteExam(id: String) {
-        localExamDataSource.deleteExam(id)
-        applicationScope.async {
-            remoteExamDataSource.deleteExam(id)
-        }.await()
-    }
-
     override suspend fun getQuestions(): EmptyResult<DataError> {
         return when (val result = remoteExamDataSource.getQuestions()) {
             is ResultState.Error -> result.asEmptyDataResult()
@@ -82,18 +37,6 @@ class OfflineFirstExamRepository(
 
             else -> result.asEmptyDataResult()
         }
-    }
-
-    override suspend fun getQuestionSubjects(category: ExamCategory): List<ExamSubject> {
-        return applicationScope.async {
-            localExamDataSource.getQuestionSubjects(category)
-        }.await()
-    }
-
-    override suspend fun getExamsCategories(): List<ExamCategory> {
-        return applicationScope.async {
-            localExamDataSource.getExamCategories()
-        }.await()
     }
 
     override suspend fun getQuestionsBySubject(subject: ExamSubject): List<Question> {
@@ -122,14 +65,9 @@ class OfflineFirstExamRepository(
         }.await()
     }
 
-    override suspend fun upsertAnswer(answer: Answer): EmptyResult<DataError> {
+    override suspend fun upsertAnswer(answer: Answer): ResultState<AnswerId, DataError> {
         return applicationScope.async {
-            val answerId = localExamDataSource.upsertAnswer(answer)
-            if (answerId !is ResultState.Success) {
-                answerId.asEmptyDataResult()
-            } else {
-                ResultState.Success(Unit)
-            }
+            localExamDataSource.upsertAnswer(answer)
         }.await()
     }
 
@@ -202,7 +140,7 @@ class OfflineFirstExamRepository(
         }.await()
     }
 
-    override suspend fun getUserByExternalId(externalId: String): User {
+    override suspend fun getUserByExternalId(externalId: String): User? {
         return applicationScope.async {
             localExamDataSource.getUserByExternalId(externalId)
         }.await()

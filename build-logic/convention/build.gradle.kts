@@ -46,5 +46,9 @@ gradlePlugin {
             id = "nautical.exam.jvm.ktor"
             implementationClass = "JvmKtorConventionPlugin"
         }
+        register("jacocoReport") {
+            id = "nautical.exam.jacoco.report"
+            implementationClass = "JacocoReportsPlugin"
+        }
     }
 }

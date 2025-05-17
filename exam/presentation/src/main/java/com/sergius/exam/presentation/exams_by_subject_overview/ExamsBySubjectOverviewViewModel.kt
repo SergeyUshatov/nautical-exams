@@ -104,11 +104,14 @@ class ExamsBySubjectOverviewViewModel(
     fun updateSubjectsStats(): List<SubjectWithStatistics> {
         viewModelScope.launch {
             _isLoading.value = true
-            val externalUserId = appSettings.getCurrentUserId()
-            val userId = examRepository.getUserByExternalId(externalUserId).id!!
+            val userId = appSettings.getCurrentUserId()
             val statistics = if (selectedCategory == ExamCategory.PNB) {
-                examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
-                    .toMutableList()
+                val pnbStats = examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PNB, userId)
+                val perStats = examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
+
+                pnbStats.toMutableList().addAll(perStats)
+                pnbStats
+                    .distinct()
                     .filter {
                         ExamSubject.pnbSubjects()
                             .map { it.title }

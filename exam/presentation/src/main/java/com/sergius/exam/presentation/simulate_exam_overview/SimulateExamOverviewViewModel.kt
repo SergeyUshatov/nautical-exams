@@ -11,6 +11,8 @@ import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamHistory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.exam.domain.ExamCategoryUi
+import com.sergius.exam.domain.ExamHistoryUI
+import com.sergius.exam.presentation.mappers.toExamHistoryUI
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
@@ -27,7 +29,7 @@ class SimulateExamOverviewViewModel(
     private val _isLoading = MutableStateFlow(false)
     val isLoading = _isLoading
         .onStart {
-            getExamsHistory()
+            loadExamsHistory()
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2000), false)
 
@@ -39,9 +41,9 @@ class SimulateExamOverviewViewModel(
     }
 
     private val _history = mutableStateListOf<ExamHistory>()
-    val history: List<ExamHistory> = _history
+    private val history: List<ExamHistory> = _history
 
-    fun getExamsHistory() {
+    fun loadExamsHistory() {
         viewModelScope.launch {
             _isLoading.value = true
             selectedCategory = dataStoreSettings.getSelectedCategory()
@@ -49,6 +51,14 @@ class SimulateExamOverviewViewModel(
             _history.clear()
             _history.addAll(history)
             _isLoading.value = false
+        }
+    }
+
+    fun getExamsHistory(onOpenResultClick: (String) -> Unit): List<ExamHistoryUI> {
+        return history.map {
+            it.toExamHistoryUI().copy(
+                onClick = { onOpenResultClick(it.id) }
+            )
         }
     }
 }

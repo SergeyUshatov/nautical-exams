@@ -1,42 +1,50 @@
 package com.sergius.core.data.auth
 
-import android.content.SharedPreferences
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.sergius.core.domain.AuthInfo
 import com.sergius.core.domain.SessionStorage
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+private val KEY_AUTH_INFO = stringPreferencesKey("key_auth_info")
+
 class EncryptedSessionStorage(
-    private val sharedPreferences: SharedPreferences
+    private val dataStore: DataStore<Preferences>,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ): SessionStorage {
 
-    override suspend fun get(): AuthInfo? {
-        return withContext(Dispatchers.IO) {
-            val json = sharedPreferences.getString(KEY_AUTH_INFO, null)
-            json?.let {
+    override suspend fun fetch(): AuthInfo? {
+        return withContext(dispatcher) {
+            dataStore.data
+                .map { preferences ->
+                    preferences[KEY_AUTH_INFO]
+                }.first()?.let {
                 Json.decodeFromString<AuthInfoSerializable>(it).toAuthInfo()
             }
         }
     }
 
-    override suspend fun set(info: AuthInfo?) {
-        withContext(Dispatchers.IO) {
+    override suspend fun save(info: AuthInfo?) {
+        withContext(dispatcher) {
             if(info == null) {
-                sharedPreferences.edit().remove(KEY_AUTH_INFO).commit()
+                dataStore.edit { preferences ->
+                    preferences.remove(KEY_AUTH_INFO)
+                }
                 return@withContext
             }
 
             val json = Json.encodeToString(info.toAuthInfoSerializable())
-            sharedPreferences
-                .edit()
-                .putString(KEY_AUTH_INFO, json)
-                .commit()
+            dataStore.edit { preferences ->
+                preferences[KEY_AUTH_INFO] = json
+            }
         }
-    }
-
-    companion object {
-        private const val KEY_AUTH_INFO = "KEY_AUTH_INFO"
     }
 }

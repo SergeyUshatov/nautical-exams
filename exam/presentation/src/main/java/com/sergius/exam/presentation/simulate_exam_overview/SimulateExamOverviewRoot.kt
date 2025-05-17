@@ -24,7 +24,6 @@ import com.sergius.exam.presentation.components.CategoryTitle
 import com.sergius.exam.presentation.components.ExamsNavigationBar
 import com.sergius.exam.presentation.components.ResultsHistory
 import com.sergius.exam.presentation.components.StartExamButton
-import com.sergius.exam.presentation.mappers.toExamHistoryUI
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -39,11 +38,7 @@ fun SimulateExamOverviewRoot(
         CircularProgressIndicator()
         emptyList()
     } else {
-        viewModel.history.map {
-            it.toExamHistoryUI().copy(
-                onClick = { onOpenResultClick(it.id) }
-            )
-        }
+        viewModel.getExamsHistory(onOpenResultClick)
     }
 
     SimulateExamOverview(
@@ -52,7 +47,7 @@ fun SimulateExamOverviewRoot(
         historyResults = historyResults,
         onAction = { action ->
             when (action) {
-                SimulateExamOverviewAction.OnCategoryClick -> viewModel.getExamsHistory()
+                SimulateExamOverviewAction.OnCategoryClick -> viewModel.loadExamsHistory()
                 SimulateExamOverviewAction.OnStartClick -> onStartClick()
                 else -> Unit
             }

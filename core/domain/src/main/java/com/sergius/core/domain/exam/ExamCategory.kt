@@ -8,7 +8,5 @@ enum class ExamCategory {
     CY,
     UNDEFINED;
 
-    companion object {
-        val allCategories = listOf(PNB, PER, PER_Reducido, PY, CY, UNDEFINED)
-    }
+    companion object
 }

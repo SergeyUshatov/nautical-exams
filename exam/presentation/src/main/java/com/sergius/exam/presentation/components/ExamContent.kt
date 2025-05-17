@@ -28,6 +28,7 @@ import com.sergius.exam.presentation.exam.ExamAction
 import com.sergius.exam.presentation.getAnsweredTextColor
 import com.sergius.exam.presentation.getBackgroundColor
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 private fun getScrollStep(questionsNumbers: List<QuestionNumberUiDto>, maxScrollValue: Int): Int {
     return if (questionsNumbers.isNotEmpty()) {
@@ -40,9 +41,9 @@ fun ExamContent(
     subject: String,
     questionsNumbers: List<QuestionNumberUiDto>,
     question: QuestionUiDto,
+    modifier: Modifier = Modifier,
     isLastQuestion: Boolean = false,
-    onAction: (ExamAction) -> Unit,
-    modifier: Modifier = Modifier
+    onAction: (ExamAction) -> Unit
 ) {
     var mutableQuestionNumber by remember { mutableIntStateOf(question.questionNumber) }
     var isCorrectOptionSelected by remember { mutableStateOf(false) }
@@ -91,7 +92,9 @@ fun ExamContent(
                     options = question.options,
                     onQuestionChanged = {
                         val isQuestionChanged = mutableQuestionNumber != question.questionNumber
+                        Timber.e("Question Changed mutableQuestionNumber = $mutableQuestionNumber, questionNumber = ${question.questionNumber}")
                         if (isQuestionChanged) {
+                            Timber.i("Question Changed")
                             answered.value = false
                         }
                         isQuestionChanged
@@ -129,6 +132,7 @@ fun ExamContent(
         val clickAction = {
             if (isLastQuestion) {
                 onAction(ExamAction.OnCompleteExamClick)
+                Timber.i("Finishing Exam")
             } else {
                 onAction(ExamAction.OnNextQuestionClick)
             }

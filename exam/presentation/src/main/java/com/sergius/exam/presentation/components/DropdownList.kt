@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -94,6 +95,7 @@ fun DropdownList(
 
                                     Box(
                                         modifier = Modifier
+                                            .testTag("item_${item.text}")
                                             .background(MaterialTheme.colorScheme.primary)
                                             .heightIn(min = 40.dp, max = 50.dp)
                                             .fillMaxWidth()

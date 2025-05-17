@@ -7,7 +7,7 @@ import com.sergius.core.database.entities.ExamResultWithAnswersEntity
 import com.sergius.core.domain.exam.ExamResultId
 
 @Dao
-interface ExamResultWithAnswers {
+fun interface ExamResultWithAnswers {
 
     @Transaction
     @Query("SELECT * FROM exam_result WHERE id = :resultId")

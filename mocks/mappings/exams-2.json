@@ -1,0 +1,258 @@
+{
+  "id" : "f120c12e-3d50-41e4-a86f-9aea3aa9bc43",
+  "name" : "exams",
+  "request" : {
+    "urlPath" : "/exams",
+    "method" : "GET",
+    "queryParameters" : {
+      "distinct" : {
+        "hasExactly" : [ {
+          "equalTo" : "true"
+        } ]
+      }
+    }
+  },
+  "response" : {
+    "status" : 200,
+    "headers" : {
+      "Content-Type" : "application/json"
+    },
+    "jsonBody" : {
+      "timestamp": "{{now format='yyyy-MM-dd HH:mm:ss.SSS'}}",
+      "timestamp": "2025-05-08T17:22:24.9384272",
+      "data": {
+        "questions": [
+          {
+            "id": "678b8575dbae91679798a4d9",
+            "year": 2020,
+            "month": "DECEMBER",
+            "liberated": false,
+            "category": "PNB",
+            "examNumber": "Código de Test 06",
+            "examNumberInt": 6,
+            "subject": "Nomenclatura náutica.",
+            "questionNumber": 1,
+            "question": "A la reserva de flotabilidad de una embarcacioón se la conoce también como:",
+            "options": [
+              {
+                "id": "678b8575dbae91679798a46d",
+                "answerOption": "A",
+                "optionText": "Puntal.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a46e",
+                "answerOption": "B",
+                "optionText": "Calado.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a46f",
+                "answerOption": "C",
+                "optionText": "Francobordo.",
+                "isCorrect": true
+              },
+              {
+                "id": "678b8575dbae91679798a470",
+                "answerOption": "D",
+                "optionText": "Asiento.",
+                "isCorrect": false
+              }
+            ]
+          },
+          {
+            "id": "678b8575dbae91679798a4da",
+            "year": 2020,
+            "month": "DECEMBER",
+            "liberated": false,
+            "category": "PNB",
+            "examNumber": "Código de Test 06",
+            "examNumberInt": 6,
+            "subject": "Nomenclatura náutica.",
+            "questionNumber": 2,
+            "question": "¿Cuál de las siguientes NO se considera parte del casco?",
+            "options": [
+              {
+                "id": "678b8575dbae91679798a471",
+                "answerOption": "A",
+                "optionText": "Aleta.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a472",
+                "answerOption": "B",
+                "optionText": "Amura.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a473",
+                "answerOption": "C",
+                "optionText": "Popa.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a474",
+                "answerOption": "D",
+                "optionText": "Timón.",
+                "isCorrect": true
+              }
+            ]
+          },
+          {
+            "id": "678b8575dbae91679798a4db",
+            "year": 2020,
+            "month": "DECEMBER",
+            "liberated": false,
+            "category": "PNB",
+            "examNumber": "Código de Test 06",
+            "examNumberInt": 6,
+            "subject": "Nomenclatura náutica.",
+            "questionNumber": 3,
+            "question": "La forma del ancla de arado es:",
+            "options": [
+              {
+                "id": "678b8575dbae91679798a475",
+                "answerOption": "A",
+                "optionText": "Dispone de dos brazos terminados en uñas.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a476",
+                "answerOption": "B",
+                "optionText": "Dispone de una sola uña de gran tamaño.",
+                "isCorrect": true
+              },
+              {
+                "id": "678b8575dbae91679798a477",
+                "answerOption": "C",
+                "optionText": "Está provista de cuatro brazos sin uñas.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a478",
+                "answerOption": "D",
+                "optionText": "Está provista de cuatro brazos con uñas.",
+                "isCorrect": false
+              }
+            ]
+          },
+          {
+            "id": "678b8575dbae91679798a4dc",
+            "year": 2020,
+            "month": "DECEMBER",
+            "liberated": false,
+            "category": "PNB",
+            "examNumber": "Código de Test 06",
+            "examNumberInt": 6,
+            "subject": "Nomenclatura náutica.",
+            "questionNumber": 4,
+            "question": "¿Qué elementos forman parte de la hélice?",
+            "options": [
+              {
+                "id": "678b8575dbae91679798a479",
+                "answerOption": "A",
+                "optionText": "Eje, núcleo, palas y capacete.",
+                "isCorrect": true
+              },
+              {
+                "id": "678b8575dbae91679798a47a",
+                "answerOption": "B",
+                "optionText": "Rueda, palas, núcleo y eje.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a47b",
+                "answerOption": "C",
+                "optionText": "Mecha, núcleo, palas y capacete.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a47c",
+                "answerOption": "D",
+                "optionText": "Limera, caña, núcleo y palas.",
+                "isCorrect": false
+              }
+            ]
+          },
+          {
+            "id": "678b8575dbae91679798a4dd",
+            "year": 2020,
+            "month": "DECEMBER",
+            "liberated": false,
+            "category": "PNB",
+            "examNumber": "Código de Test 06",
+            "examNumberInt": 6,
+            "subject": "Elementos de amarre y fondeo.",
+            "questionNumber": 5,
+            "question": "En el fondeo a la gira con un ancla, ¿cuál de estas afirmaciones es correcta?",
+            "options": [
+              {
+                "id": "678b8575dbae91679798a47d",
+                "answerOption": "A",
+                "optionText": "Si la línea de fondeo es de estacha, no necesitará tener ningun ramal de cadena.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a47e",
+                "answerOption": "B",
+                "optionText": "La longitud del fondeo que hay que filar depende exclusivamente de la eslora.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a47f",
+                "answerOption": "C",
+                "optionText": "En una embarcación de menos de 6 metros, la línea de fondeo tendrá al menos un ramal de cadena de dos esloras de longitud.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a480",
+                "answerOption": "D",
+                "optionText": "La longitud de la línea de fondeo no podrá ser inferior a cinco veces la eslora.",
+                "isCorrect": true
+              }
+            ]
+          },
+          {
+            "id": "678b8575dbae91679798a4de",
+            "year": 2020,
+            "month": "DECEMBER",
+            "liberated": false,
+            "category": "PNB",
+            "examNumber": "Código de Test 06",
+            "examNumberInt": 6,
+            "subject": "Elementos de amarre y fondeo.",
+            "questionNumber": 6,
+            "question": "¿Cómo se llama al nudo utilizado para formar una gaza que no sea corrediza, y poder así encapillar un cabo?",
+            "options": [
+              {
+                "id": "678b8575dbae91679798a481",
+                "answerOption": "A",
+                "optionText": "Ballestrinque.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a482",
+                "answerOption": "B",
+                "optionText": "Vuelta de rezón.",
+                "isCorrect": false
+              },
+              {
+                "id": "678b8575dbae91679798a483",
+                "answerOption": "C",
+                "optionText": "As de guía.",
+                "isCorrect": true
+              },
+              {
+                "id": "678b8575dbae91679798a484",
+                "answerOption": "D",
+                "optionText": "Nudo llano.",
+                "isCorrect": false
+              }
+            ]
+          }
+
+        ]
+      }
+    }
+  }
+}

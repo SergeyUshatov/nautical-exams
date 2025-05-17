@@ -12,6 +12,7 @@ import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
+import com.sergius.core.domain.util.ResultState
 import com.sergius.exam.domain.ExamResultUi
 import com.sergius.exam.domain.QuestionNumberUiDto
 import com.sergius.exam.domain.QuestionUiDto
@@ -25,32 +26,24 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 class ExamBySubjectViewModel(
     private val examRepository: ExamRepository,
     private val appSettings: AppSettings
 ) : ViewModel() {
-
-
-
+    private val _isStarted = MutableStateFlow(false)
     private val _isLoading = MutableStateFlow(false)
     val isLoading = _isLoading
         .onStart {
-            initUserId()
+            userId = appSettings.getCurrentUserId()
             selectedCategory = appSettings.getSelectedCategory()
+            initQuestionsBySubjectAndMode()
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2000), false)
 
     var selectedCategory by mutableStateOf(ExamCategory.UNDEFINED)
         private set
-
-    init {
-        viewModelScope.launch {
-            _isLoading.value = true
-            selectedCategory = appSettings.getSelectedCategory()
-            _isLoading.value = false
-        }
-    }
 
     var subject by mutableStateOf(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
         private set
@@ -69,6 +62,16 @@ class ExamBySubjectViewModel(
     var currentQuestion = mutableStateOf(QuestionUiDto(id = "", userId = ""))
         private set
 
+    fun start(mode: String, subject: String) {
+        if (!_isStarted.value) {
+            _isStarted.value = true
+            Timber.e("Started exam by subject with mode: $mode and subject: $subject")
+            updateMode(mode)
+            updateSubject(subject)
+            _isLoading.value = true
+        }
+    }
+
     /**
      * Checks if the currently selected option in the current question is correct.
      *
@@ -79,7 +82,10 @@ class ExamBySubjectViewModel(
      * @return `true` if the selected option is correct, `false` otherwise.
      */
     fun isSelectedOptionCorrect(): Boolean {
-        return currentQuestion.value.options.first { it.selected }.isCorrect
+        val selectedOption = currentQuestion.value.options.first { it.selected }
+        val isCorrect = selectedOption.isCorrect
+        Timber.i("Checking selected option: ${selectedOption.answerOption}, is correct: $isCorrect")
+        return isCorrect
     }
 
     private fun initQuestionsBySubjectAndMode(): List<QuestionUiDto> {
@@ -112,12 +118,12 @@ class ExamBySubjectViewModel(
         return _questionsUi
     }
 
-    fun updateSubject(newSubject: String) {
+    private fun updateSubject(newSubject: String) {
         subject = ExamSubject.valueOfTitle(newSubject)
-        initQuestionsBySubjectAndMode()
     }
 
     fun wait(timeToWait: Long = 1000, postWait: () -> Unit) {
+        Timber.i("Waiting to proceed to next question")
         viewModelScope.launch {
             delay(timeToWait)
             postWait()
@@ -127,6 +133,7 @@ class ExamBySubjectViewModel(
     fun proceedToTheNextQuestion() {
         viewModelScope.launch {
             _isLoading.value = true
+            Timber.i("Proceeding To The Next Question")
             if (!isLastQuestion()) {
                 val currentIndex = _questionsUi.indexOf(currentQuestion.value)
                 currentQuestion.value = _questionsUi[currentIndex + 1]
@@ -136,31 +143,27 @@ class ExamBySubjectViewModel(
         }
     }
 
-    private fun initUserId() {
-        if (userId == "") {
-            viewModelScope.launch {
-                _isLoading.value = true
-                val externalUserId = appSettings.getCurrentUserId()
-                val user = examRepository.getUserByExternalId(externalUserId)
-                userId = user.id ?: ""
-                _isLoading.value = false
-            }
-        }
-    }
-
-    fun saveAnswer() {
+    fun saveAnswer(onError: () -> Unit = {}) {
         viewModelScope.launch {
-            initUserId()
+            Timber.i("Saving answer")
             if (_examId.value == "" || currentQuestion.value.questionNumber == 1) {
                 val examResult = _examResult.value.toExamResult().copy(userId = userId, category = selectedCategory)
                 _examId.value = examRepository.upsertExamResult(examResult)
+                Timber.i("Exam pre saved with exam id: ${_examId.value}, userId: $userId, category: $selectedCategory")
             }
 
             val answer = currentQuestion.value.toAnswer().copy(
                 examResultId = _examId.value,
                 userId = userId
             )
-            examRepository.upsertAnswer(answer)
+
+            val answerResult = examRepository.upsertAnswer(answer)
+            if (answerResult !is ResultState.Success) {
+                Timber.e("Failed to save answer due to: $answerResult")
+                onError()
+            } else {
+                Timber.i("Answer saved with id: ${answerResult.data}")
+            }
         }
     }
 
@@ -168,7 +171,7 @@ class ExamBySubjectViewModel(
         return currentQuestion.value.questionNumber == _questionsNumbers.size
     }
 
-    fun updateMode(mode: String) {
+    private fun updateMode(mode: String) {
         _mode.value = ExamSubMode.valueOf(mode)
     }
 }

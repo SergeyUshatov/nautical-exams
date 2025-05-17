@@ -1,6 +1,6 @@
 package com.sergius.core.domain.exam
 
-data class ExamResult(
+data class  ExamResult(
     val id: String? = null,
     val createdAt: Long? = null,
     val category: ExamCategory,

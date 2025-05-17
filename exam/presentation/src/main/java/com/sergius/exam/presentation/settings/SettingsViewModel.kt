@@ -8,6 +8,7 @@ import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -17,8 +18,8 @@ class SettingsViewModel(
     private val authRepository: AuthRepository,
     private val dataStoreSettings: AppSettings
 ) : ViewModel() {
-    var selectedCategory = MutableStateFlow(ExamCategory.UNDEFINED)
-        private set
+    private var _selectedCategory = MutableStateFlow(ExamCategory.UNDEFINED)
+    val selectedCategory = _selectedCategory.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading = _isLoading
@@ -54,7 +55,7 @@ class SettingsViewModel(
     fun getSelectedCategory() {
         viewModelScope.launch {
             loadingStarted()
-            selectedCategory.value = dataStoreSettings.getSelectedCategory()
+            _selectedCategory.value = dataStoreSettings.getSelectedCategory()
             loadingFinished()
         }
     }

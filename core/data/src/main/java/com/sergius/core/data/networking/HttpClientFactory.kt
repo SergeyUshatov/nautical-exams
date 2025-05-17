@@ -21,7 +21,6 @@ import io.ktor.serialization.kotlinx.json.json
 class HttpClientFactory(
     private val sessionStorage: SessionStorage
 ) {
-
     fun build(): HttpClient {
         return HttpClient(CIO) {
             install(ContentNegotiation) {
@@ -46,14 +45,14 @@ class HttpClientFactory(
             install(Auth) {
                 bearer {
                     loadTokens {
-                        val info = sessionStorage.get()
+                        val info = sessionStorage.fetch()
                         BearerTokens(
                             accessToken = info?.accessToken ?: "",
                             refreshToken = info?.refreshToken ?: ""
                         )
                     }
                     refreshTokens {
-                        val info = sessionStorage.get()
+                        val info = sessionStorage.fetch()
                         val response = client.post<AccessTokenRequest, AccessTokenResponse>(
                             route = "/accessToken",
                             body = AccessTokenRequest(
@@ -68,7 +67,7 @@ class HttpClientFactory(
                                 refreshToken = info?.refreshToken ?: "",
                                 userId = info?.userId ?: ""
                             )
-                            sessionStorage.set(newAuthInfo)
+                            sessionStorage.save(newAuthInfo)
 
                             BearerTokens(
                                 accessToken = newAuthInfo.accessToken,

@@ -19,7 +19,7 @@ fun CategoryDropdownListSettingsItem(
     initialValue: ExamCategory,
     onItemSelected: (String) -> Unit = { }
 ) {
-    val categories = ExamCategory.allCategories
+    val categories = ExamCategory.entries.toList()
     var selectedIndex = categories.indexOf(initialValue)
     var showDropdown by remember { mutableStateOf(false) }
 

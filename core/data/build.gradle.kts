@@ -5,6 +5,18 @@ plugins {
 
 android {
     namespace = "com.sergius.core.data"
+
+    defaultConfig {
+        testInstrumentationRunner = "com.sergius.common.android_test.KoinTestRunner"
+    }
+    packaging {
+        resources.excludes.addAll(
+            listOf(
+                "META-INF/LICENSE.md",
+                "META-INF/LICENSE-notice.md",
+            )
+        )
+    }
 }
 
 dependencies {
@@ -15,4 +27,20 @@ dependencies {
 
     implementation(projects.core.domain)
     implementation(projects.core.database)
+
+    androidTestImplementation(projects.common.androidTest)
+//    androidTestImplementation(libs.awaitility) {
+//        exclude(group = "org.hamcrest")
+//    }
+
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.ui.test.junit4)
+    androidTestImplementation(libs.firebase.testlab)
+    androidTestImplementation(libs.mockk.android)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.uiautomator)
+    androidTestImplementation(libs.androidx.test.orchestrator)
 }

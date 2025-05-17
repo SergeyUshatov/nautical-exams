@@ -1,9 +1,12 @@
 package com.sergius.exam.presentation.simulate_exam
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergius.core.domain.exam.AnswerOption
 import com.sergius.core.domain.exam.QuestionOption
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
@@ -17,29 +20,45 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun SimulateExamRoot(
-    viewmodel: SimulateExamViewModel = koinViewModel(),
+    viewModel: SimulateExamViewModel = koinViewModel(),
     onCompleteExamClick: (String) -> Unit,
 ) {
+    viewModel.start()
+
+    val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
+    val questionNumbers = if (isLoading.value) {
+        emptyList()
+    } else {
+        viewModel.questionsNumbers
+    }
+
+    val currentQuestion = if (isLoading.value) {
+        QuestionUiDto(id = "", userId = "")
+    } else {
+        viewModel.currentQuestion.value
+    }
+
+    val context = LocalContext.current
     SimulateExam(
-        subject = viewmodel.category.name,
-        questionsNumbers = viewmodel.questionsNumbers,
-        question = viewmodel.currentQuestion.value,
-        isLastQuestion = viewmodel.isLastQuestion(),
+        subject = viewModel.category.name,
+        questionsNumbers = questionNumbers,
+        question = currentQuestion,
+        isLastQuestion = viewModel.isLastQuestion(),
         onAction = { action ->
             when (action) {
                 ExamAction.OnQuestionOptionClick -> {
-                    viewmodel.saveAnswer()
-                    viewmodel.isSelectedOptionCorrect()
-                    if (viewmodel.isSelectedOptionCorrect()) {
-                        viewmodel.wait {
-                            viewmodel.proceedToTheNextQuestion()
+                    viewModel.saveAnswer(onError = {
+                        Toast.makeText(context, "Failed to save answer", Toast.LENGTH_SHORT).show()
+                    })
+                    if (viewModel.isSelectedOptionCorrect()) {
+                        viewModel.wait {
+                            viewModel.proceedToTheNextQuestion()
                         }
                     }
                 }
 
-                ExamAction.OnNextQuestionClick -> viewmodel.proceedToTheNextQuestion()
-                ExamAction.OnCompleteExamClick -> onCompleteExamClick(viewmodel.examId)
-                else -> Unit
+                ExamAction.OnNextQuestionClick -> viewModel.proceedToTheNextQuestion()
+                ExamAction.OnCompleteExamClick -> onCompleteExamClick(viewModel.examId)
             }
         }
     )
