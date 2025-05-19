@@ -139,10 +139,4 @@ class OfflineFirstExamRepository(
             localExamDataSource.resetProgress()
         }.await()
     }
-
-    override suspend fun getUserByExternalId(externalId: String): User? {
-        return applicationScope.async {
-            localExamDataSource.getUserByExternalId(externalId)
-        }.await()
-    }
 }

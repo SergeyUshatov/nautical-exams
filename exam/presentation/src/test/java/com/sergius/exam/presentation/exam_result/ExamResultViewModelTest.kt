@@ -34,7 +34,6 @@ class ExamResultViewModelTest {
 
     @BeforeEach
     fun setup() {
-        coEvery { examRepo.getUserByExternalId("1") } returns User(id = "1", externalId = "1")
         viewmodel = ExamResultViewModel(examRepo)
     }
 

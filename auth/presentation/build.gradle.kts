@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.nautical.exam.android.feature.ui)
+    alias(libs.plugins.android.junit5)
 }
 
 android {
@@ -16,4 +17,6 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.googleid)
     implementation(libs.google.gms.play.services.auth)
+
+    testImplementation(projects.common.test)
 }

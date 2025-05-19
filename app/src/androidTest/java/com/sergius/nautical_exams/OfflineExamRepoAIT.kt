@@ -327,12 +327,4 @@ class OfflineExamRepoAIT : KoinTest {
         ExamsHistoryListSubject.assertThat(historyBeforeReset).isNotEmpty()
         ExamsHistoryListSubject.assertThat(historyAfterReset).isEmpty()
     }
-
-    @Test
-    fun testGetUserByExternalId() = runTest {
-        val actualUser = offlineRepo.getUserByExternalId(externalUserId)
-        UserSubject.assertThat(actualUser)
-            .hasId()
-            .hasExternalId(externalUserId)
-    }
 }

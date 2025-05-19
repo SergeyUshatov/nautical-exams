@@ -2,19 +2,24 @@ package com.sergius.exam.presentation.exams_by_subject_overview
 
 import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.AppSettings
+import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.SubjectWithStatistics
-import com.sergius.core.domain.exam.User
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
+import com.sergius.exam.fakes.AppSettingsFake
+import com.sergius.exam.fakes.ExamRepositoryFake
 import com.sergius.exam.truth.extension.ExamSubjectStatisticsUiSubject
 import com.sergius.exam.truth.extension.SubjectWithStatisticsSubject
 import io.mockk.coEvery
 import io.mockk.mockk
 import io.mockk.unmockkAll
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
@@ -30,15 +35,20 @@ import java.util.stream.Stream
 @OptIn(ExperimentalCoroutinesApi::class)
 @ExtendWith(MainCoroutineExtension::class)
 class ExamsBySubjectOverviewViewModelTest {
-    private var examRepo: ExamRepository = mockk(relaxed = true)
+        private var examRepo: ExamRepository = mockk(relaxed = true)
     private var appSettings: AppSettings = mockk()
+    private val testDispatcher: TestDispatcher = StandardTestDispatcher()
+    private val coroutineScope = CloseableCoroutineScope(SupervisorJob() + testDispatcher)
+
+//    private var examRepo: ExamRepository = ExamRepositoryFake()
+//    private var appSettings: AppSettings = AppSettingsFake()
+
     private lateinit var viewmodel: ExamsBySubjectOverviewViewModel
 
     @BeforeEach
     fun setup() {
         coEvery { appSettings.getCurrentUserId() } returns "1"
-        coEvery { examRepo.getUserByExternalId("1") } returns User(id = "1", externalId = "1")
-        viewmodel = ExamsBySubjectOverviewViewModel(examRepo, appSettings)
+        viewmodel = ExamsBySubjectOverviewViewModel(examRepo, appSettings, testDispatcher, coroutineScope)
     }
 
     @AfterEach

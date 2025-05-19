@@ -5,8 +5,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.coroutineScope
 import com.sergius.core.domain.AppSettings
+import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamSubMode
@@ -15,6 +16,10 @@ import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubModeUi
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
@@ -23,7 +28,9 @@ import kotlinx.coroutines.launch
 
 class ExamsBySubjectOverviewViewModel(
     private val examRepository: ExamRepository,
-    private val appSettings: AppSettings
+    private val appSettings: AppSettings,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
 ) : ViewModel() {
     var selectedCategory by mutableStateOf(ExamCategory.UNDEFINED)
         private set
@@ -45,7 +52,7 @@ class ExamsBySubjectOverviewViewModel(
             updateSubjects()
             updateSubjectsStats()
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2000), false)
+        .stateIn(coroutineScope, SharingStarted.WhileSubscribed(2000), false)
 
     fun getCategoryUi(): ExamCategoryUi {
         return ExamCategoryUi(
@@ -65,19 +72,19 @@ class ExamsBySubjectOverviewViewModel(
     }
 
     fun setCurrentSubMode(mode: ExamSubMode) {
-        viewModelScope.launch {
+        coroutineScope.launch(dispatcher) {
             selectedSubMode = mode
         }
     }
 
     fun fetchCurrentCategorySubjects() {
-        viewModelScope.launch {
+        coroutineScope.launch(dispatcher) {
             updateSubjects()
         }
     }
 
     private fun updateSubjects() {
-        viewModelScope.launch {
+        coroutineScope.launch(dispatcher) {
             _isLoading.value = true
             selectedCategory = appSettings.getSelectedCategory()
             val subjects: List<ExamSubject> = when (selectedCategory) {
@@ -96,13 +103,13 @@ class ExamsBySubjectOverviewViewModel(
     }
 
     fun setSelectedSubject(subject: ExamSubject) {
-        viewModelScope.launch {
+        coroutineScope.launch(dispatcher) {
             chosenSubject = subject.title
         }
     }
 
-    fun updateSubjectsStats(): List<SubjectWithStatistics> {
-        viewModelScope.launch {
+    private fun updateSubjectsStats(): List<SubjectWithStatistics> {
+        coroutineScope.launch(dispatcher) {
             _isLoading.value = true
             val userId = appSettings.getCurrentUserId()
             val statistics = if (selectedCategory == ExamCategory.PNB) {

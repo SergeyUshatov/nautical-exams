@@ -13,7 +13,9 @@ import com.sergius.exam.presentation.settings.di.settingsModule
 import com.sergius.exam.presentation.simulate_exam.di.simulateExamModule
 import com.sergius.exam.presentation.simulate_exam_overview.di.simulateExamOverviewModule
 import com.sergius.nautical_exams.di.appModule
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -22,7 +24,8 @@ import timber.log.Timber
 
 class NauticalExamsApp: Application() {
 
-    val applicationScope = CoroutineScope(SupervisorJob())
+    val dispatcher: CoroutineDispatcher = Dispatchers.IO
+    val applicationScope = CoroutineScope(SupervisorJob() + dispatcher)
 
     override fun onCreate() {
         super.onCreate()

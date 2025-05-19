@@ -2,6 +2,7 @@ package com.sergius.nautical_exams.di
 
 import com.sergius.nautical_exams.MainViewModel
 import com.sergius.nautical_exams.NauticalExamsApp
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import org.koin.android.ext.koin.androidApplication
 import org.koin.core.module.dsl.viewModelOf
@@ -11,5 +12,10 @@ val appModule = module {
     single<CoroutineScope> {
         (androidApplication() as NauticalExamsApp).applicationScope
     }
+
+    single<CoroutineDispatcher> {
+        (androidApplication() as NauticalExamsApp).dispatcher
+    }
+
     viewModelOf(::MainViewModel)
 }
