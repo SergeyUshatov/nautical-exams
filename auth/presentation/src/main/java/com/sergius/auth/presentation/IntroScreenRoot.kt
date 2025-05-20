@@ -1,6 +1,7 @@
 package com.sergius.auth.presentation
 
 import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -12,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -35,7 +35,7 @@ fun IntroScreenRoot(
         onSignInSuccessful()
     }
     val clientId = stringResource(id = R.string.default_web_client_id)
-    val context = LocalContext.current as Activity
+    val context = LocalActivity.current as Activity
     IntroScreen(
         onAction = { action ->
             when (action) {

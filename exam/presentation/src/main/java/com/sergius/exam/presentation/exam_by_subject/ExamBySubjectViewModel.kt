@@ -5,8 +5,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.sergius.core.domain.AppSettings
+import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResultType
@@ -20,6 +20,10 @@ import com.sergius.exam.presentation.mappers.toAnswer
 import com.sergius.exam.presentation.mappers.toExamResult
 import com.sergius.exam.presentation.mappers.toQuestionNumberUiDto
 import com.sergius.exam.presentation.mappers.toQuestionUiDto
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,7 +34,9 @@ import timber.log.Timber
 
 class ExamBySubjectViewModel(
     private val examRepository: ExamRepository,
-    private val appSettings: AppSettings
+    private val appSettings: AppSettings,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
 ) : ViewModel() {
     private val _isStarted = MutableStateFlow(false)
     private val _isLoading = MutableStateFlow(false)
@@ -40,7 +46,7 @@ class ExamBySubjectViewModel(
             selectedCategory = appSettings.getSelectedCategory()
             initQuestionsBySubjectAndMode()
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2000), false)
+        .stateIn(coroutineScope, SharingStarted.WhileSubscribed(2000), false)
 
     var selectedCategory by mutableStateOf(ExamCategory.UNDEFINED)
         private set
@@ -63,12 +69,14 @@ class ExamBySubjectViewModel(
         private set
 
     fun start(mode: String, subject: String) {
-        if (!_isStarted.value) {
-            _isStarted.value = true
-            Timber.e("Started exam by subject with mode: $mode and subject: $subject")
-            updateMode(mode)
-            updateSubject(subject)
-            _isLoading.value = true
+        coroutineScope.launch(dispatcher) {
+            if (!_isStarted.value) {
+                _isStarted.value = true
+                Timber.e("Started exam by subject with mode: $mode and subject: $subject")
+                updateMode(mode)
+                updateSubject(subject)
+                _isLoading.value = true
+            }
         }
     }
 
@@ -89,7 +97,7 @@ class ExamBySubjectViewModel(
     }
 
     private fun initQuestionsBySubjectAndMode(): List<QuestionUiDto> {
-        viewModelScope.launch {
+        coroutineScope.launch(dispatcher) {
             _isLoading.value = true
             if (_questionsUi.isEmpty()) {
                 val questionsBySubject = if (_mode.value == ExamSubMode.ALL_QUESTIONS) {
@@ -124,14 +132,14 @@ class ExamBySubjectViewModel(
 
     fun wait(timeToWait: Long = 1000, postWait: () -> Unit) {
         Timber.i("Waiting to proceed to next question")
-        viewModelScope.launch {
+        coroutineScope.launch(dispatcher) {
             delay(timeToWait)
             postWait()
         }
     }
 
     fun proceedToTheNextQuestion() {
-        viewModelScope.launch {
+        coroutineScope.launch(dispatcher) {
             _isLoading.value = true
             Timber.i("Proceeding To The Next Question")
             if (!isLastQuestion()) {
@@ -144,7 +152,7 @@ class ExamBySubjectViewModel(
     }
 
     fun saveAnswer(onError: () -> Unit = {}) {
-        viewModelScope.launch {
+        coroutineScope.launch(dispatcher) {
             Timber.i("Saving answer")
             if (_examId.value == "" || currentQuestion.value.questionNumber == 1) {
                 val examResult = _examResult.value.toExamResult().copy(userId = userId, category = selectedCategory)

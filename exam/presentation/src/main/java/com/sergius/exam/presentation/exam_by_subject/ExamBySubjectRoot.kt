@@ -44,6 +44,7 @@ fun ExamBySubjectRoot(
     }
 
     val currentQuestion = if (isLoading.value) {
+        CircularProgressIndicator()
         QuestionUiDto(id = "", userId = "")
     } else {
         viewModel.currentQuestion.value

@@ -34,7 +34,6 @@ class SimulateExamOverviewViewModelTest {
     fun setup() {
         coEvery { appSettings.getCurrentUserId() } returns "1"
         coEvery { appSettings.getSelectedCategory() } returns ExamCategory.PER
-        coEvery { examRepo.getUserByExternalId("1") } returns User(id = "1", externalId = "1")
         viewmodel = SimulateExamOverviewViewModel(examRepo, appSettings)
     }
 

@@ -1,0 +1,51 @@
+package com.sergius.auth.presentation
+
+import android.content.Context
+import com.sergius.auth.domain.AuthRepository
+import com.sergius.common.test.MainCoroutineExtension
+import com.sergius.core.domain.AppSettings
+import io.mockk.coEvery
+import io.mockk.mockk
+import io.mockk.unmockkAll
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@ExtendWith(MainCoroutineExtension::class)
+class SignInViewModelTest {
+    private var authRepository: AuthRepository = mockk()
+    private var appSettings: AppSettings = mockk()
+    private var context: Context = mockk()
+
+    private lateinit var viewmodel: SignInViewModel
+
+    @BeforeEach
+    fun setup() {
+        coEvery { authRepository.getCurrentUserId() } returns "1"
+        viewmodel = SignInViewModel(authRepository = authRepository, appSettings = appSettings)
+    }
+
+    @AfterEach
+    fun tearDown() {
+        unmockkAll()
+    }
+
+    @Test
+    fun `test user already is logged in`() = runTest {
+        coEvery { authRepository.isLoggedIn() } returns true
+
+        assertFalse(viewmodel.loggedIn.value)
+
+        viewmodel.signInWithGoogle("testClientId", context)
+        advanceUntilIdle()
+
+        assertTrue(viewmodel.loggedIn.value)
+    }
+}
