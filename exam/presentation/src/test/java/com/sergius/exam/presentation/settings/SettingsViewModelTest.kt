@@ -26,8 +26,6 @@ class SettingsViewModelTest {
 
     @BeforeEach
     fun setup() {
-//        coEvery { appSettings.getCurrentUserId() } returns "1"
-//        coEvery { examRepo.getUserByExternalId("1") } returns User(id = "1", externalId = "1")
         viewmodel = SettingsViewModel(examRepo, authRepository, appSettings)
     }
 

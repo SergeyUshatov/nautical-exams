@@ -1,8 +1,8 @@
-package com.sergius.exam.presentation.exam_by_subject
+package com.sergius.exam.fakes
 
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.Question
-import com.sergius.exam.fakes.ExamRepositoryFake
+import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.exam.presentation.mappers.toQuestionNumberUiDto
 import com.sergius.exam.presentation.mappers.toQuestionUiDto
 
@@ -15,4 +15,8 @@ fun ExamRepository.getTestQuestionsNumbers(): List<Int> {
         .map { it.toQuestionUiDto().copy(questionNumber = testListOfQuestion.indexOf(it) + 1) }
         .map { it.toQuestionNumberUiDto().questionNumber }
         .toList()
+}
+
+fun ExamRepository.setStatistics(statistics: List<SubjectWithStatistics>) {
+    (this as ExamRepositoryFake).statistics = statistics
 }

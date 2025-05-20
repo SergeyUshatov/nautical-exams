@@ -40,6 +40,7 @@ fun ExamBySubjectOverviewRoot(
     bottomBar: @Composable () -> Unit,
     onSubjectClick: (SubjectId, ExamModeId) -> Unit
 ) {
+    viewModel.start()
     val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
     val subjectStatistics = if (isLoading.value) {
         CircularProgressIndicator()

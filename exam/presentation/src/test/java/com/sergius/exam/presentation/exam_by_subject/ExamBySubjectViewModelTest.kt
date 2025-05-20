@@ -10,6 +10,8 @@ import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.exam.fakes.AppSettingsFake
 import com.sergius.exam.fakes.ExamRepositoryFake
+import com.sergius.exam.fakes.getTestQuestions
+import com.sergius.exam.fakes.getTestQuestionsNumbers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking

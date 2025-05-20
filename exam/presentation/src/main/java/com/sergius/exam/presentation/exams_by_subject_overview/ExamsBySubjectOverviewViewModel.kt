@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 class ExamsBySubjectOverviewViewModel(
     private val examRepository: ExamRepository,
@@ -46,6 +47,7 @@ class ExamsBySubjectOverviewViewModel(
     private val _subjectsStats = mutableStateListOf<SubjectWithStatistics>()
     val subjectsStats: List<SubjectWithStatistics> = _subjectsStats
 
+    private val _isStarted = MutableStateFlow(false)
     private val _isLoading = MutableStateFlow(false)
     val isLoading = _isLoading
         .onStart {
@@ -53,6 +55,16 @@ class ExamsBySubjectOverviewViewModel(
             updateSubjectsStats()
         }
         .stateIn(coroutineScope, SharingStarted.WhileSubscribed(2000), false)
+
+    fun start() {
+        coroutineScope.launch(dispatcher) {
+            if (!_isStarted.value) {
+                Timber.e("Started by subject overview with mode")
+                _isStarted.value = true
+                _isLoading.value = true
+            }
+        }
+    }
 
     fun getCategoryUi(): ExamCategoryUi {
         return ExamCategoryUi(

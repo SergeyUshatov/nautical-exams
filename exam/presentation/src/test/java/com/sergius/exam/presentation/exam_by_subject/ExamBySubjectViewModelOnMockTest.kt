@@ -29,8 +29,8 @@ import org.junit.jupiter.api.extension.ExtendWith
 @ExtendWith(MainCoroutineExtension::class)
 class ExamBySubjectViewModelOnMockTest {
 
-    private var examRepo: ExamRepository = mockk(relaxed = true)
-    private var appSettings: AppSettings = mockk()
+    private lateinit var appSettings: AppSettings
+    private lateinit var examRepo: ExamRepository
     private lateinit var viewmodel: ExamBySubjectViewModel
 
     private val testSubject = ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE
@@ -57,8 +57,12 @@ class ExamBySubjectViewModelOnMockTest {
 
     @BeforeEach
     fun setup() {
+        appSettings = mockk()
+        examRepo = mockk(relaxed = true)
+
         coEvery { appSettings.getCurrentUserId() } returns "1"
         coEvery { appSettings.getSelectedCategory() } returns ExamCategory.PER
+
         viewmodel = ExamBySubjectViewModel(examRepo, appSettings)
     }
 
@@ -92,13 +96,25 @@ class ExamBySubjectViewModelOnMockTest {
     }
 
     @Test
-    fun `save answer persists all answers`() = runTest  {
+    fun `save answer persists all answers`() = runTest {
         coEvery { examRepo.getQuestionsBySubject(testSubject) } returns testListOfQuestion
         coEvery { examRepo.upsertExamResult(any()) } returns "examId"
         coEvery { examRepo.upsertAnswer(any()) } returns ResultState.Success("id123")
 
-        viewmodel.start(mode = ExamSubMode.ALL_QUESTIONS.name, subject = testSubject.title)
-        advanceUntilIdle()
+        viewmodel.isLoading.test {
+            val emission1 = awaitItem()
+            assertFalse(emission1)
+
+            viewmodel.start(mode = ExamSubMode.ALL_QUESTIONS.name, subject = testSubject.title)
+            val emission2 = awaitItem()
+            assertTrue(emission2)
+
+            val emission3 = awaitItem()
+            assertFalse(emission3)
+
+            val emission4 = awaitItem()
+            assertTrue(emission4)
+        }
 
         testListOfQuestion.forEach {
             viewmodel.saveAnswer()

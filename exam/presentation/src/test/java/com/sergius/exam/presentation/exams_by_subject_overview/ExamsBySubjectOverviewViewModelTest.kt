@@ -1,5 +1,6 @@
 package com.sergius.exam.presentation.exams_by_subject_overview
 
+import app.cash.turbine.test
 import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
@@ -8,16 +9,15 @@ import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.SubjectWithStatistics
-import com.sergius.exam.domain.ExamSubjectStatisticsUi
 import com.sergius.exam.fakes.AppSettingsFake
 import com.sergius.exam.fakes.ExamRepositoryFake
+import com.sergius.exam.fakes.setStatistics
 import com.sergius.exam.truth.extension.ExamSubjectStatisticsUiSubject
 import com.sergius.exam.truth.extension.SubjectWithStatisticsSubject
-import io.mockk.coEvery
-import io.mockk.mockk
 import io.mockk.unmockkAll
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -31,23 +31,27 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
 import java.util.stream.Stream
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @ExtendWith(MainCoroutineExtension::class)
 class ExamsBySubjectOverviewViewModelTest {
-        private var examRepo: ExamRepository = mockk(relaxed = true)
-    private var appSettings: AppSettings = mockk()
+
     private val testDispatcher: TestDispatcher = StandardTestDispatcher()
     private val coroutineScope = CloseableCoroutineScope(SupervisorJob() + testDispatcher)
 
-//    private var examRepo: ExamRepository = ExamRepositoryFake()
-//    private var appSettings: AppSettings = AppSettingsFake()
+    private var examRepo: ExamRepository = ExamRepositoryFake()
+    private var appSettings: AppSettings = AppSettingsFake()
 
     private lateinit var viewmodel: ExamsBySubjectOverviewViewModel
 
     @BeforeEach
     fun setup() {
-        coEvery { appSettings.getCurrentUserId() } returns "1"
+        runBlocking {
+            appSettings.saveCurrentUserId("1")
+            appSettings.saveSelectedCategory(ExamCategory.PER)
+        }
         viewmodel = ExamsBySubjectOverviewViewModel(examRepo, appSettings, testDispatcher, coroutineScope)
     }
 
@@ -56,24 +60,27 @@ class ExamsBySubjectOverviewViewModelTest {
         unmockkAll()
     }
 
-    @Test
-    fun `test get statistics ui`() = runTest {
-        val expectedCategory = ExamCategory.PER
-        val id = "1"
-        val totalQuestions = 10
-        val correctAnswers = 6
-        val incorrectAnswers = 3
-        val perStatistics: List<SubjectWithStatistics> = ExamSubject.Companion.perSubjects().map {
-            SubjectWithStatistics(id, it, totalQuestions, correctAnswers, incorrectAnswers)
+    private suspend fun loadStatistics() {
+        viewmodel.isLoading.test {
+            val emission1 = awaitItem()
+            assertFalse(emission1)
+            viewmodel.start()
+
+            val emission2 = awaitItem()
+            assertTrue(emission2)
+            viewmodel.fetchCurrentCategorySubjects()
+
+            val emission3 = awaitItem()
+            assertFalse(emission3)
         }
+    }
 
-        coEvery { appSettings.getSelectedCategory() } returns expectedCategory
-        coEvery { examRepo.getQuestionSubjectsWithStatistics(any(), any()) } returns perStatistics
+    @Test
+    fun `test get statistics ui`() = runTest(testDispatcher) {
+        loadStatistics()
 
-        viewmodel.fetchCurrentCategorySubjects()
-        advanceUntilIdle()
-        val expectedStatistics = perStatistics.map { ExamSubjectStatisticsUi(subjectWithStats = it) }
         val actualStatistics = viewmodel.getStatistics()
+        val expectedStatistics = examRepo.getQuestionSubjectsWithStatistics(ExamCategory.PER, appSettings.getCurrentUserId())
 
         Assertions.assertNotNull(actualStatistics)
         Assertions.assertEquals(expectedStatistics.size, actualStatistics.size)
@@ -99,7 +106,7 @@ class ExamsBySubjectOverviewViewModelTest {
     }
 
     @Test
-    fun `test get selected sub mode has value by default`() = runTest {
+    fun `test get selected sub mode has value by default`() = runTest(testDispatcher) {
         val subMode = viewmodel.selectedSubMode
 
         Assertions.assertNotNull(subMode)
@@ -107,7 +114,7 @@ class ExamsBySubjectOverviewViewModelTest {
     }
 
     @Test
-    fun `test selected sub mode updated`() = runTest {
+    fun `test selected sub mode updated`() = runTest(testDispatcher) {
         viewmodel.setCurrentSubMode(ExamSubMode.WORK_ON_MISTAKES)
         advanceUntilIdle()
 
@@ -118,7 +125,7 @@ class ExamsBySubjectOverviewViewModelTest {
     }
 
     @Test
-    fun `test selected category initialized with default value`() = runTest {
+    fun `test selected category initialized with default value`() = runTest(testDispatcher) {
         val category = viewmodel.selectedCategory
 
         Assertions.assertNotNull(category)
@@ -126,7 +133,7 @@ class ExamsBySubjectOverviewViewModelTest {
     }
 
     @Test
-    fun `test selected category ui initialized by default`() = runTest {
+    fun `test selected category ui initialized by default`() = runTest(testDispatcher) {
         val category = viewmodel.getCategoryUi()
 
         Assertions.assertNotNull(category)
@@ -135,7 +142,7 @@ class ExamsBySubjectOverviewViewModelTest {
     }
 
     @Test
-    fun `test selected subject updated`() = runTest {
+    fun `test selected subject updated`() = runTest(testDispatcher) {
         val initialSubject = viewmodel.chosenSubject
         Assertions.assertTrue(initialSubject.isEmpty())
 
@@ -150,9 +157,8 @@ class ExamsBySubjectOverviewViewModelTest {
     }
 
     @Test
-    fun `test selected category updated from app settings`() = runTest {
+    fun `test selected category updated from app settings`() = runTest(testDispatcher) {
         val expectedCategory = ExamCategory.PER
-        coEvery { appSettings.getSelectedCategory() } returns expectedCategory
 
         viewmodel.fetchCurrentCategorySubjects()
         advanceUntilIdle()
@@ -166,9 +172,9 @@ class ExamsBySubjectOverviewViewModelTest {
 
     @ParameterizedTest(name = "- {0}")
     @MethodSource("subjectStatsTestData")
-    fun `test subject statistics updated`(description: String, category: ExamCategory, statistics: List<SubjectWithStatistics>) = runTest {
-        coEvery { appSettings.getSelectedCategory() } returns category
-        coEvery { examRepo.getQuestionSubjectsWithStatistics(any(), any()) } returns statistics
+    fun `test subject statistics updated`(description: String, category: ExamCategory, statistics: List<SubjectWithStatistics>) = runTest(testDispatcher) {
+        appSettings.saveSelectedCategory(category)
+        examRepo.setStatistics(statistics)
 
         viewmodel.fetchCurrentCategorySubjects()
         advanceUntilIdle()
