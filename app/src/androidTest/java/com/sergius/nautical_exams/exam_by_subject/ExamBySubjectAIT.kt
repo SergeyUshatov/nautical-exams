@@ -30,10 +30,8 @@ class ExamBySubjectAIT: KoinTest {
     private lateinit var appSettings: AppSettings
     private lateinit var localExamDataSource: LocalExamDataSource
     private val externalUserId = "12345"
-    private lateinit var userId: String
 
     private lateinit var viewmodel: ExamBySubjectViewModel
-    private var remoteExamDataSource: RemoteExamDataSource = mockk(relaxed = true)
 
     @Before
     fun setup() {
@@ -44,8 +42,6 @@ class ExamBySubjectAIT: KoinTest {
 
         runBlocking {
             appSettings.saveCurrentUserId(externalUserId)
-            localExamDataSource.upsertUser(User(externalId = externalUserId))
-                .map { userId = it }
         }
     }
 

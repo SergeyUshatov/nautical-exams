@@ -16,12 +16,11 @@ val databaseModule = module {
             ExamDatabase::class.java,
             "exams.db"
         )
-            .fallbackToDestructiveMigrationOnDowngrade()
+            .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
             .build()
     }
 
     single { get<ExamDatabase>().examDao }
-    single { get<ExamDatabase>().userDao }
     single { get<ExamDatabase>().questionDao }
     single { get<ExamDatabase>().optionDao }
     single { get<ExamDatabase>().questionsWithOptionsDao }

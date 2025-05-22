@@ -1,0 +1,49 @@
+package com.sergius.nautical_exams
+
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import com.sergius.auth.data.di.authModule
+import com.sergius.common.android_test.KoinTestRule
+import com.sergius.core.data.di.coreDataModule
+import com.sergius.core.database.di.databaseModule
+import com.sergius.core.domain.AppSettings
+import com.sergius.core.domain.exam.LocalExamDataSource
+import com.sergius.exam.presentation.exam_by_subject.di.examBySubjectModule
+import com.sergius.nautical_exams.di.testAppModule
+import com.sergius.nautical_exams.robots.ExamBySubjectScreenRobot
+import com.sergius.nautical_exams.robots.LoginScreenRobot
+import com.sergius.nautical_exams.robots.SettingsScreenRobot
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
+import org.junit.Rule
+import org.koin.test.KoinTest
+import org.koin.test.get
+
+open class UiTestBase: KoinTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule
+    val koinTestRule = KoinTestRule(
+        listOf(testAppModule, coreDataModule, databaseModule, authModule, examBySubjectModule)
+    )
+
+    protected lateinit var appSettings: AppSettings
+    protected lateinit var localDataSource: LocalExamDataSource
+    protected lateinit var examBySubjectScreenRobot: ExamBySubjectScreenRobot
+    protected lateinit var settingsScreenRobot: SettingsScreenRobot
+
+    @Before
+    fun baseSetUp() {
+        appSettings = get<AppSettings>()
+        localDataSource = get<LocalExamDataSource>()
+
+        val userId = runBlocking { appSettings.getCurrentUserId() }
+        examBySubjectScreenRobot = if (userId.isEmpty()) {
+            LoginScreenRobot(composeRule)
+                .loginWithGoogle()
+                .assertSettingsBottomNavigationDisplayed()
+        } else {
+            ExamBySubjectScreenRobot(composeRule)
+        }
+    }
+}

@@ -18,3 +18,4 @@ local.properties
 /auth/presentation/src/main/res/values/strings.xml
 /app/google-services.json
 /firebase/build
+/common/android-test/build

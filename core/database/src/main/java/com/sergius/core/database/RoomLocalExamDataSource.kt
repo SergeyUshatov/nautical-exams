@@ -8,8 +8,6 @@ import com.sergius.core.database.dao.ExamResultWithAnswers
 import com.sergius.core.database.dao.OptionDao
 import com.sergius.core.database.dao.QuestionDao
 import com.sergius.core.database.dao.QuestionsWithOptionsDao
-import com.sergius.core.database.dao.UserDao
-import com.sergius.core.database.entities.QuestionCountBySubjectEntity
 import com.sergius.core.database.mappers.toAnswer
 import com.sergius.core.database.mappers.toAnswerEntity
 import com.sergius.core.database.mappers.toExamEntity
@@ -21,8 +19,6 @@ import com.sergius.core.database.mappers.toQuestionAndAnswer
 import com.sergius.core.database.mappers.toQuestionCountBySubject
 import com.sergius.core.database.mappers.toQuestionEntity
 import com.sergius.core.database.mappers.toQuestionOptionEntity
-import com.sergius.core.database.mappers.toUser
-import com.sergius.core.database.mappers.toUserEntity
 import com.sergius.core.database.views.ExamResultHistoryView
 import com.sergius.core.domain.exam.Answer
 import com.sergius.core.domain.exam.AnswerId
@@ -37,14 +33,11 @@ import com.sergius.core.domain.exam.LocalExamDataSource
 import com.sergius.core.domain.exam.Question
 import com.sergius.core.domain.exam.QuestionAndAnswer
 import com.sergius.core.domain.exam.QuestionCountBySubject
-import com.sergius.core.domain.exam.User
-import com.sergius.core.domain.exam.UserId
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.ResultState
 
 class RoomLocalExamDataSource(
     private val examDao: ExamDao,
-    private val userDao: UserDao,
     private val questionsDao: QuestionDao,
     private val optionDao: OptionDao,
     private val questionsWithOptionsDao: QuestionsWithOptionsDao,
@@ -160,19 +153,5 @@ class RoomLocalExamDataSource(
     override suspend fun resetProgress() {
         answerDao.deleteAnswers()
         examResultDao.deleteExams()
-    }
-
-    override suspend fun upsertUser(user: User): ResultState<UserId, DataError.Local> {
-        return try {
-            val userEntity = user.toUserEntity()
-            userDao.upsertUser(userEntity)
-            ResultState.Success(userEntity.id)
-        } catch (_: SQLiteFullException) {
-            ResultState.Error(DataError.Local.DISK_FULL)
-        }
-    }
-
-    override fun getUserByExternalId(externalId: String): User {
-        return userDao.getUserByExternalId(externalId).toUser()
     }
 }

@@ -5,15 +5,20 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToLog
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
 import com.sergius.common.android_test.truth.ExamCategorySubject
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.exam.presentation.R
 import com.sergius.nautical_exams.Constants
 import com.sergius.nautical_exams.ExamComposeRule
+import com.sergius.nautical_exams.ext.ResourceUtil.getStringResource
 
 
 @OptIn(ExperimentalTestApi::class)
@@ -92,7 +97,7 @@ class SettingsScreenRobot(
         assertThat(texts).isNotEmpty()
 
         val selectedCategory = ExamCategory.valueOf(texts.last().toString())
-        ExamCategorySubject.assertThat(selectedCategory).isEqualTo(selectedCategory)
+        ExamCategorySubject.assertThat(selectedCategory).isEqualTo(expectedCategory)
 
         return this
     }
@@ -112,5 +117,11 @@ class SettingsScreenRobot(
     fun clickOnResetProgress(): SettingsScreenRobot {
         composeRule.onNodeWithText(resetProgress).performClick()
         return this
+    }
+
+    fun clickOnExamBySubject(): ExamBySubjectScreenRobot {
+        var description = getStringResource(R.string.test_by_subject)
+        composeRule.onNodeWithContentDescription(label = description, useUnmergedTree = true).performClick()
+        return ExamBySubjectScreenRobot(composeRule)
     }
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import com.sergius.auth.domain.AuthRepository
 import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.AppSettings
+import com.sergius.core.domain.exam.ExamRepository
 import io.mockk.coEvery
 import io.mockk.mockk
 import io.mockk.unmockkAll
@@ -22,6 +23,7 @@ import org.junit.jupiter.api.extension.ExtendWith
 class SignInViewModelTest {
     private var authRepository: AuthRepository = mockk()
     private var appSettings: AppSettings = mockk()
+    private var examRepo: ExamRepository = mockk()
     private var context: Context = mockk()
 
     private lateinit var viewmodel: SignInViewModel
@@ -29,7 +31,7 @@ class SignInViewModelTest {
     @BeforeEach
     fun setup() {
         coEvery { authRepository.getCurrentUserId() } returns "1"
-        viewmodel = SignInViewModel(authRepository = authRepository, appSettings = appSettings)
+        viewmodel = SignInViewModel(authRepository = authRepository, appSettings = appSettings, examRepo = examRepo)
     }
 
     @AfterEach

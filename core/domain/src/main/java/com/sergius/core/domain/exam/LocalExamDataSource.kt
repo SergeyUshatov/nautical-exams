@@ -9,7 +9,6 @@ typealias QuestionId = String
 typealias ExamResultId = String
 typealias SubjectId = String
 typealias ExamModeId = String
-typealias UserId = String
 
 interface LocalExamDataSource {
     suspend fun upsertExams(exams: List<Exam>): ResultState<List<ExamId>, DataError.Local>
@@ -27,6 +26,4 @@ interface LocalExamDataSource {
 
     suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory>
     suspend fun resetProgress()
-    suspend fun upsertUser(user: User): ResultState<UserId, DataError.Local>
-    fun getUserByExternalId(externalId: String): User
 }

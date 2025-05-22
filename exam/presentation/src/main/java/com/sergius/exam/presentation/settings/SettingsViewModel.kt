@@ -38,7 +38,7 @@ class SettingsViewModel(
 
     fun syncQuestions() {
         viewModelScope.launch {
-            examRepository.getQuestions()
+            examRepository.syncQuestions()
         }
     }
 
