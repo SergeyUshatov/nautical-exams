@@ -43,7 +43,7 @@ class ExamRepositoryFake: ExamRepository {
         )
     )
 
-    override suspend fun getQuestions(): EmptyResult<DataError> {
+    override suspend fun syncQuestions(): EmptyResult<DataError> {
         TODO("Not yet implemented")
     }
 

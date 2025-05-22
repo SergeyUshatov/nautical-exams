@@ -19,6 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -27,7 +30,9 @@ import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.presentation.designsystem.NauticalExamsDarkRed
 import com.sergius.core.presentation.designsystem.NauticalExamsUnanswered
 import com.sergius.core.presentation.designsystem.components.ProgressBox
+import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.model.getSubjectImage
+import com.sergius.exam.presentation.model.textValue
 
 @Composable
 fun calculateMinProgressValue(totalQuestions: Int) = if (totalQuestions > 100) 0.18f else 0.15f
@@ -55,10 +60,13 @@ fun CorrectAnswersProgress(
     modifier: Modifier = Modifier
 ) {
     if (correctAnswers > 0) {
+        val description = stringResource(R.string.correct_answers_stat)
         ProgressBox(
             text = "$correctAnswers/$totalQuestions",
             shape = defineCorrectProgressShape(unansweredQuestions, incorrectAnswers),
-            modifier = modifier
+            modifier = modifier.semantics {
+                contentDescription = description
+            }
         )
         Spacer(modifier = Modifier.padding(horizontal = 0.5.dp))
     }
@@ -78,6 +86,7 @@ fun UnansweredAnswersProgress(
     modifier: Modifier = Modifier
 ) {
     if (unansweredQuestions > 0) {
+        val description = stringResource(R.string.unanswered_stat)
         ProgressBox(
             text = "$unansweredQuestions/$totalQuestions",
             shape = when {
@@ -87,7 +96,9 @@ fun UnansweredAnswersProgress(
                 else -> RectangleShape
             },
             backgroundColor = NauticalExamsUnanswered,
-            modifier = modifier
+            modifier = modifier.semantics {
+                contentDescription = description
+            }
         )
         Spacer(modifier = Modifier.padding(horizontal = 0.5.dp))
     }
@@ -106,6 +117,7 @@ fun IncorrectAnswersProgress(
     modifier: Modifier = Modifier
 ) {
     if (incorrectAnswers > 0) {
+        val description = stringResource(R.string.incorrect_answers_stat)
         ProgressBox(
             text = "$incorrectAnswers/$totalQuestions",
             shape = if (correctAnswers > 0 || unansweredQuestions > 0) {
@@ -114,7 +126,9 @@ fun IncorrectAnswersProgress(
                 RoundedCornerShape(4.dp)
             },
             backgroundColor = NauticalExamsDarkRed,
-            modifier = modifier
+            modifier = modifier.semantics {
+                contentDescription = description
+            }
         )
     }
 }
@@ -137,10 +151,10 @@ fun SubjectStatisticsOutlinedCard(
             modifier = modifier,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val contentDescription = subjectWithStats.subject.title
+            val description = subjectWithStats.subject.textValue()
             Icon(
                 imageVector = subjectWithStats.subject.getSubjectImage(),
-                contentDescription = contentDescription,
+                contentDescription = stringResource(R.string.subject_statistics_icon),
                 modifier = Modifier.padding(8.dp)
             )
 
@@ -150,7 +164,7 @@ fun SubjectStatisticsOutlinedCard(
                     .weight(0.8f)
                     .padding(start = 8.dp)
             ) {
-                Text(text = contentDescription)
+                Text(text = description)
                 Spacer(modifier = Modifier.padding(8.dp))
 
                 Row(
@@ -219,6 +233,6 @@ fun SubjectStatisticsOutlinedCardPreview() {
     )
     SubjectStatisticsOutlinedCard(
         subjectWithStats = statistics,
-        onClick = {},
+        onClick = {}
     )
 }

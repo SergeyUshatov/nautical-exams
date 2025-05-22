@@ -26,7 +26,7 @@ class OfflineFirstExamRepository(
     private val remoteExamDataSource: RemoteExamDataSource,
     private val applicationScope: CoroutineScope
 ) : ExamRepository {
-    override suspend fun getQuestions(): EmptyResult<DataError> {
+    override suspend fun syncQuestions(): EmptyResult<DataError> {
         return when (val result = remoteExamDataSource.getQuestions()) {
             is ResultState.Error -> result.asEmptyDataResult()
             is ResultState.Success -> {

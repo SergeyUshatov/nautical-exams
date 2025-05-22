@@ -20,6 +20,7 @@ import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.components.ExamContent
 import com.sergius.exam.presentation.exam.ExamAction
 import com.sergius.exam.presentation.mappers.toQuestionOptionUiDto
+import com.sergius.exam.presentation.model.textValue
 import org.koin.androidx.compose.koinViewModel
 
 
@@ -132,7 +133,7 @@ fun ExamRunPreview() {
 
     NauticalExamsTheme {
         ExamBySubject(
-            subject = ExamSubject.PER_NAVIGATION_THEORY.title,
+            subject = ExamSubject.PER_NAVIGATION_THEORY.textValue(),
             questionsNumbers = questionNumbers,
             question = question,
             onAction = {},

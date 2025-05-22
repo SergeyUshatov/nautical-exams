@@ -6,10 +6,10 @@ import kotlinx.coroutines.runBlocking
 import org.awaitility.Awaitility.await
 import java.time.Duration
 
-fun waiUntilQuestionsSynced(dataSource: LocalExamDataSource, subject: ExamSubject) {
+fun waiUntilQuestionsSynced(dataSource: LocalExamDataSource, subject: ExamSubject, duration: Long = 10L, pollInterval: Long = 1L) {
     await()
-        .atMost(Duration.ofSeconds(10))
-        .pollInterval(Duration.ofSeconds(1))
+        .atMost(Duration.ofSeconds(duration))
+        .pollInterval(Duration.ofSeconds(pollInterval))
         .until(
             {
                     dataSource.getQuestionsBySubject(subject)
@@ -20,10 +20,10 @@ fun waiUntilQuestionsSynced(dataSource: LocalExamDataSource, subject: ExamSubjec
         )
 }
 
-fun waitUntilProgressReset(dataSource: LocalExamDataSource, userId: String) {
+fun waitUntilProgressReset(dataSource: LocalExamDataSource, userId: String, duration: Long = 5L, pollInterval: Long = 500L) {
     await()
-        .atMost(Duration.ofSeconds(5))
-        .pollInterval(Duration.ofMillis(500))
+        .atMost(Duration.ofSeconds(duration))
+        .pollInterval(Duration.ofMillis(pollInterval))
         .until(
             {
                 runBlocking {

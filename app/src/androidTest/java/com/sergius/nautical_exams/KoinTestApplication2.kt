@@ -14,12 +14,15 @@ import com.sergius.exam.presentation.settings.di.settingsModule
 import com.sergius.exam.presentation.simulate_exam.di.simulateExamModule
 import com.sergius.exam.presentation.simulate_exam_overview.di.simulateExamOverviewModule
 import com.sergius.nautical_exams.di.testAppModule
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.GlobalContext.startKoin
 
 class KoinTestApplication2 : Application() {
+    val dispatcher: CoroutineDispatcher = Dispatchers.IO
     val testApplicationScope = CoroutineScope(SupervisorJob())
 
     override fun onCreate() {

@@ -7,8 +7,6 @@ import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.LocalExamDataSource
-import com.sergius.core.domain.exam.User
-import com.sergius.core.domain.util.map
 import com.sergius.nautical_exams.di.testAppModule
 import com.sergius.nautical_exams.ext.truth.AnswerDetailsSubject
 import com.sergius.nautical_exams.ext.truth.ExamHistorySubject
@@ -17,7 +15,6 @@ import com.sergius.nautical_exams.ext.truth.ExamsHistoryListSubject
 import com.sergius.nautical_exams.ext.truth.QuestionsSubject
 import com.sergius.nautical_exams.ext.truth.SubjectWithStatisticsListSubject
 import com.sergius.nautical_exams.ext.truth.SubjectWithStatisticsSubject
-import com.sergius.nautical_exams.ext.truth.UserSubject
 import com.sergius.nautical_exams.generators.generateAnswer
 import com.sergius.nautical_exams.generators.generateAnswers
 import com.sergius.nautical_exams.generators.generateExamResult
@@ -54,14 +51,12 @@ class OfflineExamRepoAIT : KoinTest {
 
         runBlocking {
             appSettings.saveCurrentUserId(externalUserId)
-            localExamDataSource.upsertUser(User(externalId = externalUserId))
-                .map { userId = it }
         }
     }
 
     @Test
     fun testGetQuestionsBySubject() = runTest {
-        offlineRepo.getQuestions()
+        offlineRepo.syncQuestions()
         advanceUntilIdle()
 
         ExamSubject.entries.forEach {
@@ -73,7 +68,7 @@ class OfflineExamRepoAIT : KoinTest {
 
     @Test
     fun testGetExamQuestionsBySubject() = runTest {
-        offlineRepo.getQuestions()
+        offlineRepo.syncQuestions()
         advanceUntilIdle()
 
         ExamSubject.entries.forEach {
@@ -86,7 +81,7 @@ class OfflineExamRepoAIT : KoinTest {
 
     @Test
     fun testGetQuestionSubjectsWithStatisticsNoQuestionsAnswered() = runTest {
-        offlineRepo.getQuestions()
+        offlineRepo.syncQuestions()
         advanceUntilIdle()
 
         ExamCategory.entries
@@ -109,7 +104,7 @@ class OfflineExamRepoAIT : KoinTest {
 
     @Test
     fun testGetUnansweredAndIncorrectQuestionsBySubject() = runTest {
-        offlineRepo.getQuestions()
+        offlineRepo.syncQuestions()
         advanceUntilIdle()
 
         ExamSubject.entries.forEach { subject ->
@@ -122,7 +117,7 @@ class OfflineExamRepoAIT : KoinTest {
     @Test
     fun testUpsertAnswer() = runTest {
         val examResultId = "54321"
-        offlineRepo.getQuestions()
+        offlineRepo.syncQuestions()
         advanceUntilIdle()
 
         val category = ExamCategory.PER
@@ -164,7 +159,7 @@ class OfflineExamRepoAIT : KoinTest {
     @Test
     fun testUpsertAnswers() = runTest {
         val examResultId = "54321"
-        offlineRepo.getQuestions()
+        offlineRepo.syncQuestions()
         advanceUntilIdle()
 
         val category = ExamCategory.PER
@@ -209,7 +204,7 @@ class OfflineExamRepoAIT : KoinTest {
 
     @Test
     fun testUpsertExamResult() = runTest {
-        offlineRepo.getQuestions()
+        offlineRepo.syncQuestions()
         advanceUntilIdle()
 
         val questions = offlineRepo.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
@@ -257,7 +252,7 @@ class OfflineExamRepoAIT : KoinTest {
 
     @Test
     fun testGetExamHistory() = runTest {
-        offlineRepo.getQuestions()
+        offlineRepo.syncQuestions()
         advanceUntilIdle()
 
         val questions = offlineRepo.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
@@ -297,7 +292,7 @@ class OfflineExamRepoAIT : KoinTest {
 
     @Test
     fun testResetProgress() = runTest {
-        offlineRepo.getQuestions()
+        offlineRepo.syncQuestions()
         advanceUntilIdle()
 
         val questions = offlineRepo.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)

@@ -13,8 +13,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sergius.exam.domain.ExamSubModeUi
+import com.sergius.exam.presentation.components.ext.textValue
 import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOverviewAction
 
 @Composable
@@ -23,8 +26,9 @@ fun ExamSubModes(
     onAction: (ExamBySubjectOverviewAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyRow(modifier = modifier
-        .fillMaxWidth(),
+    LazyRow(
+        modifier = modifier
+            .fillMaxWidth(),
         horizontalArrangement = Arrangement.Center
     ) {
         items(subModes) { item ->
@@ -44,7 +48,13 @@ fun ExamSubModes(
                     )
                 }
             ) {
-                Text(text = item.mode.mode, color = MaterialTheme.colorScheme.primary)
+                val itemText = item.textValue()
+                Text(
+                    text = itemText,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.semantics {
+                        contentDescription = itemText
+                    })
             }
         }
     }

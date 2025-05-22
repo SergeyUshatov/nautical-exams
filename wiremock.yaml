@@ -1,0 +1,17 @@
+version: "3"
+
+services:
+  wiremock:
+    image: "wiremock/wiremock:3.13.0"
+    container_name: exams_wiremock
+    ports:
+      - 18080:18080
+    volumes:
+      - ./mocks/mappings:/home/wiremock/mappings
+    command:
+      - -port=18080
+      - -global-response-templating
+      - -verbose
+volumes:
+  cache:
+    driver: local

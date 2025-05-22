@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.coroutineScope
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
@@ -16,6 +15,7 @@ import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubModeUi
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
+import com.sergius.exam.presentation.model.textValue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +54,7 @@ class ExamsBySubjectOverviewViewModel(
             updateSubjects()
             updateSubjectsStats()
         }
-        .stateIn(coroutineScope, SharingStarted.WhileSubscribed(2000), false)
+        .stateIn(coroutineScope, SharingStarted.WhileSubscribed(100), false)
 
     fun start() {
         coroutineScope.launch(dispatcher) {
