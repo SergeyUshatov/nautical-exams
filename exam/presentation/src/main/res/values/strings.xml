@@ -37,7 +37,11 @@
     <string name="navegacion_carta">Navegación carta</string>
     <string name="calculo_de_navegacion">Cálculo de navegación</string>
     <string name="ingles">Inglés</string>
+    <string name="undefined_subject">Undefined subject</string>
     <string name="category_subjects_statistics">Category Subjects Statistics</string>
     <string name="subject_statistics_icon">subject statistics icon</string>
     <string name="card_subject_statistics">%1$s statistics</string>
+    <string name="question_numbers">Question Numbers</string>
+    <string name="question_number">Question Number</string>
+    <string name="answer_option">answer option</string>
 </resources>

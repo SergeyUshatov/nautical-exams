@@ -2,7 +2,6 @@ package com.sergius.nautical_exams.exams_by_subject_overview
 
 import com.google.common.truth.Truth
 import com.sergius.core.domain.exam.ExamCategory
-import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.nautical_exams.UiTestBase
@@ -12,19 +11,15 @@ import com.sergius.nautical_exams.generators.generateExamResult
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Test
-import org.koin.core.component.get
 
 class ExamBySubjectOverviewUiTest : UiTestBase() {
     private lateinit var category: ExamCategory
     private lateinit var userId: String
-    private lateinit var examRepo: ExamRepository
     private val testSubject = ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE
     private val testSubjects = listOf(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE, ExamSubject.PNB_PER_MOORING_AND_ANCHORING_ELEMENTS)
 
     @Before
     fun setUp() {
-        examRepo = get<ExamRepository>()
-
         runBlocking {
             category = appSettings.getSelectedCategory()
             userId = appSettings.getCurrentUserId()
@@ -234,5 +229,19 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
             .assertCorrectProgress(actualSubjectStat)
             .assertIncorrectProgress(actualSubjectStat)
             .assertUnansweredProgress(actualSubjectStat)
+    }
+
+    @Test
+    fun testExamBySubjectCanBeStarted() = runBlocking<Unit> {
+        settingsScreenRobot
+            .clickOnExamBySubject()
+            .clickOnSubject(subject = testSubject)
+            .assertStopExamIsDisplayed()
+            .assertStopExamPosition()
+            .assertStopExamSize()
+            .assertSubjectIsDisplayed(subject = testSubject)
+            .assertQuestionNumbersContainerIsDisplayed()
+            .assertQuestionTextIsDisplayed()
+            .assertQuestionOptionsAreDisplayed(optionsAmount)
     }
 }

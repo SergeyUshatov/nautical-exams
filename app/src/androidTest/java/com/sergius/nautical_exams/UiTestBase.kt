@@ -6,6 +6,7 @@ import com.sergius.common.android_test.KoinTestRule
 import com.sergius.core.data.di.coreDataModule
 import com.sergius.core.database.di.databaseModule
 import com.sergius.core.domain.AppSettings
+import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.LocalExamDataSource
 import com.sergius.exam.presentation.exam_by_subject.di.examBySubjectModule
 import com.sergius.nautical_exams.di.testAppModule
@@ -19,6 +20,8 @@ import org.koin.test.KoinTest
 import org.koin.test.get
 
 open class UiTestBase: KoinTest {
+    protected val optionsAmount = 4
+
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
@@ -31,11 +34,13 @@ open class UiTestBase: KoinTest {
     protected lateinit var localDataSource: LocalExamDataSource
     protected lateinit var examBySubjectScreenRobot: ExamBySubjectScreenRobot
     protected lateinit var settingsScreenRobot: SettingsScreenRobot
+    protected lateinit var examRepo: ExamRepository
 
     @Before
     fun baseSetUp() {
         appSettings = get<AppSettings>()
         localDataSource = get<LocalExamDataSource>()
+        examRepo = get<ExamRepository>()
 
         val userId = runBlocking { appSettings.getCurrentUserId() }
         examBySubjectScreenRobot = if (userId.isEmpty()) {

@@ -127,6 +127,7 @@ class ExamBySubjectViewModel(
     }
 
     private fun updateSubject(newSubject: String) {
+        Timber.i("Updating subject to: $newSubject")
         subject = ExamSubject.valueOfTitle(newSubject)
     }
 
@@ -140,14 +141,14 @@ class ExamBySubjectViewModel(
 
     fun proceedToTheNextQuestion() {
         coroutineScope.launch(dispatcher) {
-            _isLoading.value = true
+//            _isLoading.value = true
             Timber.i("Proceeding To The Next Question")
             if (!isLastQuestion()) {
                 val currentIndex = _questionsUi.indexOf(currentQuestion.value)
                 currentQuestion.value = _questionsUi[currentIndex + 1]
                 currentQuestion.value.answered = false
             }
-            _isLoading.value = false
+//            _isLoading.value = false
         }
     }
 

@@ -11,16 +11,20 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasParent
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.exam.presentation.R
 import com.sergius.nautical_exams.ExamComposeRule
 import com.sergius.nautical_exams.ext.ResourceUtil.getStringResource
 import com.sergius.nautical_exams.waitUntilAtLeastOneExists2
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 
 @OptIn(ExperimentalTestApi::class)
 class ExamBySubjectScreenRobot(
@@ -178,5 +182,29 @@ class ExamBySubjectScreenRobot(
         return this
     }
 
+    fun clickOnSubject(subject: ExamSubject): ExamScreenRobot {
+        composeRule.waitForIdle()
+        runBlocking {
+            var isReady = false
+            var timeout = 5000L
+            val poll = 100L
+            while (!isReady || timeout < 0) {
+                if (composeRule.onAllNodesWithText(subject.title).fetchSemanticsNodes().size > 1) {
+                    delay(poll)
+                    timeout -= poll
+                } else {
+                    isReady = true
+                }
+            }
+        }
+        composeRule.onNodeWithText(text = subject.title).performClick()
+        return ExamScreenRobot(composeRule)
+    }
+
+    fun assertSubjectDisplayed(subject: ExamSubject): ExamBySubjectScreenRobot {
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(subject.title).assertIsDisplayed()
+        return this
+    }
 
 }
