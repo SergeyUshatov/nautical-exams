@@ -26,6 +26,7 @@ class SettingsScreenRobot(
     private val resetProgress = getStringResource(R.string.reset_progress)
     private val selectedCategory = getStringResource(R.string.selected_category)
     private val testBySubjectLabel = getStringResource(R.string.test_by_subject)
+    private val simulateExam = getStringResource(R.string.simulate_exam)
 
     fun assertSignOutDisplayed(): SettingsScreenRobot {
         composeRule.waitUntilAtLeastOneExists(hasText(signOut), Constants.TIMEOUT)
@@ -119,5 +120,11 @@ class SettingsScreenRobot(
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(label = testBySubjectLabel, useUnmergedTree = true).performClick()
         return ExamBySubjectScreenRobot(composeRule)
+    }
+
+    fun clickOnSimulateExam(): SimulateExamOverviewScreenRobot {
+        composeRule.onNodeWithText(simulateExam).performClick()
+        composeRule.waitForIdle()
+        return SimulateExamOverviewScreenRobot(composeRule)
     }
 }

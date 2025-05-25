@@ -33,7 +33,7 @@ fun ExamsNavigationBar(
             onClick = { onAction(BottomNavigationAction.onExamBySubjectClick) }
         ),
         BottomNavigationItem(
-            stringResource(R.string.simulate_test),
+            stringResource(R.string.simulate_exam),
             ExamSimulationFilledIcon,
             ExamSimulationOutlinedIcon,
             false,

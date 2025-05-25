@@ -3,6 +3,7 @@ package com.sergius.exam.presentation.exam_result
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
+import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResultId
 import com.sergius.exam.domain.ExamResultUi
@@ -23,7 +24,7 @@ class ExamResultViewModel(
     private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
 ) : ViewModel() {
 
-    private val _examResult = MutableStateFlow(ExamResultUi())
+    private val _examResult = MutableStateFlow(ExamResultUi(category = ExamCategory.UNDEFINED))
     val examResult = _examResult.asStateFlow()
 
     fun updateExamResult(examResultId: ExamResultId) {

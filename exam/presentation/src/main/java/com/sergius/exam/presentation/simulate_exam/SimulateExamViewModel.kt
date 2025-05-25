@@ -118,55 +118,7 @@ class SimulateExamViewModel(
             _isLoading.value = true
             if (_questionsUi.isEmpty()) {
                 Timber.e("Initializing exam questions")
-                val questions = when (category) {
-                    ExamCategory.PNB -> {
-                        examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_MOORING_AND_ANCHORING_ELEMENTS) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_SAFETY_AT_SEA_SEA) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_LEGISLATION) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_REGULATIONS) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_INTERNATIONAL_REGULATIONS_PREVENTING_COLLISIONS)
-                    }
-
-                    ExamCategory.PER -> {
-                        examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_MOORING_AND_ANCHORING_ELEMENTS) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_SAFETY_AT_SEA_SEA) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_LEGISLATION) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_REGULATIONS) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PNB_PER_INTERNATIONAL_REGULATIONS_PREVENTING_COLLISIONS) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_MANEUVERING_AND_NAVIGATION) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_EMERGENCIES_AT_SEA) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_METEOROLOGY) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_NAVIGATION_THEORY) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_NAVIGATION_CHART)
-                    }
-
-                    ExamCategory.PER_Reduced -> {
-                        examRepository.getExamQuestionsBySubject(ExamSubject.PER_MANEUVERING_AND_NAVIGATION) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_EMERGENCIES_AT_SEA) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_METEOROLOGY) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_NAVIGATION_THEORY) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PER_NAVIGATION_CHART)
-                    }
-
-                    ExamCategory.PY -> {
-                        examRepository.getExamQuestionsBySubject(ExamSubject.PY_SAFETY_AT_SEA) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PY_METEOROLOGY) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PY_NAVIGATION_THEORY) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.PY_NAVIGATION_CHART)
-                    }
-
-                    ExamCategory.CY -> {
-                        examRepository.getExamQuestionsBySubject(ExamSubject.CY_NAVIGATION_THEORY) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.CY_NAVIGATION_CALCULATIONS) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.CY_METEOROLOGY) +
-                                examRepository.getExamQuestionsBySubject(ExamSubject.CY_ENGLISH)
-                    }
-
-                    else -> emptyList()
-                }
-
+                val questions = examRepository.getExamQuestionsByCategory(category)
                 var index = 0
                 val questionsUi = questions.map { it.toQuestionUiDto().copy(questionNumber = ++index) }
                 val numbers = questionsUi.map { it.toQuestionNumberUiDto() }

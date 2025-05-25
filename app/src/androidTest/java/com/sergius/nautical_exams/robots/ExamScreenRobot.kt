@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamSubject
 
 import com.sergius.nautical_exams.ExamComposeRule
@@ -145,5 +146,10 @@ class ExamScreenRobot(
     fun clickOnFinishExam(): ExamBySubjectScreenRobot {
         composeRule.onNodeWithText(finishExamLabel).performClick()
         return ExamBySubjectScreenRobot(composeRule)
+    }
+
+    fun assertCategoryIsDisplayed(category: ExamCategory): ExamScreenRobot {
+        composeRule.onNodeWithText(category.name).assertIsDisplayed()
+        return this
     }
 }

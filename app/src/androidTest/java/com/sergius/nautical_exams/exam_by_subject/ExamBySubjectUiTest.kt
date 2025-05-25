@@ -105,7 +105,6 @@ class ExamBySubjectUiTest : UiTestBase() {
         val subject = ExamSubject.PNB_PER_MOORING_AND_ANCHORING_ELEMENTS
         val questions = examRepo.getExamQuestionsBySubject(subject)
 
-        delay(5000)
         val examScreenRobot = startExam(subject)
 
         questions.forEachIndexed { index, _ ->

@@ -16,7 +16,6 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
     private lateinit var category: ExamCategory
     private lateinit var userId: String
     private val testSubject = ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE
-    private val testSubjects = listOf(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE, ExamSubject.PNB_PER_MOORING_AND_ANCHORING_ELEMENTS)
 
     @Before
     fun setUp() {
@@ -48,7 +47,7 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
 
         val statistics = examRepo.getQuestionSubjectsWithStatistics(category = category, userId = userId)
 
-        testSubjects.forEach { testSubject ->
+        ExamSubject.pnbSubjects().forEach { testSubject ->
             val stat = statistics.find { it.subject == testSubject }
             Truth.assertThat(stat).isNotNull()
 

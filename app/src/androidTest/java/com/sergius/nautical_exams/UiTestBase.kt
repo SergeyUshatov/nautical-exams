@@ -13,6 +13,7 @@ import com.sergius.nautical_exams.di.testAppModule
 import com.sergius.nautical_exams.robots.ExamBySubjectScreenRobot
 import com.sergius.nautical_exams.robots.LoginScreenRobot
 import com.sergius.nautical_exams.robots.SettingsScreenRobot
+import com.sergius.nautical_exams.robots.SimulateExamOverviewScreenRobot
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
@@ -34,6 +35,7 @@ open class UiTestBase: KoinTest {
     protected lateinit var localDataSource: LocalExamDataSource
     protected lateinit var examBySubjectScreenRobot: ExamBySubjectScreenRobot
     protected lateinit var settingsScreenRobot: SettingsScreenRobot
+    protected lateinit var simulateExamOverviewScreenRobot: SimulateExamOverviewScreenRobot
     protected lateinit var examRepo: ExamRepository
 
     @Before

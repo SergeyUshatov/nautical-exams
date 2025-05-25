@@ -31,6 +31,7 @@ class ExamBySubjectScreenRobot(
     private val composeRule: ExamComposeRule
 ) {
     private var settingsText: String = getStringResource(R.string.settings)
+    private val simulateExam = getStringResource(R.string.simulate_exam)
 
     fun clickOnSettings(): SettingsScreenRobot {
         composeRule.waitUntilAtLeastOneExists2(hasText(settingsText))
@@ -205,6 +206,12 @@ class ExamBySubjectScreenRobot(
         composeRule.waitForIdle()
         composeRule.onNodeWithText(subject.title).assertIsDisplayed()
         return this
+    }
+
+    fun clickOnSimulateExam(): SimulateExamOverviewScreenRobot {
+        composeRule.onNodeWithText(simulateExam).performClick()
+        composeRule.waitForIdle()
+        return SimulateExamOverviewScreenRobot(composeRule)
     }
 
 }
