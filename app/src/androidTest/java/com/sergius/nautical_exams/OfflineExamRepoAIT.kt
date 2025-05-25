@@ -22,6 +22,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -40,8 +41,7 @@ class OfflineExamRepoAIT : KoinTest {
     private lateinit var offlineRepo: ExamRepository
     private lateinit var appSettings: AppSettings
     private lateinit var localExamDataSource: LocalExamDataSource
-    private val externalUserId = "12345"
-    private lateinit var userId: String
+    private val userId = "12345"
 
     @Before
     fun setup() {
@@ -50,7 +50,14 @@ class OfflineExamRepoAIT : KoinTest {
         localExamDataSource = get<LocalExamDataSource>()
 
         runBlocking {
-            appSettings.saveCurrentUserId(externalUserId)
+            appSettings.saveCurrentUserId(userId)
+        }
+    }
+
+    @After
+    fun tearDown() {
+        runBlocking {
+            appSettings.clearCurrentUserId()
         }
     }
 

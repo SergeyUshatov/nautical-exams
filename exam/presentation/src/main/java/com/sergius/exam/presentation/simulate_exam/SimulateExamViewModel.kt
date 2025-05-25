@@ -142,7 +142,7 @@ class SimulateExamViewModel(
                                 examRepository.getExamQuestionsBySubject(ExamSubject.PER_NAVIGATION_CHART)
                     }
 
-                    ExamCategory.PER_Reducido -> {
+                    ExamCategory.PER_Reduced -> {
                         examRepository.getExamQuestionsBySubject(ExamSubject.PER_MANEUVERING_AND_NAVIGATION) +
                                 examRepository.getExamQuestionsBySubject(ExamSubject.PER_EMERGENCIES_AT_SEA) +
                                 examRepository.getExamQuestionsBySubject(ExamSubject.PER_METEOROLOGY) +

@@ -60,8 +60,6 @@ fun ExamBySubjectOverviewRoot(
                     viewModel.chosenSubject,
                     viewModel.selectedSubMode.name
                 )
-
-                ExamBySubjectOverviewAction.onCategoryClick -> viewModel.fetchCurrentCategorySubjects()
                 else -> Unit
             }
         },

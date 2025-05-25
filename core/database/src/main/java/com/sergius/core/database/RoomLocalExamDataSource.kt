@@ -102,7 +102,7 @@ class RoomLocalExamDataSource(
     }
 
     override suspend fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubject> {
-        return if (category == ExamCategory.PER_Reducido) {
+        return if (category == ExamCategory.PER_Reduced) {
             questionsDao.getQuestionsCountBySubject(ExamCategory.PER)
                 .filter { it.subject in ExamSubject.perReducedSubjects() }
         } else {

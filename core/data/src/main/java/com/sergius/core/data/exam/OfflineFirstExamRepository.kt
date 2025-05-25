@@ -74,7 +74,12 @@ class OfflineFirstExamRepository(
     override suspend fun getQuestionSubjectsWithStatistics(category: ExamCategory, userId: String): List<SubjectWithStatistics> {
         return applicationScope.async {
             val questionsWithAnswers = localExamDataSource.getQuestionsWithAnswers(userId = userId)
-            val questionsCountBySubject = localExamDataSource.getQuestionsCountBySubject(category)
+            val questionsCountBySubject = if (category == ExamCategory.PNB) {
+                localExamDataSource.getQuestionsCountBySubject(category) +
+                        localExamDataSource.getQuestionsCountBySubject(ExamCategory.PER)
+            } else {
+                localExamDataSource.getQuestionsCountBySubject(category)
+            }
 
             questionsCountBySubject.map { questionsBySubject ->
                 val answers: List<QuestionAndAnswer> = questionsWithAnswers.filter { qa ->

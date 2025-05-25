@@ -50,7 +50,6 @@ class ExamsBySubjectOverviewViewModel(
     val isLoading = _isLoading
         .onStart {
             updateSubjects()
-            updateSubjectsStats()
         }
         .stateIn(coroutineScope, SharingStarted.WhileSubscribed(), false)
 
@@ -87,26 +86,20 @@ class ExamsBySubjectOverviewViewModel(
         }
     }
 
-    fun fetchCurrentCategorySubjects() {
-        coroutineScope.launch(dispatcher) {
-            updateSubjects()
-        }
-    }
-
     private fun updateSubjects() {
         coroutineScope.launch(dispatcher) {
             selectedCategory = appSettings.getSelectedCategory()
             val subjects: List<ExamSubject> = when (selectedCategory) {
                 ExamCategory.PNB -> ExamSubject.pnbSubjects()
                 ExamCategory.PER -> ExamSubject.perSubjects()
-                ExamCategory.PER_Reducido -> ExamSubject.perReducedSubjects()
+                ExamCategory.PER_Reduced -> ExamSubject.perReducedSubjects()
                 ExamCategory.PY -> ExamSubject.pySubjects()
                 ExamCategory.CY -> ExamSubject.cySubjects()
                 else -> emptyList()
             }
             _subjects.clear()
             _subjects.addAll(subjects)
-//            updateSubjectsStats()
+            updateSubjectsStats()
         }
     }
 
@@ -118,18 +111,15 @@ class ExamsBySubjectOverviewViewModel(
         coroutineScope.launch(dispatcher) {
             val userId = appSettings.getCurrentUserId()
             val statistics = if (selectedCategory == ExamCategory.PNB) {
-                val pnbStats = examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PNB, userId)
-                val perStats = examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
-
-                pnbStats.toMutableList().addAll(perStats)
-                pnbStats
+                (examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PNB, userId)
+                        + examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId))
                     .distinct()
                     .filter {
                         ExamSubject.pnbSubjects()
                             .map { it.title }
                             .contains(it.subject.title)
                     }
-            } else if (selectedCategory == ExamCategory.PER_Reducido) {
+            } else if (selectedCategory == ExamCategory.PER_Reduced) {
                 examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
                     .toMutableList()
                     .filter {
