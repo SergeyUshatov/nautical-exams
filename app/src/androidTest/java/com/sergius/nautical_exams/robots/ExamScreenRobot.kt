@@ -10,7 +10,6 @@ import androidx.compose.ui.test.assertTopPositionInRootIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -18,7 +17,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamSubject
-
 import com.sergius.nautical_exams.ExamComposeRule
 import com.sergius.nautical_exams.ext.ResourceUtil.getStringResource
 import com.sergius.nautical_exams.ext.getTexts

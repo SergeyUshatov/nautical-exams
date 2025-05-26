@@ -9,7 +9,6 @@ import com.sergius.nautical_exams.ext.optionsOf
 import com.sergius.nautical_exams.ext.randomIncorrectOption
 import com.sergius.nautical_exams.ext.waiUntilQuestionsSynced
 import com.sergius.nautical_exams.robots.ExamScreenRobot
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Test
@@ -65,9 +64,6 @@ class ExamBySubjectUiTest : UiTestBase() {
     @Test
     fun testNextQuestionButtonDisplayedWhenIncorrectOptionSelected() = runBlocking<Unit> {
         val questions = examRepo.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
-
-        //arrange
-        delay(5000)
         val examScreenRobot = startExam(testSubject)
         val actualQuestionText = examScreenRobot.fetchQuestionText()
         val incorrectOption = questions.randomIncorrectOption(actualQuestionText)
@@ -82,7 +78,6 @@ class ExamBySubjectUiTest : UiTestBase() {
         val questions = examRepo.getExamQuestionsBySubject(testSubject)
 
         //arrange
-        delay(5000)
         val examScreenRobot = startExam(testSubject)
         val currentQuestion = examScreenRobot.fetchQuestionText()
         val correctOption = questions.correctOption(currentQuestion)
@@ -129,8 +124,6 @@ class ExamBySubjectUiTest : UiTestBase() {
     fun testFinishExamWhenAllAnsweredCorrectly() = runBlocking<Unit> {
         testSubject = ExamSubject.PNB_PER_MOORING_AND_ANCHORING_ELEMENTS
         val questions = examRepo.getExamQuestionsBySubject(testSubject)
-
-        delay(5000)
         val examScreenRobot = startExam(testSubject)
 
         questions.forEachIndexed { index, _ ->

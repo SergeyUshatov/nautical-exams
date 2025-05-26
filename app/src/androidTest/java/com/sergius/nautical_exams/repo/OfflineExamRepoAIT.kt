@@ -1,12 +1,17 @@
 package com.sergius.nautical_exams.repo
 
+import com.sergius.auth.data.di.authModule
+import com.sergius.auth.domain.AuthRepository
 import com.sergius.common.android_test.KoinTestRule
+import com.sergius.core.data.di.coreDataModule
+import com.sergius.core.database.di.databaseModule
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.LocalExamDataSource
+import com.sergius.exam.presentation.exam_by_subject.di.examBySubjectModule
 import com.sergius.nautical_exams.di.testAppModule
 import com.sergius.nautical_exams.ext.truth.AnswerDetailsSubject
 import com.sergius.nautical_exams.ext.truth.ExamHistorySubject
@@ -32,9 +37,7 @@ import kotlin.collections.minus
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OfflineExamRepoAIT : KoinTest {
-    private val testModules = listOf(
-        testAppModule,
-    )
+    private val testModules = listOf(testAppModule, coreDataModule, databaseModule, authModule, examBySubjectModule)
 
     @get:Rule
     val koinTestRule = KoinTestRule(testModules)
@@ -42,6 +45,7 @@ class OfflineExamRepoAIT : KoinTest {
     private lateinit var offlineRepo: ExamRepository
     private lateinit var appSettings: AppSettings
     private lateinit var localExamDataSource: LocalExamDataSource
+    private lateinit var authRepo: AuthRepository
     private val userId = "12345"
 
     @Before
@@ -49,16 +53,19 @@ class OfflineExamRepoAIT : KoinTest {
         appSettings = get<AppSettings>()
         offlineRepo = get<ExamRepository>()
         localExamDataSource = get<LocalExamDataSource>()
+        authRepo = get<AuthRepository>()
 
         runBlocking {
-            appSettings.saveCurrentUserId(userId)
+            if (appSettings.getCurrentUserId().isEmpty()) {
+                appSettings.saveCurrentUserId(userId)
+            }
         }
     }
 
     @After
     fun tearDown() {
         runBlocking {
-            appSettings.clearCurrentUserId()
+            authRepo.signOut()
         }
     }
 
