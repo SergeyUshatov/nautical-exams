@@ -51,6 +51,10 @@ class ExamRepositoryFake: ExamRepository {
         return testListOfQuestion
     }
 
+    override suspend fun getExamQuestionsByCategory(category: ExamCategory): List<Question> {
+        return testListOfQuestion
+    }
+
     override suspend fun getExamQuestionsBySubject(subject: ExamSubject): List<Question> {
         return testListOfQuestion
     }

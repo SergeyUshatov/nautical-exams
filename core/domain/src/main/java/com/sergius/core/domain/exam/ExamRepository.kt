@@ -7,6 +7,7 @@ import com.sergius.core.domain.util.ResultState
 interface ExamRepository {
     suspend fun syncQuestions(): EmptyResult<DataError>
     suspend fun getQuestionsBySubject(subject: ExamSubject): List<Question>
+    suspend fun getExamQuestionsByCategory(category: ExamCategory): List<Question>
     suspend fun getExamQuestionsBySubject(subject: ExamSubject): List<Question>
     suspend fun getQuestionSubjectsWithStatistics(category: ExamCategory, userId: String): List<SubjectWithStatistics>
     suspend fun getUnansweredAndIncorrectQuestionsBySubject(subject: ExamSubject, userId: String): List<Question>

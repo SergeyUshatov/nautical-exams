@@ -14,13 +14,11 @@ import com.sergius.core.database.entities.ExamEntity
 import com.sergius.core.database.entities.ExamResultEntity
 import com.sergius.core.database.entities.QuestionEntity
 import com.sergius.core.database.entities.QuestionOptionEntity
-import com.sergius.core.database.entities.UserEntity
 import com.sergius.core.database.views.ExamResultHistoryView
 
 @Database(
     entities = [
         ExamEntity::class,
-        UserEntity::class,
         QuestionEntity::class,
         QuestionOptionEntity::class,
         AnswerEntity::class,
@@ -34,7 +32,6 @@ import com.sergius.core.database.views.ExamResultHistoryView
 )
 abstract class ExamDatabase : RoomDatabase() {
     abstract val examDao: ExamDao
-//    abstract val userDao: UserDao
     abstract val questionDao: QuestionDao
     abstract val optionDao: OptionDao
     abstract val questionsWithOptionsDao: QuestionsWithOptionsDao

@@ -1,6 +1,5 @@
 package com.sergius.exam.presentation.mappers
 
-import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamResult
 import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.domain.exam.ExamStatus
@@ -16,7 +15,7 @@ fun ExamResultUi.toExamResult(): ExamResult {
         } else {
             createdAt?.toCreatedAt()
         },
-        category = category ?: ExamCategory.UNDEFINED,
+        category = category,
         type = type ?: ExamResultType.BySubject,
     )
 }

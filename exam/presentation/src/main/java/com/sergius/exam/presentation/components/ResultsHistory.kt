@@ -15,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.ExamStatus
@@ -33,51 +35,94 @@ fun ResultsHistory(
             .fillMaxSize()
     ) {
         items(historyResults) {
+            val itemDescription = stringResource(R.string.exam_results_history_item)
             OutlinedCard(
                 onClick = { it.onClick() },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(8.dp),
+                    .padding(8.dp)
+                    .semantics {
+                        contentDescription = itemDescription
+                    },
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val color = MaterialTheme.colorScheme.secondary
-                    Column(
+                    HistoryItemSummary(
+                        correctAnswers = it.correctAnswers,
+                        totalQuestions = it.totalQuestions,
+                        date = it.date,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(8.dp)
                             .weight(0.75f)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.correct_answers_result, it.correctAnswers, it.totalQuestions),
-                            color = color,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Spacer(modifier = Modifier.padding(vertical = 4.dp))
-                        Text(
-                            text = it.date,
-                            color = color,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
+                    )
 
-                    Text(
+                    ExamHistoryItemStatus(
+                        status = it.status,
                         modifier = Modifier
                             .padding(end = 8.dp)
-                            .weight(0.25f),
-                        text = it.status.name,
-                        textAlign = TextAlign.Center,
-                        color = if (it.status == ExamStatus.Passed) {
-                            NauticalExamsSelectedCorrectResult
-                        } else {
-                            NauticalExamsSelectedIncorrectResult
-                        }
+                            .weight(0.25f)
                     )
                 }
             }
         }
     }
+}
+
+@Composable
+fun HistoryItemSummary(
+    correctAnswers: Int,
+    totalQuestions: Int,
+    date: String,
+    modifier: Modifier = Modifier
+) {
+    val color = MaterialTheme.colorScheme.secondary
+    Column(modifier = modifier) {
+        val correctAnswersDescription = stringResource(R.string.history_item_correct_answers)
+        Text(
+            text = stringResource(R.string.correct_answers_result, correctAnswers, totalQuestions),
+            color = color,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier
+                .semantics {
+                    contentDescription = correctAnswersDescription
+                }
+        )
+
+        val dateDescription = stringResource(R.string.history_item_date)
+        Spacer(modifier = Modifier.padding(vertical = 4.dp))
+        Text(
+            text = date,
+            color = color,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier
+                .semantics {
+                    contentDescription = dateDescription
+                }
+        )
+    }
+}
+
+@Composable
+fun ExamHistoryItemStatus(
+    status: ExamStatus,
+    modifier: Modifier = Modifier
+) {
+    val description = stringResource(R.string.exam_status)
+    Text(
+        modifier = modifier
+            .semantics {
+                contentDescription = description
+            },
+        text = status.name,
+        textAlign = TextAlign.Center,
+        color = if (status == ExamStatus.Passed) {
+            NauticalExamsSelectedCorrectResult
+        } else {
+            NauticalExamsSelectedIncorrectResult
+        }
+    )
 }

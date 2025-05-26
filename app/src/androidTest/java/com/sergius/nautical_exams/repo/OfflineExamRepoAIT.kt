@@ -1,12 +1,17 @@
-package com.sergius.nautical_exams
+package com.sergius.nautical_exams.repo
 
+import com.sergius.auth.data.di.authModule
+import com.sergius.auth.domain.AuthRepository
 import com.sergius.common.android_test.KoinTestRule
+import com.sergius.core.data.di.coreDataModule
+import com.sergius.core.database.di.databaseModule
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.LocalExamDataSource
+import com.sergius.exam.presentation.exam_by_subject.di.examBySubjectModule
 import com.sergius.nautical_exams.di.testAppModule
 import com.sergius.nautical_exams.ext.truth.AnswerDetailsSubject
 import com.sergius.nautical_exams.ext.truth.ExamHistorySubject
@@ -22,17 +27,17 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.koin.test.KoinTest
 import org.koin.test.get
+import kotlin.collections.minus
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OfflineExamRepoAIT : KoinTest {
-    private val testModules = listOf(
-        testAppModule,
-    )
+    private val testModules = listOf(testAppModule, coreDataModule, databaseModule, authModule, examBySubjectModule)
 
     @get:Rule
     val koinTestRule = KoinTestRule(testModules)
@@ -40,17 +45,27 @@ class OfflineExamRepoAIT : KoinTest {
     private lateinit var offlineRepo: ExamRepository
     private lateinit var appSettings: AppSettings
     private lateinit var localExamDataSource: LocalExamDataSource
-    private val externalUserId = "12345"
-    private lateinit var userId: String
+    private lateinit var authRepo: AuthRepository
+    private val userId = "12345"
 
     @Before
     fun setup() {
         appSettings = get<AppSettings>()
         offlineRepo = get<ExamRepository>()
         localExamDataSource = get<LocalExamDataSource>()
+        authRepo = get<AuthRepository>()
 
         runBlocking {
-            appSettings.saveCurrentUserId(externalUserId)
+            if (appSettings.getCurrentUserId().isEmpty()) {
+                appSettings.saveCurrentUserId(userId)
+            }
+        }
+    }
+
+    @After
+    fun tearDown() {
+        runBlocking {
+            authRepo.signOut()
         }
     }
 
@@ -61,7 +76,7 @@ class OfflineExamRepoAIT : KoinTest {
 
         ExamSubject.entries.forEach {
             val questions = offlineRepo.getQuestionsBySubject(it)
-            QuestionsSubject.assertThat(questions)
+            QuestionsSubject.Companion.assertThat(questions)
                 .isNotEmpty()
         }
     }
@@ -73,7 +88,7 @@ class OfflineExamRepoAIT : KoinTest {
 
         ExamSubject.entries.forEach {
             val questions = offlineRepo.getExamQuestionsBySubject(it)
-            QuestionsSubject.assertThat(questions)
+            QuestionsSubject.Companion.assertThat(questions)
                 .isNotEmpty()
                 .hasSize(it.questionsAmount)
         }
@@ -88,11 +103,11 @@ class OfflineExamRepoAIT : KoinTest {
             .minus(ExamCategory.UNDEFINED)
             .forEach { category ->
                 val questionsStats = offlineRepo.getQuestionSubjectsWithStatistics(category, userId)
-                SubjectWithStatisticsListSubject.assertThat(questionsStats)
+                SubjectWithStatisticsListSubject.Companion.assertThat(questionsStats)
                     .ofCategory(category)
                     .isNotEmpty()
                 questionsStats.forEach {
-                    SubjectWithStatisticsSubject.assertThat(it)
+                    SubjectWithStatisticsSubject.Companion.assertThat(it)
                         .hasTotalQuestionsGreaterThan(0)
                         .hasCorrectAnswers(0)
                         .hasIncorrectAnswers(0)
@@ -109,7 +124,7 @@ class OfflineExamRepoAIT : KoinTest {
 
         ExamSubject.entries.forEach { subject ->
             val questions = offlineRepo.getUnansweredAndIncorrectQuestionsBySubject(subject, userId)
-            QuestionsSubject.assertThat(questions)
+            QuestionsSubject.Companion.assertThat(questions)
                 .isNotEmpty()
         }
     }
@@ -136,12 +151,12 @@ class OfflineExamRepoAIT : KoinTest {
         val statsAfterAnswer = offlineRepo.getQuestionSubjectsWithStatistics(category, userId)
         val statsBySubject = statsAfterAnswer.filter { it.subject == subject }
 
-        SubjectWithStatisticsListSubject.assertThat(statsBySubject)
+        SubjectWithStatisticsListSubject.Companion.assertThat(statsBySubject)
             .ofCategory(category)
             .isNotEmpty()
 
         statsBySubject.forEach {
-            SubjectWithStatisticsSubject.assertThat(it)
+            SubjectWithStatisticsSubject.Companion.assertThat(it)
                 .hasSubject(subject)
                 .hasTotalQuestionsGreaterThan(0)
                 .hasCorrectAnswers(1)
@@ -151,7 +166,7 @@ class OfflineExamRepoAIT : KoinTest {
         }
 
         val questionsAfterAnswer = offlineRepo.getUnansweredAndIncorrectQuestionsBySubject(subject, userId)
-        QuestionsSubject.assertThat(questionsAfterAnswer)
+        QuestionsSubject.Companion.assertThat(questionsAfterAnswer)
             .isNotEmpty()
             .hasSize(questionsBeforeAnswer.size - 1)
     }
@@ -183,12 +198,12 @@ class OfflineExamRepoAIT : KoinTest {
         val statsAfterAnswer = offlineRepo.getQuestionSubjectsWithStatistics(category, userId)
         val statsBySubject = statsAfterAnswer.filter { it.subject == subject }
 
-        SubjectWithStatisticsListSubject.assertThat(statsBySubject)
+        SubjectWithStatisticsListSubject.Companion.assertThat(statsBySubject)
             .ofCategory(category)
             .isNotEmpty()
 
         statsBySubject.forEach {
-            SubjectWithStatisticsSubject.assertThat(it)
+            SubjectWithStatisticsSubject.Companion.assertThat(it)
                 .hasTotalQuestionsGreaterThan(0)
                 .hasCorrectAnswers(answers.size)
                 .hasIncorrectAnswers(0)
@@ -197,7 +212,7 @@ class OfflineExamRepoAIT : KoinTest {
         }
 
         val questionsAfterAnswer = offlineRepo.getUnansweredAndIncorrectQuestionsBySubject(subject, userId)
-        QuestionsSubject.assertThat(questionsAfterAnswer)
+        QuestionsSubject.Companion.assertThat(questionsAfterAnswer)
             .isNotEmpty()
             .hasSize(questionsBeforeAnswer.size - answers.size)
     }
@@ -228,7 +243,7 @@ class OfflineExamRepoAIT : KoinTest {
         advanceUntilIdle()
 
         val actualResult = offlineRepo.getExamResult(upsertExamResultId)
-        ExamResultSubject.assertThat(actualResult)
+        ExamResultSubject.Companion.assertThat(actualResult)
             .hasId(examResult.id!!)
             .hasCreatedAt(examResult.createdAt!!)
             .hasCategory(examResult.category)
@@ -238,7 +253,7 @@ class OfflineExamRepoAIT : KoinTest {
 
         examResult.answers.forEach { actualAnswer ->
             val expectedAnswer = expectedAnswers.first { it.questionId == actualAnswer.questionId }
-            AnswerDetailsSubject.assertThat(actualAnswer)
+            AnswerDetailsSubject.Companion.assertThat(actualAnswer)
                 .hasId(expectedAnswer.id!!)
                 .hasAnsweredAt(expectedAnswer.answeredAt)
                 .hasQuestionId(expectedAnswer.questionId)
@@ -278,11 +293,11 @@ class OfflineExamRepoAIT : KoinTest {
         val actualHistory = offlineRepo.getExamsHistory(category)
         advanceUntilIdle()
 
-        ExamsHistoryListSubject.assertThat(actualHistory)
+        ExamsHistoryListSubject.Companion.assertThat(actualHistory)
             .isNotEmpty()
             .hasSize(1)
 
-        ExamHistorySubject.assertThat(actualHistory.first())
+        ExamHistorySubject.Companion.assertThat(actualHistory.first())
             .hasId()
             .hasDate()
             .hasCategory(category)
@@ -319,7 +334,7 @@ class OfflineExamRepoAIT : KoinTest {
         advanceUntilIdle()
         val historyAfterReset = offlineRepo.getExamsHistory(category)
 
-        ExamsHistoryListSubject.assertThat(historyBeforeReset).isNotEmpty()
-        ExamsHistoryListSubject.assertThat(historyAfterReset).isEmpty()
+        ExamsHistoryListSubject.Companion.assertThat(historyBeforeReset).isNotEmpty()
+        ExamsHistoryListSubject.Companion.assertThat(historyAfterReset).isEmpty()
     }
 }

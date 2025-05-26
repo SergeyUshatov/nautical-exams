@@ -27,7 +27,12 @@ enum class ExamSubject(val title: String, val questionsAmount: Int, val order: I
 
     companion object {
         fun valueOfTitle(title: String): ExamSubject {
-            return entries.find { it.title == title }!!
+            val find = entries.find { it.title == title }
+            if (find == null) {
+                throw IllegalArgumentException("No enum constant for title: $title")
+            }
+//            requireNotNull(find)
+            return find
         }
 
         fun pnbSubjects() = listOf(

@@ -7,7 +7,7 @@ import com.sergius.core.domain.exam.ExamStatus
 data class ExamResultUi(
     val id: String? = null,
     val createdAt: String? = null,
-    val category: ExamCategory? = null,
+    val category: ExamCategory,
     val type: ExamResultType? = null,
     val userId: String? = null,
     val correctAnswers: Int = 0,
@@ -20,5 +20,5 @@ data class ExamResultUi(
 fun ExamResultUi.isValid(): Boolean {
     return id != null &&
             createdAt != null &&
-            category != null
+            category in (ExamCategory.entries.minus(ExamCategory.UNDEFINED))
 }

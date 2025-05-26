@@ -8,10 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.printToLog
-import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
 import com.sergius.common.android_test.truth.ExamCategorySubject
 import com.sergius.core.domain.exam.ExamCategory
@@ -20,16 +17,16 @@ import com.sergius.nautical_exams.Constants
 import com.sergius.nautical_exams.ExamComposeRule
 import com.sergius.nautical_exams.ext.ResourceUtil.getStringResource
 
-
 @OptIn(ExperimentalTestApi::class)
 class SettingsScreenRobot(
     private val composeRule: ExamComposeRule
 ) {
-    private val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-    private val signOut = appContext.resources.getString(com.sergius.exam.presentation.R.string.sign_out)
-    private val syncQuestions = appContext.resources.getString(com.sergius.exam.presentation.R.string.sync_questions)
-    private val resetProgress = appContext.resources.getString(com.sergius.exam.presentation.R.string.reset_progress)
-    private val selectedCategory = appContext.resources.getString(com.sergius.exam.presentation.R.string.selected_category)
+    private val signOut = getStringResource(R.string.sign_out)
+    private val syncQuestions = getStringResource(R.string.sync_questions)
+    private val resetProgress = getStringResource(R.string.reset_progress)
+    private val selectedCategory = getStringResource(R.string.selected_category)
+    private val testBySubjectLabel = getStringResource(R.string.test_by_subject)
+    private val simulateExam = getStringResource(R.string.simulate_exam)
 
     fun assertSignOutDisplayed(): SettingsScreenRobot {
         composeRule.waitUntilAtLeastOneExists(hasText(signOut), Constants.TIMEOUT)
@@ -120,8 +117,14 @@ class SettingsScreenRobot(
     }
 
     fun clickOnExamBySubject(): ExamBySubjectScreenRobot {
-        var description = getStringResource(R.string.test_by_subject)
-        composeRule.onNodeWithContentDescription(label = description, useUnmergedTree = true).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription(label = testBySubjectLabel, useUnmergedTree = true).performClick()
         return ExamBySubjectScreenRobot(composeRule)
+    }
+
+    fun clickOnSimulateExam(): SimulateExamOverviewScreenRobot {
+        composeRule.onNodeWithText(simulateExam).performClick()
+        composeRule.waitForIdle()
+        return SimulateExamOverviewScreenRobot(composeRule)
     }
 }

@@ -71,26 +71,6 @@ class SettingsOverviewUiTest: UiTestBase() {
     }
 
     @Test
-    fun testSyncQuestions() = runBlocking<Unit> {
-        val subject = ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE
-        val listBeforeSync = localDataSource.getQuestionsBySubject(subject)
-        QuestionsSubject.assertThat(listBeforeSync).isEmpty()
-
-        examBySubjectScreenRobot
-            .clickOnSettings()
-            .assertSyncQuestionsDisplayed()
-            .clickOnSyncQuestions()
-        waiUntilQuestionsSynced(
-            dataSource = localDataSource,
-            subject = subject,
-            duration = 10
-        )
-
-        val listAfterSync = localDataSource.getQuestionsBySubject(subject)
-        QuestionsSubject.assertThat(listAfterSync).isNotEmpty()
-    }
-
-    @Test
     fun testResetProgress() = runBlocking<Unit> {
         examBySubjectScreenRobot
             .clickOnSettings()

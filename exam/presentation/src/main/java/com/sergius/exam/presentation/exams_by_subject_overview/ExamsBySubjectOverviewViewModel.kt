@@ -15,7 +15,6 @@ import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubModeUi
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
-import com.sergius.exam.presentation.model.textValue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,21 +44,19 @@ class ExamsBySubjectOverviewViewModel(
     private val _subjects = mutableStateListOf<ExamSubject>()
 
     private val _subjectsStats = mutableStateListOf<SubjectWithStatistics>()
-    val subjectsStats: List<SubjectWithStatistics> = _subjectsStats
 
     private val _isStarted = MutableStateFlow(false)
     private val _isLoading = MutableStateFlow(false)
     val isLoading = _isLoading
         .onStart {
             updateSubjects()
-            updateSubjectsStats()
         }
-        .stateIn(coroutineScope, SharingStarted.WhileSubscribed(100), false)
+        .stateIn(coroutineScope, SharingStarted.WhileSubscribed(), false)
 
     fun start() {
         coroutineScope.launch(dispatcher) {
             if (!_isStarted.value) {
-                Timber.e("Started by subject overview with mode")
+                Timber.i("Started by subject overview screen")
                 _isStarted.value = true
                 _isLoading.value = true
             }
@@ -89,20 +86,13 @@ class ExamsBySubjectOverviewViewModel(
         }
     }
 
-    fun fetchCurrentCategorySubjects() {
-        coroutineScope.launch(dispatcher) {
-            updateSubjects()
-        }
-    }
-
     private fun updateSubjects() {
         coroutineScope.launch(dispatcher) {
-            _isLoading.value = true
             selectedCategory = appSettings.getSelectedCategory()
             val subjects: List<ExamSubject> = when (selectedCategory) {
                 ExamCategory.PNB -> ExamSubject.pnbSubjects()
                 ExamCategory.PER -> ExamSubject.perSubjects()
-                ExamCategory.PER_Reducido -> ExamSubject.perReducedSubjects()
+                ExamCategory.PER_Reduced -> ExamSubject.perReducedSubjects()
                 ExamCategory.PY -> ExamSubject.pySubjects()
                 ExamCategory.CY -> ExamSubject.cySubjects()
                 else -> emptyList()
@@ -110,33 +100,26 @@ class ExamsBySubjectOverviewViewModel(
             _subjects.clear()
             _subjects.addAll(subjects)
             updateSubjectsStats()
-            _isLoading.value = false
         }
     }
 
-    fun setSelectedSubject(subject: ExamSubject) {
-        coroutineScope.launch(dispatcher) {
-            chosenSubject = subject.title
-        }
+    private fun setSelectedSubject(subject: ExamSubject) {
+        chosenSubject = subject.title
     }
 
     private fun updateSubjectsStats(): List<SubjectWithStatistics> {
         coroutineScope.launch(dispatcher) {
-            _isLoading.value = true
             val userId = appSettings.getCurrentUserId()
             val statistics = if (selectedCategory == ExamCategory.PNB) {
-                val pnbStats = examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PNB, userId)
-                val perStats = examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
-
-                pnbStats.toMutableList().addAll(perStats)
-                pnbStats
+                (examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PNB, userId)
+                        + examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId))
                     .distinct()
                     .filter {
                         ExamSubject.pnbSubjects()
                             .map { it.title }
                             .contains(it.subject.title)
                     }
-            } else if (selectedCategory == ExamCategory.PER_Reducido) {
+            } else if (selectedCategory == ExamCategory.PER_Reduced) {
                 examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
                     .toMutableList()
                     .filter {
@@ -144,21 +127,22 @@ class ExamsBySubjectOverviewViewModel(
                             .map { it.title }
                             .contains(it.subject.title)
                     }
-            }
-            else {
+            } else {
                 examRepository.getQuestionSubjectsWithStatistics(selectedCategory, userId)
             }
 
             _subjectsStats.clear()
             _subjectsStats.addAll(statistics.sortedBy { it.subject.order })
+            Timber.i("Fetched actual statistics with size: ${statistics.size}")
+            Timber.i("Updated subjects stats flow with stats of size: ${_subjectsStats.size}")
             _isLoading.value = false
         }
 
-        return subjectsStats
+        return _subjectsStats
     }
 
     fun getStatistics(): List<ExamSubjectStatisticsUi> {
-        return subjectsStats.map {
+        return _subjectsStats.map {
             ExamSubjectStatisticsUi(
                 subjectWithStats = it,
                 onClick = { setSelectedSubject(it.subject) }

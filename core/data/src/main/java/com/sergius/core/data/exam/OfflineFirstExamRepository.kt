@@ -13,13 +13,13 @@ import com.sergius.core.domain.exam.Question
 import com.sergius.core.domain.exam.QuestionAndAnswer
 import com.sergius.core.domain.exam.RemoteExamDataSource
 import com.sergius.core.domain.exam.SubjectWithStatistics
-import com.sergius.core.domain.exam.User
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.EmptyResult
 import com.sergius.core.domain.util.ResultState
 import com.sergius.core.domain.util.asEmptyDataResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
+import kotlin.collections.flatten
 
 class OfflineFirstExamRepository(
     private val localExamDataSource: LocalExamDataSource,
@@ -34,8 +34,6 @@ class OfflineFirstExamRepository(
                     localExamDataSource.upsertExams(result.data).asEmptyDataResult()
                 }.await()
             }
-
-            else -> result.asEmptyDataResult()
         }
     }
 
@@ -43,6 +41,32 @@ class OfflineFirstExamRepository(
         return applicationScope.async {
             localExamDataSource.getQuestionsBySubject(subject)
         }.await()
+    }
+
+    override suspend fun getExamQuestionsByCategory(category: ExamCategory): List<Question> {
+        return when (category) {
+            ExamCategory.PNB -> {
+                ExamSubject.pnbSubjects().map { getExamQuestionsBySubject(it) }
+            }
+
+            ExamCategory.PER -> {
+                ExamSubject.perSubjects().map { getExamQuestionsBySubject(it) }
+            }
+
+            ExamCategory.PER_Reduced -> {
+                ExamSubject.perReducedSubjects().map { getExamQuestionsBySubject(it) }
+            }
+
+            ExamCategory.PY -> {
+                ExamSubject.pySubjects().map { getExamQuestionsBySubject(it) }
+            }
+
+            ExamCategory.CY -> {
+                ExamSubject.cySubjects().map { getExamQuestionsBySubject(it) }
+            }
+
+            else -> emptyList()
+        }.flatten()
     }
 
     override suspend fun getExamQuestionsBySubject(subject: ExamSubject): List<Question> {
@@ -74,7 +98,12 @@ class OfflineFirstExamRepository(
     override suspend fun getQuestionSubjectsWithStatistics(category: ExamCategory, userId: String): List<SubjectWithStatistics> {
         return applicationScope.async {
             val questionsWithAnswers = localExamDataSource.getQuestionsWithAnswers(userId = userId)
-            val questionsCountBySubject = localExamDataSource.getQuestionsCountBySubject(category)
+            val questionsCountBySubject = if (category == ExamCategory.PNB) {
+                localExamDataSource.getQuestionsCountBySubject(category) +
+                        localExamDataSource.getQuestionsCountBySubject(ExamCategory.PER)
+            } else {
+                localExamDataSource.getQuestionsCountBySubject(category)
+            }
 
             questionsCountBySubject.map { questionsBySubject ->
                 val answers: List<QuestionAndAnswer> = questionsWithAnswers.filter { qa ->
