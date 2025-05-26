@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.AnswerOption
@@ -25,6 +26,7 @@ import com.sergius.exam.domain.ExamResultUi
 import com.sergius.exam.domain.QuestionOptionUiDto
 import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.domain.isValid
+import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.components.BackToSimulationOverview
 import com.sergius.exam.presentation.components.CategoryTitle
 import com.sergius.exam.presentation.components.ExamAnswers
@@ -64,7 +66,7 @@ fun ExamResult(
                 .padding(innerPadding),
         ) {
             BackToSimulationOverview(
-                text = "Go Back",
+                text = stringResource(R.string.go_back),
                 modifier = Modifier
                     .padding(top = 4.dp),
                 onClick = { onAction(ExamResultAction.OnBackClick) }

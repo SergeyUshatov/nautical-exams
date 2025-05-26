@@ -52,4 +52,9 @@
     <string name="incorrect_of_total">incorrect of total</string>
     <string name="exam_status">exam status</string>
     <string name="exam_result_box">exam result box</string>
+    <string name="answer_results_container">answer results container</string>
+    <string name="answer_result_item">answer result item</string>
+    <string name="go_back">Go Back</string>
+    <string name="history_item_correct_answers">history item correct answers</string>
+    <string name="history_item_date">history item date</string>
 </resources>

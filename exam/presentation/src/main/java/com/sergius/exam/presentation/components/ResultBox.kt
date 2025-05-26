@@ -126,9 +126,10 @@ fun IncorrectAnswers(
     Row(
         modifier = modifier
     ) {
+        val incorrectAnswersText = stringResource(R.string.incorrect_answers)
         Answers(
-            text = stringResource(R.string.incorrect_answers),
-            description = stringResource(R.string.incorrect_of_total),
+            text = incorrectAnswersText,
+            description = incorrectAnswersText,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp)

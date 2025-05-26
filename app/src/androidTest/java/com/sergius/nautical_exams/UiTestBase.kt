@@ -11,6 +11,7 @@ import com.sergius.core.domain.exam.LocalExamDataSource
 import com.sergius.exam.presentation.exam_by_subject.di.examBySubjectModule
 import com.sergius.nautical_exams.di.testAppModule
 import com.sergius.nautical_exams.robots.ExamBySubjectScreenRobot
+import com.sergius.nautical_exams.robots.ExamResultRobot
 import com.sergius.nautical_exams.robots.LoginScreenRobot
 import com.sergius.nautical_exams.robots.SettingsScreenRobot
 import com.sergius.nautical_exams.robots.SimulateExamOverviewScreenRobot
@@ -36,6 +37,7 @@ open class UiTestBase: KoinTest {
     protected lateinit var examBySubjectScreenRobot: ExamBySubjectScreenRobot
     protected lateinit var settingsScreenRobot: SettingsScreenRobot
     protected lateinit var simulateExamOverviewScreenRobot: SimulateExamOverviewScreenRobot
+    protected lateinit var examResultRobot: ExamResultRobot
     protected lateinit var examRepo: ExamRepository
 
     @Before

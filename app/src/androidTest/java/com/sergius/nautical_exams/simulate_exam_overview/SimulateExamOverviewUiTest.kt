@@ -2,6 +2,7 @@ package com.sergius.nautical_exams.simulate_exam_overview
 
 import com.google.common.truth.Truth
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamStatus
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.nautical_exams.UiTestBase
 import com.sergius.nautical_exams.ext.numbers
@@ -10,12 +11,11 @@ import com.sergius.nautical_exams.ext.randomIncorrectOption
 import com.sergius.nautical_exams.ext.waiUntilQuestionsSynced
 import com.sergius.nautical_exams.robots.ExamResultRobot
 import com.sergius.nautical_exams.robots.ExamScreenRobot
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Test
 
-class ExamsBySubjectOverviewUiTest: UiTestBase() {
+class SimulateExamOverviewUiTest : UiTestBase() {
     private lateinit var category: ExamCategory
     private lateinit var userId: String
     private val testSubject = ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE
@@ -34,6 +34,7 @@ class ExamsBySubjectOverviewUiTest: UiTestBase() {
 
             simulateExamOverviewScreenRobot = examBySubjectScreenRobot
                 .clickOnSimulateExam()
+            examResultRobot = ExamResultRobot(composeRule)
         }
     }
 
@@ -96,10 +97,96 @@ class ExamsBySubjectOverviewUiTest: UiTestBase() {
 
         clickOnFinishAndAssert(examScreenRobot)
 
-        ExamResultRobot(composeRule)
+        examResultRobot
+            .assertGoBackButtonIsDisplayed()
             .assertExamCategoryIsDisplayed(category)
             .assertResultBoxIsDisplayed()
+            .assertExamStatusIsDisplayed()
+            .assertExamStatusIs(ExamStatus.Failed)
+            .assertCorrectAnswersIsDisplayed()
+            .assertCorrectAnswersCount(correctAnswers = 0, totalAnswers = questions.size)
+            .assertIncorrectAnswersIsDisplayed()
+            .assertIncorrectAnswersCount(incorrectAnswers = questions.size, totalAnswers = questions.size)
+            .assertHideAnswersButtonIsDisplayed()
+            .assertAnswersAreDisplayed()
 
+        questions.forEach {
+            examResultRobot
+                .scrollToAnswer(it.question)
+        }
+    }
+
+    @Test
+    fun testExamResultShowHideAnswers() = runBlocking<Unit> {
+        val questions = examRepo.getExamQuestionsByCategory(category)
+        val examScreenRobot = startExam()
+
+        questions.forEachIndexed { index, _ ->
+            var currentQuestion = examScreenRobot.fetchQuestionText()
+            val option = questions.randomIncorrectOption(currentQuestion)
+            examScreenRobot.selectOption(option)
+
+            if (index < questions.size - 1) {
+                examScreenRobot
+                    .clickOnNextQuestion()
+                    .waitUntilNextQuestionIsDisplayed(currentQuestion)
+            } else {
+                examScreenRobot
+                    .assertFinishExamButtonIsDisplayed()
+            }
+        }
+
+        clickOnFinishAndAssert(examScreenRobot)
+
+        examResultRobot
+            .assertHideAnswersButtonIsDisplayed()
+            .assertAnswersAreDisplayed()
+            .clickOnHideAnswers()
+            .assertAnswersAreNotDisplayed()
+            .clickOnShowAnswers()
+            .assertAnswersAreDisplayed()
+    }
+
+    @Test
+    fun testExamResultBackToSimulation() = runBlocking<Unit> {
+        val questions = examRepo.getExamQuestionsByCategory(category)
+        val examScreenRobot = startExam()
+
+        questions.forEachIndexed { index, _ ->
+            var currentQuestion = examScreenRobot.fetchQuestionText()
+            val option = questions.randomIncorrectOption(currentQuestion)
+            examScreenRobot.selectOption(option)
+
+            if (index < questions.size - 1) {
+                examScreenRobot
+                    .clickOnNextQuestion()
+                    .waitUntilNextQuestionIsDisplayed(currentQuestion)
+            } else {
+                examScreenRobot
+                    .assertFinishExamButtonIsDisplayed()
+            }
+        }
+
+        clickOnFinishAndAssert(examScreenRobot)
+
+        examResultRobot
+            .clickOnGoBack()
+            .assertHistoryItemsAreDisplayed(expectedCount = 1)
+            .assertExamHistoryItemStatus(ExamStatus.Failed)
+            .assertExamHistoryItemCorrectAnswers(0, questions.size)
+            .assertExamHistoryItemDateIsDisplayed()
+            .clickOnHistoryItem(0)
+            .assertGoBackButtonIsDisplayed()
+            .assertExamCategoryIsDisplayed(category)
+            .assertResultBoxIsDisplayed()
+            .assertExamStatusIsDisplayed()
+            .assertExamStatusIs(ExamStatus.Failed)
+            .assertCorrectAnswersIsDisplayed()
+            .assertCorrectAnswersCount(correctAnswers = 0, totalAnswers = questions.size)
+            .assertIncorrectAnswersIsDisplayed()
+            .assertIncorrectAnswersCount(incorrectAnswers = questions.size, totalAnswers = questions.size)
+            .assertHideAnswersButtonIsDisplayed()
+            .assertAnswersAreDisplayed()
     }
 
     private fun clickOnFinishAndAssert(examScreenRobot: ExamScreenRobot) {
