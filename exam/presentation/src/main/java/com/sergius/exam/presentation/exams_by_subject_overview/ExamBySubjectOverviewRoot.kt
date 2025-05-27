@@ -17,9 +17,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamCategorySubjects
 import com.sergius.core.domain.exam.ExamModeId
 import com.sergius.core.domain.exam.ExamSubMode
-import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.SubjectId
 import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
@@ -115,7 +115,7 @@ fun ExamBySubjectOverview(
 private fun RunOverviewScreenPreview() {
     val category = ExamCategoryUi(category = ExamCategory.PER, selected = true)
 
-    val subjects = ExamSubject.perSubjects().map {
+    val subjects = ExamCategorySubjects.PER.subjects.map {
         ExamSubjectStatisticsUi(
             subjectWithStats = SubjectWithStatistics(
                 id = "1",

@@ -42,15 +42,20 @@ class FirebaseAuthRepository(
      * @return `true` if a user is logged in, `false` otherwise.
      */
     override fun isLoggedIn(): Boolean {
-        val currentUser = firebaseAuth.currentUser
-        return currentUser != null
+        return firebaseAuth.currentUser != null
     }
 
     override fun getCurrentUserId(): String? {
         return firebaseAuth.currentUser?.uid
     }
 
-    override fun signInWithGoogle(clientId: String, activityContext: Any, onSignInSuccess: () -> Unit) {
+    override fun signInWithGoogle(
+        clientId: String,
+        activityContext: Any,
+        onSignInSuccess: () -> Unit,
+        onFailure: (String) -> Unit,
+        onCancel: (String) -> Unit,
+    ) {
         val googleIdOption = GetGoogleIdOption.Builder()
             .setFilterByAuthorizedAccounts(false)
             .setServerClientId(clientId)
@@ -75,9 +80,11 @@ class FirebaseAuthRepository(
                 val firebaseCred = GoogleAuthProvider.getCredential(googleIdToken, null)
                 firebaseAuth.signInWithCredential(firebaseCred)
                     .addOnFailureListener {
+                        onFailure(context.getString(R.string.firebase_sign_in_failed))
                         Timber.w(context.getString(R.string.firebase_sign_in_failed))
                     }
                     .addOnCanceledListener {
+                        onCancel(context.getString(R.string.firebase_sign_in_cancelled))
                         Timber.w(context.getString(R.string.firebase_sign_in_cancelled))
                     }
                     .addOnCompleteListener { task ->

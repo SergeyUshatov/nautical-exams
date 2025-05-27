@@ -6,6 +6,7 @@ import com.google.common.truth.Truth
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.domain.exam.ExamStatus
+import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.exam.domain.AnswerResultUi
 import com.sergius.exam.domain.ExamResultUi
 import com.sergius.exam.domain.isValid
@@ -14,7 +15,8 @@ import kotlin.math.abs
 class ExamResultUiSubject(
     metadata: FailureMetadata,
     subject: ExamResultUi?
-) : Subject(metadata, subject
+) : Subject(
+    metadata, subject
 ) {
     private var actual: ExamResultUi? = null
 
@@ -81,6 +83,19 @@ class ExamResultUiSubject(
         return this
     }
 
+    fun hasCorrectBySubject(expected: Map<ExamSubject, Int>): ExamResultUiSubject {
+        correctBySubject().isNotEmpty()
+        correctBySubject().containsExactlyEntriesIn(expected)
+        return this
+    }
+
+    fun hasCorrectBySubjectCategories(subjects: List<ExamSubject>): ExamResultUiSubject {
+        correctBySubjectSubject().isNotNull()
+        correctBySubjectSubject().isNotEmpty()
+        correctBySubjectSubject().containsExactlyElementsIn(subjects)
+        return this
+    }
+
     private fun id() = check("id").that(actual?.id)
     private fun category() = check("category").that(actual?.category)
     private fun type() = check("type").that(actual?.type)
@@ -88,9 +103,16 @@ class ExamResultUiSubject(
     private fun correctAnswers() = check("correctAnswers").that(actual?.correctAnswers)
     private fun incorrectAnswers() = check("incorrectAnswers").that(actual?.incorrectAnswers)
     private fun totalQuestions() = check("totalQuestions").that(actual?.totalQuestions)
-    private fun status() = check("totalQuestions").that(actual?.status)
+    private fun status() = check("status").that(actual?.status)
     private fun answers() = check("answers").that(actual?.answers)
     private fun isValid() = check("isValid").that(actual?.isValid())
+    private fun correctBySubject() = check("correctBySubjectMap").that(actual?.correctBySubject)
+    private fun correctBySubjectSubject() = check("correctBySubject.subject")
+        .that(
+            actual?.correctBySubject
+            ?.map { it.key }
+            ?.sortedBy { it.order }
+        )
 
     companion object {
         fun assertThat(actual: ExamResultUi?): ExamResultUiSubject {

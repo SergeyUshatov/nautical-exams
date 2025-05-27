@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamCategorySubjects
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
@@ -90,11 +91,11 @@ class ExamsBySubjectOverviewViewModel(
         coroutineScope.launch(dispatcher) {
             selectedCategory = appSettings.getSelectedCategory()
             val subjects: List<ExamSubject> = when (selectedCategory) {
-                ExamCategory.PNB -> ExamSubject.pnbSubjects()
-                ExamCategory.PER -> ExamSubject.perSubjects()
-                ExamCategory.PER_Reduced -> ExamSubject.perReducedSubjects()
-                ExamCategory.PY -> ExamSubject.pySubjects()
-                ExamCategory.CY -> ExamSubject.cySubjects()
+                ExamCategory.PNB -> ExamCategorySubjects.PNB.subjects
+                ExamCategory.PER -> ExamCategorySubjects.PER.subjects
+                ExamCategory.PER_REDUCED -> ExamCategorySubjects.PER_REDUCED.subjects
+                ExamCategory.PY -> ExamCategorySubjects.PY.subjects
+                ExamCategory.CY -> ExamCategorySubjects.CY.subjects
                 else -> emptyList()
             }
             _subjects.clear()
@@ -115,15 +116,15 @@ class ExamsBySubjectOverviewViewModel(
                         + examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId))
                     .distinct()
                     .filter {
-                        ExamSubject.pnbSubjects()
+                        ExamCategorySubjects.PNB.subjects
                             .map { it.title }
                             .contains(it.subject.title)
                     }
-            } else if (selectedCategory == ExamCategory.PER_Reduced) {
+            } else if (selectedCategory == ExamCategory.PER_REDUCED) {
                 examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
                     .toMutableList()
                     .filter {
-                        ExamSubject.perReducedSubjects()
+                        ExamCategorySubjects.PER_REDUCED.subjects
                             .map { it.title }
                             .contains(it.subject.title)
                     }

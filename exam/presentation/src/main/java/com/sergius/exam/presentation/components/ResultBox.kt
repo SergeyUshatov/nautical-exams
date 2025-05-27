@@ -2,11 +2,13 @@ package com.sergius.exam.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,16 +19,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.ExamStatus
+import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrectResult
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedIncorrectResult
+import com.sergius.exam.domain.ExamResultUi
 import com.sergius.exam.presentation.R
 
 @Composable
 fun ResultBox(
-    correctAnswers: Int,
-    incorrectAnswers: Int,
-    totalQuestions: Int,
-    status: ExamStatus,
+    examResult: ExamResultUi,
     modifier: Modifier = Modifier
 ) {
     val description = stringResource(R.string.exam_result_box)
@@ -39,21 +40,31 @@ fun ResultBox(
             )
             .semantics {
                 contentDescription = description
-            }
-        ,
+            },
     ) {
         Spacer(modifier = Modifier.padding(vertical = 4.dp))
         ExamStatus(
-            status = status,
+            status = examResult.status,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp)
         )
 
         Spacer(modifier = Modifier.padding(vertical = 2.dp))
+        MistakesBySubject(
+            mistakes = examResult.correctBySubject,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp)
+        )
+
+        Spacer(modifier = Modifier.padding(vertical = 2.dp))
+        HorizontalDivider(thickness = 2.dp, modifier = Modifier.padding(horizontal = 8.dp))
+
+        Spacer(modifier = Modifier.padding(vertical = 4.dp))
         CorrectAnswers(
-            correctAnswers = correctAnswers,
-            totalQuestions = totalQuestions,
+            correctAnswers = examResult.correctAnswers,
+            totalQuestions = examResult.totalQuestions,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp)
@@ -61,15 +72,63 @@ fun ResultBox(
 
         Spacer(modifier = Modifier.padding(vertical = 4.dp))
         IncorrectAnswers(
-            incorrectAnswers = incorrectAnswers,
-            totalQuestions = totalQuestions,
+            incorrectAnswers = examResult.incorrectAnswers,
+            totalQuestions = examResult.totalQuestions,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp)
         )
-
         Spacer(modifier = Modifier.padding(vertical = 4.dp))
     }
+}
+
+@Composable
+fun MistakesBySubject(
+    mistakes: Map<ExamSubject, Int>,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(modifier = modifier) {
+        val items = mistakes.entries.sortedBy { it.key.order }
+        items(items) {
+            MistakeBySubject(
+                subject = it.key,
+                mistakes = it.value,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun MistakeBySubject(
+    subject: ExamSubject,
+    mistakes: Int,
+    modifier: Modifier = Modifier
+) {
+    ResultInfoField(
+        modifier = modifier.fillMaxWidth(),
+        fieldName = {
+            val text = stringResource(R.string.subject_mistakes_result, subject.title)
+            ResultFieldName(
+                text = text,
+                modifier = Modifier
+                    .padding(horizontal = 4.dp)
+                    .semantics { contentDescription = text }
+            )
+        },
+        fieldValue = {
+            val text = stringResource(R.string.subject_mistakes, mistakes, subject.questionsAmount)
+            ResultFieldValue(
+                text = text,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp)
+                    .semantics { contentDescription = text }
+            )
+        }
+    )
 }
 
 @Composable
@@ -95,26 +154,28 @@ fun CorrectAnswers(
     totalQuestions: Int,
     modifier: Modifier = Modifier
 ) {
-    Row(modifier = modifier) {
-        val correctAnswersText = stringResource(R.string.correct_answers)
-        Answers(
-            text = correctAnswersText,
-            description = correctAnswersText,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp)
-                .weight(0.8f)
-        )
-
-        OfTotalQuestions(
-            text = "${correctAnswers}/${totalQuestions}",
-            description = stringResource(R.string.correct_of_total),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp)
-                .weight(0.2f)
-        )
-    }
+    val correctAnswersText = stringResource(R.string.correct_answers)
+    ResultInfoField(
+        modifier = modifier,
+        fieldName = {
+            val description = correctAnswersText
+            ResultFieldName(
+                text = correctAnswersText,
+                modifier = Modifier.padding(horizontal = 4.dp)
+                    .semantics { contentDescription = description }
+            )
+        },
+        fieldValue = {
+            val description = stringResource(R.string.correct_of_total)
+            ResultFieldValue(
+                text = "${correctAnswers}/${totalQuestions}",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp)
+                    .semantics { contentDescription = description }
+            )
+        }
+    )
 }
 
 @Composable
@@ -123,60 +184,26 @@ fun IncorrectAnswers(
     totalQuestions: Int,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-    ) {
-        val incorrectAnswersText = stringResource(R.string.incorrect_answers)
-        Answers(
-            text = incorrectAnswersText,
-            description = incorrectAnswersText,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp)
-                .weight(0.8f)
-        )
-
-        OfTotalQuestions(
-            text = "${incorrectAnswers}/${totalQuestions}",
-            description = stringResource(R.string.incorrect_of_total),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp)
-                .weight(0.2f)
-        )
-    }
-}
-
-@Composable
-fun Answers(
-    text: String,
-    description: String,
-    modifier: Modifier = Modifier
-) {
-    Text(
-        text = text,
-        modifier = modifier
-            .semantics {
-                contentDescription = description
-            },
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Start
-    )
-}
-
-@Composable
-fun OfTotalQuestions(
-    text: String,
-    description: String,
-    modifier: Modifier = Modifier
-) {
-    Text(
-        text = text,
-        modifier = modifier
-            .semantics {
-                contentDescription = description
-            },
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center
+    ResultInfoField(
+        modifier = modifier,
+        fieldName = {
+            val incorrectAnswersText = stringResource(R.string.incorrect_answers)
+            ResultFieldName(
+                text = incorrectAnswersText,
+                modifier = Modifier
+                    .padding(horizontal = 4.dp)
+                    .semantics { contentDescription = incorrectAnswersText }
+            )
+        },
+        fieldValue = {
+            val description = stringResource(R.string.incorrect_of_total)
+            ResultFieldValue(
+                text = "${incorrectAnswers}/${totalQuestions}",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp)
+                    .semantics { contentDescription = description }
+            )
+        }
     )
 }

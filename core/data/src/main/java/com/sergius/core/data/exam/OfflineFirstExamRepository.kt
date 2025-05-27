@@ -3,6 +3,7 @@ package com.sergius.core.data.exam
 import com.sergius.core.domain.exam.Answer
 import com.sergius.core.domain.exam.AnswerId
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamCategorySubjects
 import com.sergius.core.domain.exam.ExamHistory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResult
@@ -46,23 +47,23 @@ class OfflineFirstExamRepository(
     override suspend fun getExamQuestionsByCategory(category: ExamCategory): List<Question> {
         return when (category) {
             ExamCategory.PNB -> {
-                ExamSubject.pnbSubjects().map { getExamQuestionsBySubject(it) }
+                ExamCategorySubjects.PNB.subjects.map { getExamQuestionsBySubject(it) }
             }
 
             ExamCategory.PER -> {
-                ExamSubject.perSubjects().map { getExamQuestionsBySubject(it) }
+                ExamCategorySubjects.PER.subjects.map { getExamQuestionsBySubject(it) }
             }
 
-            ExamCategory.PER_Reduced -> {
-                ExamSubject.perReducedSubjects().map { getExamQuestionsBySubject(it) }
+            ExamCategory.PER_REDUCED -> {
+                ExamCategorySubjects.PER_REDUCED.subjects.map { getExamQuestionsBySubject(it) }
             }
 
             ExamCategory.PY -> {
-                ExamSubject.pySubjects().map { getExamQuestionsBySubject(it) }
+                ExamCategorySubjects.PY.subjects.map { getExamQuestionsBySubject(it) }
             }
 
             ExamCategory.CY -> {
-                ExamSubject.cySubjects().map { getExamQuestionsBySubject(it) }
+                ExamCategorySubjects.CY.subjects.map { getExamQuestionsBySubject(it) }
             }
 
             else -> emptyList()

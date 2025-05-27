@@ -19,12 +19,14 @@ import com.sergius.core.domain.exam.AnswerOption
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.domain.exam.ExamStatus
+import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.domain.AnswerResultUi
 import com.sergius.exam.domain.ExamResultUi
 import com.sergius.exam.domain.QuestionOptionUiDto
 import com.sergius.exam.domain.QuestionUiDto
+import com.sergius.exam.domain.answeredQuestions
 import com.sergius.exam.domain.isValid
 import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.components.BackToSimulationOverview
@@ -33,6 +35,7 @@ import com.sergius.exam.presentation.components.ExamAnswers
 import com.sergius.exam.presentation.components.ResultBox
 import com.sergius.exam.presentation.components.ShowHideAnswers
 import org.koin.androidx.compose.koinViewModel
+import kotlin.random.Random
 
 @Composable
 fun ExamResultRoot(
@@ -47,7 +50,6 @@ fun ExamResultRoot(
         onAction = { action ->
             when (action) {
                 ExamResultAction.OnBackClick -> onBackClick()
-                else -> Unit
             }
         }
     )
@@ -86,12 +88,7 @@ fun ExamResult(
                         .padding(horizontal = 16.dp)
                         .weight(0.9f),
                 ) {
-                    ResultBox(
-                        correctAnswers = examResult.correctAnswers,
-                        incorrectAnswers = examResult.incorrectAnswers,
-                        totalQuestions = examResult.totalQuestions,
-                        status = examResult.status,
-                    )
+                    ResultBox(examResult = examResult)
 
                     Spacer(modifier = Modifier.padding(vertical = 1.dp))
                     ShowHideAnswers(
@@ -104,9 +101,8 @@ fun ExamResult(
                     )
 
                     if (shouldShowDetails) {
-                        val answeredQuestions = examResult.answers.filter { it.selectedOption != null }
                         ExamAnswers(
-                            answeredQuestions = answeredQuestions,
+                            answeredQuestions = examResult.answeredQuestions(),
                             modifier = Modifier
                         )
                     }
@@ -173,6 +169,7 @@ private fun ExamResultPreview() {
         correctAnswers = 20,
         incorrectAnswers = 25,
         totalQuestions = 45,
+        correctBySubject = ExamSubject.entries.take(5).associate { it to Random.nextInt(0, it.questionsAmount) },
         status = ExamStatus.Passed,
         answers = listOf(questionUi)
     )
