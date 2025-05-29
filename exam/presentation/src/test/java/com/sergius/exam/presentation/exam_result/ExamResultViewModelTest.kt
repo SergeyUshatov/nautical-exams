@@ -3,6 +3,7 @@ package com.sergius.exam.presentation.exam_result
 import app.cash.turbine.test
 import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
+import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.exam.domain.ExamResultUi
 import com.sergius.exam.domain.isValid
@@ -36,9 +37,8 @@ class ExamResultViewModelTest {
 
     @Test
     fun `test updates exam result`() = runTest(testDispatcher) {
-        val examResultUi = ExamResultUi()
+        val examResultUi = ExamResultUi(category = ExamCategory.PER)
         val expectedExamResult = examRepo.getExamResult("1").toExamResultUi()
-
 
         viewmodel.examResult.test {
             val item = awaitItem()
@@ -49,7 +49,7 @@ class ExamResultViewModelTest {
             ExamResultUiSubject.assertThat(item2)
                 .isValid(expectedExamResult.isValid())
                 .hasId(expectedExamResult.id!!)
-                .hasCategory(expectedExamResult.category!!)
+                .hasCategory(expectedExamResult.category)
                 .hasType(expectedExamResult.type!!)
                 .hasUserId(expectedExamResult.userId!!)
                 .hasCreatedAt(expectedExamResult.createdAt!!)

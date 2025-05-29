@@ -24,6 +24,22 @@ class AppSettingsSubject(
         return this
     }
 
+    fun hasCurrentUserId(): AppSettingsSubject {
+        runBlocking {
+            val userId = actual?.getCurrentUserId()
+            check("userId in appSettings").that(userId).isNotEmpty()
+        }
+        return this
+    }
+
+    fun hasCurrentUserId(expectedUserId: String): AppSettingsSubject {
+        runBlocking {
+            val userId = actual?.getCurrentUserId()
+            check("userId in appSettings").that(userId).isEqualTo(expectedUserId)
+        }
+        return this
+    }
+
     companion object {
         fun assertThat(appSettings: AppSettings?): AppSettingsSubject {
             return Truth.assertAbout(appSettings()).that(appSettings)

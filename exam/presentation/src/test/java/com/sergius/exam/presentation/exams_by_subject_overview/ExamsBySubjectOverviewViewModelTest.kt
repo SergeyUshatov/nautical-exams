@@ -5,9 +5,9 @@ import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamCategorySubjects
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamSubMode
-import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.exam.fakes.AppSettingsFake
 import com.sergius.exam.fakes.ExamRepositoryFake
@@ -153,25 +153,25 @@ class ExamsBySubjectOverviewViewModelTest {
             val totalQuestions = 10
             val correctAnswers = 6
             val incorrectAnswers = 3
-            val pnbStatistics: List<SubjectWithStatistics> = ExamSubject.Companion.pnbSubjects().map {
+            val pnbStatistics: List<SubjectWithStatistics> = ExamCategorySubjects.PNB.subjects.map {
                 SubjectWithStatistics(id, it, totalQuestions, correctAnswers, incorrectAnswers)
             }
-            val perStatistics: List<SubjectWithStatistics> = ExamSubject.Companion.perSubjects().map {
+            val perStatistics: List<SubjectWithStatistics> = ExamCategorySubjects.PER.subjects.map {
                 SubjectWithStatistics(id, it, totalQuestions, correctAnswers, incorrectAnswers)
             }
-            val perReducedStatistics: List<SubjectWithStatistics> = ExamSubject.Companion.perReducedSubjects().map {
+            val perReducedStatistics: List<SubjectWithStatistics> = ExamCategorySubjects.PER_REDUCED.subjects.map {
                 SubjectWithStatistics(id, it, totalQuestions, correctAnswers, incorrectAnswers)
             }
-            val pyStatistics: List<SubjectWithStatistics> = ExamSubject.Companion.pySubjects().map {
+            val pyStatistics: List<SubjectWithStatistics> = ExamCategorySubjects.PY.subjects.map {
                 SubjectWithStatistics(id, it, totalQuestions, correctAnswers, incorrectAnswers)
             }
-            val cyStatistics: List<SubjectWithStatistics> = ExamSubject.Companion.cySubjects().map {
+            val cyStatistics: List<SubjectWithStatistics> = ExamCategorySubjects.CY.subjects.map {
                 SubjectWithStatistics(id, it, totalQuestions, correctAnswers, incorrectAnswers)
             }
             return Stream.of(
                 Arguments.of("PNB statistics", ExamCategory.PNB, pnbStatistics),
                 Arguments.of("PER statistics", ExamCategory.PER, perStatistics),
-                Arguments.of("PER reduced statistics", ExamCategory.PER_Reduced, perReducedStatistics),
+                Arguments.of("PER reduced statistics", ExamCategory.PER_REDUCED, perReducedStatistics),
                 Arguments.of("PY statistics", ExamCategory.PY, pyStatistics),
                 Arguments.of("CY statistics", ExamCategory.CY, cyStatistics),
                 Arguments.of("UNDEFINED statistics", ExamCategory.UNDEFINED, emptyList<SubjectWithStatistics>()),

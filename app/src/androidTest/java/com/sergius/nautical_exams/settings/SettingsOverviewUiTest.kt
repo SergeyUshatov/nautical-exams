@@ -7,7 +7,6 @@ import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.nautical_exams.UiTestBase
 import com.sergius.nautical_exams.ext.random
 import com.sergius.nautical_exams.ext.truth.AppSettingsSubject
-import com.sergius.nautical_exams.ext.truth.QuestionsSubject
 import com.sergius.nautical_exams.ext.truth.QuestionsWithAnswersSubject
 import com.sergius.nautical_exams.ext.waiUntilQuestionsSynced
 import com.sergius.nautical_exams.ext.waitUntilProgressReset
@@ -31,6 +30,9 @@ class SettingsOverviewUiTest: UiTestBase() {
 
     @Test
     fun testSettingsSignOut() = runBlocking<Unit> {
+        AppSettingsSubject.assertThat(appSettings)
+            .hasCurrentUserId()
+
         examBySubjectScreenRobot
             .clickOnSettings()
             .assertSignOutDisplayed()

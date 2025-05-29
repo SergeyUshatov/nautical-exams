@@ -5,6 +5,7 @@ import com.sergius.core.domain.exam.AnswerDetails
 import com.sergius.core.domain.exam.AnswerId
 import com.sergius.core.domain.exam.AnswerOption
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamCategorySubjects
 import com.sergius.core.domain.exam.ExamHistory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResult
@@ -17,12 +18,40 @@ import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.EmptyResult
 import com.sergius.core.domain.util.ResultState
+import com.sergius.exam.generators.generateQuestions
 
-class ExamRepositoryFake: ExamRepository {
+class ExamRepositoryFake : ExamRepository {
     var statistics: List<SubjectWithStatistics> = defaultStats()
 
+    private val examResult1 = ExamResult(
+        id = "1",
+        userId = "1",
+        createdAt = System.currentTimeMillis(),
+        category = ExamCategory.PER,
+        type = ExamResultType.Simulation,
+        answers = listOf(
+            AnswerDetails(
+                id = "1",
+                answeredAt = System.currentTimeMillis(),
+                questionId = "1",
+                questionNumber = 1,
+                question = Question(
+                    id = "1",
+                    question = "question",
+                    subject = ExamSubject.PER_METEOROLOGY,
+                    options = listOf(QuestionOption(id = "1", answerOption = AnswerOption.A, optionText = "A", isCorrect = true)),
+                    examId = "1"
+                ),
+                selectedOption = AnswerOption.A,
+                correctOption = AnswerOption.A,
+                isCorrect = true,
+                examResultId = "1",
+            )
+        )
+    )
+
     private val testSubject = ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE
-    val testListOfQuestion = listOf(
+    val testListOfQuestion = mutableListOf(
         Question(
             id = "1",
             question = "test",
@@ -43,8 +72,12 @@ class ExamRepositoryFake: ExamRepository {
         )
     )
 
+    private val examResults = mutableListOf(examResult1)
+
     override suspend fun syncQuestions(): EmptyResult<DataError> {
-        TODO("Not yet implemented")
+        testListOfQuestion.clear()
+        testListOfQuestion.addAll(generateQuestions())
+        return ResultState.Success(Unit)
     }
 
     override suspend fun getQuestionsBySubject(subject: ExamSubject): List<Question> {
@@ -52,11 +85,24 @@ class ExamRepositoryFake: ExamRepository {
     }
 
     override suspend fun getExamQuestionsByCategory(category: ExamCategory): List<Question> {
-        return testListOfQuestion
+        val subjects = when (category) {
+            ExamCategory.PNB -> ExamCategorySubjects.PNB.subjects
+            ExamCategory.PER -> ExamCategorySubjects.PER.subjects
+            ExamCategory.PY -> ExamCategorySubjects.PY.subjects
+            ExamCategory.CY -> ExamCategorySubjects.CY.subjects
+            ExamCategory.PER_REDUCED -> ExamCategorySubjects.PER_REDUCED.subjects
+            else -> emptyList()
+        }
+
+        return subjects.flatMap {
+                getExamQuestionsBySubject(it)
+                    .take(it.questionsAmount)
+            }
     }
 
     override suspend fun getExamQuestionsBySubject(subject: ExamSubject): List<Question> {
         return testListOfQuestion
+            .filter { it.subject == subject }
     }
 
     private fun defaultStats(): List<SubjectWithStatistics> {
@@ -64,7 +110,7 @@ class ExamRepositoryFake: ExamRepository {
         val totalQuestions = 10
         val correctAnswers = 6
         val incorrectAnswers = 3
-        return ExamSubject.Companion.perSubjects().map {
+        return ExamCategorySubjects.PER.subjects.map {
             SubjectWithStatistics(id, it, totalQuestions, correctAnswers, incorrectAnswers)
         }
     }
@@ -92,36 +138,15 @@ class ExamRepositoryFake: ExamRepository {
     }
 
     override suspend fun upsertExamResult(examResult: ExamResult): String {
-        return "1"
+        if (examResults.any { it.id == examResult.id }) {
+            examResults.removeIf { it.id == examResult.id }
+        }
+        examResults.add(examResult)
+        return examResult.id!!
     }
 
     override suspend fun getExamResult(examResultId: ExamResultId): ExamResult {
-        return ExamResult(
-            id = "1",
-            userId = "1",
-            createdAt = System.currentTimeMillis(),
-            category = ExamCategory.PER,
-            type = ExamResultType.Simulation,
-            answers = listOf(
-                AnswerDetails(
-                    id = "1",
-                    answeredAt = System.currentTimeMillis(),
-                    questionId = "1",
-                    questionNumber = 1,
-                    question = Question(
-                        id = "1",
-                        question = "question",
-                        subject = ExamSubject.PER_METEOROLOGY,
-                        options = listOf(QuestionOption(id = "1", answerOption = AnswerOption.A, optionText = "A", isCorrect = true)),
-                        examId = "1"
-                    ),
-                    selectedOption = AnswerOption.A,
-                    correctOption = AnswerOption.A,
-                    isCorrect = true,
-                    examResultId = "1",
-                )
-            )
-        )
+        return examResults.first { it.id == examResultId }
     }
 
     override suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory> {

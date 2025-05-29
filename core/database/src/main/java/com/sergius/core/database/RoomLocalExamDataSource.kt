@@ -24,6 +24,7 @@ import com.sergius.core.domain.exam.Answer
 import com.sergius.core.domain.exam.AnswerId
 import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamCategorySubjects
 import com.sergius.core.domain.exam.ExamHistory
 import com.sergius.core.domain.exam.ExamId
 import com.sergius.core.domain.exam.ExamResult
@@ -102,9 +103,9 @@ class RoomLocalExamDataSource(
     }
 
     override suspend fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubject> {
-        return if (category == ExamCategory.PER_Reduced) {
+        return if (category == ExamCategory.PER_REDUCED) {
             questionsDao.getQuestionsCountBySubject(ExamCategory.PER)
-                .filter { it.subject in ExamSubject.perReducedSubjects() }
+                .filter { it.subject in ExamCategorySubjects.PER_REDUCED.subjects }
         } else {
             questionsDao.getQuestionsCountBySubject(category)
         }

@@ -4,11 +4,15 @@ import android.content.Context
 import com.sergius.auth.domain.AuthRepository
 import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.AppSettings
+import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamRepository
 import io.mockk.coEvery
 import io.mockk.mockk
 import io.mockk.unmockkAll
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
@@ -28,10 +32,20 @@ class SignInViewModelTest {
 
     private lateinit var viewmodel: SignInViewModel
 
+    private val testDispatcher: TestDispatcher = StandardTestDispatcher()
+    private val coroutineScope = CloseableCoroutineScope(SupervisorJob() + testDispatcher)
+
+
     @BeforeEach
     fun setup() {
         coEvery { authRepository.getCurrentUserId() } returns "1"
-        viewmodel = SignInViewModel(authRepository = authRepository, appSettings = appSettings, examRepo = examRepo)
+        viewmodel = SignInViewModel(
+            authRepository = authRepository,
+            appSettings = appSettings,
+            examRepo = examRepo,
+            dispatcher = testDispatcher,
+            coroutineScope = coroutineScope
+        )
     }
 
     @AfterEach
@@ -40,7 +54,7 @@ class SignInViewModelTest {
     }
 
     @Test
-    fun `test user already is logged in`() = runTest {
+    fun `test user already is logged in`() = runTest(testDispatcher) {
         coEvery { authRepository.isLoggedIn() } returns true
 
         assertFalse(viewmodel.loggedIn.value)

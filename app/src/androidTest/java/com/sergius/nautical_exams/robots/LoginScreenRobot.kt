@@ -20,6 +20,12 @@ class LoginScreenRobot(
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         device.findObject(UiSelector().text("Continue")).click()
 
+        val continueAs = "Continue as"
+        val continueAsExists = device.findObject(UiSelector().textStartsWith(continueAs)).exists()
+        if (continueAsExists) {
+            device.findObject(UiSelector().textStartsWith(continueAs)).click()
+        }
+
         composeRule.waitForIdle()
         return ExamBySubjectScreenRobot(composeRule)
     }

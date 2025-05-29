@@ -2,6 +2,7 @@ package com.sergius.nautical_exams.exams_by_subject_overview
 
 import com.google.common.truth.Truth
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamCategorySubjects
 import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.nautical_exams.UiTestBase
@@ -47,7 +48,7 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
 
         val statistics = examRepo.getQuestionSubjectsWithStatistics(category = category, userId = userId)
 
-        ExamSubject.pnbSubjects().forEach { testSubject ->
+        ExamCategorySubjects.PNB.subjects.forEach { testSubject ->
             val stat = statistics.find { it.subject == testSubject }
             Truth.assertThat(stat).isNotNull()
 
