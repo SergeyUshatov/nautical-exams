@@ -109,7 +109,7 @@ class JacocoReportsPlugin : Plugin<Project> {
         buildTypeName: String
     ) {
 
-        tasks.register<JacocoReport>("${testTaskName}Coverage") {
+        tasks.register<JacocoReport>("my${testTaskName}Coverage") {
             dependsOn(testTaskName)
             group = "Reporting"
             description = "Generate Jacoco coverage reports on the ${sourceName.capitalizeExt()} build."
@@ -141,7 +141,7 @@ class JacocoReportsPlugin : Plugin<Project> {
             }
 
             doLast {
-                jacocoTestReport("${testTaskName}Coverage")
+                jacocoTestReport("my${testTaskName}Coverage")
             }
         }
     }

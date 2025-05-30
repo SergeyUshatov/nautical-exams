@@ -42,7 +42,6 @@ fun IntroScreenRoot(
                 IntroScreenAction.OnLoginWithGoogleClick -> {
                     viewModel.signInWithGoogle(clientId, context)
                 }
-                else -> Unit
             }
         }
     )
