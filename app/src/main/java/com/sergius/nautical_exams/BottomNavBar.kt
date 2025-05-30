@@ -38,8 +38,6 @@ fun getBottomBar(
                     popUpTo = NavScreen.ExamBySubjectOverview.route,
                 )
             }
-
-            else -> Unit
         }
     })
 }

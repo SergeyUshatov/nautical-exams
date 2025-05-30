@@ -45,7 +45,6 @@ fun ExamSubject.getSubjectImage(): ImageVector {
         ExamSubject.CY_METEOROLOGY -> MeteorologyIcon
         ExamSubject.CY_NAVIGATION_CALCULATIONS -> NavigationCalculationIcon
         ExamSubject.CY_ENGLISH -> EnglishIcon
-        else -> AnchorIcon
     }
 }
 
@@ -78,8 +77,6 @@ fun ExamSubject.textValue(context: Context): String {
         ExamSubject.CY_METEOROLOGY -> context.getString(R.string.meteorologia)
         ExamSubject.CY_NAVIGATION_CALCULATIONS -> context.getString(R.string.calculo_de_navegacion)
         ExamSubject.CY_ENGLISH -> context.getString(R.string.ingles)
-
-        else -> context.getString(R.string.undefined_subject)
     }
 }
 
