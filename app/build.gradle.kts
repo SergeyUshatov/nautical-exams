@@ -65,6 +65,7 @@ dependencies {
     implementation(projects.exam.domain)
     implementation(projects.exam.data)
     implementation(projects.exam.network)
+    implementation(projects.firestore.data)
 
     // Logging
     implementation(libs.timber)

@@ -24,11 +24,12 @@ import kotlin.collections.flatten
 
 class OfflineFirstExamRepository(
     private val localExamDataSource: LocalExamDataSource,
-    private val remoteExamDataSource: RemoteExamDataSource,
+//    private val remoteExamDataSource: RemoteExamDataSource,
+    private val firestore: RemoteExamDataSource,
     private val applicationScope: CoroutineScope
 ) : ExamRepository {
     override suspend fun syncQuestions(): EmptyResult<DataError> {
-        return when (val result = remoteExamDataSource.getQuestions()) {
+        return when (val result = firestore.getQuestions()) {
             is ResultState.Error -> result.asEmptyDataResult()
             is ResultState.Success -> {
                 applicationScope.async {

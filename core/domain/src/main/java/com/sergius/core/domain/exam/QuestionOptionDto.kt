@@ -1,7 +1,5 @@
-package com.sergius.exam.network
+package com.sergius.core.domain.exam
 
-import com.sergius.core.domain.exam.AnswerOption
-import com.sergius.core.domain.exam.QuestionOption
 import kotlinx.serialization.Serializable
 
 @Serializable

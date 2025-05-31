@@ -29,10 +29,6 @@ dependencies {
     implementation(projects.core.database)
 
     androidTestImplementation(projects.common.androidTest)
-//    androidTestImplementation(libs.awaitility) {
-//        exclude(group = "org.hamcrest")
-//    }
-
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
