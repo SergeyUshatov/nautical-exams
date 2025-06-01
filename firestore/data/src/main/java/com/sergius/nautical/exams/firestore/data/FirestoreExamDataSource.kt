@@ -30,8 +30,7 @@ class FirestoreExamDataSource(
     override suspend fun getQuestions(): ResultState<List<Exam>, DataError.Network> {
         val deferred: CompletableDeferred<Any?> = CompletableDeferred()
         var exams: ResultState<List<Exam>, DataError.Network> = ResultState.Success(emptyList())
-        val firecollection = firestore.collection("exams_questions").get()
-        firecollection
+        firestore.collection("exams_questions").get()
             .addOnSuccessListener { result ->
                 val objects = result.toObjects<FirestoreQuestion>()
                 if (objects.isNotEmpty()) {
@@ -45,13 +44,6 @@ class FirestoreExamDataSource(
                             examNumber = it.examNumberInt
                         )
                     }.entries.map {
-                        Timber.e("Processing question for exam: " +
-                                "year = ${it.key.year}, " +
-                                "month = ${it.key.month}, " +
-                                "number = ${it.key.examNumber}, " +
-                                "category = ${it.key.category}, " +
-                                "liberated = ${it.key.liberated}"
-                        )
                         Exam(
                             year = it.key.year,
                             month = Month.valueOf(it.key.month),
