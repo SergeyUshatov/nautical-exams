@@ -1,5 +1,8 @@
 package com.sergius.nautical_exams.di
 
+import com.google.firebase.Firebase
+import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.analytics.analytics
 import com.sergius.nautical_exams.MainViewModel
 import com.sergius.nautical_exams.NauticalExamsApp
 import kotlinx.coroutines.CoroutineDispatcher
@@ -16,6 +19,8 @@ val appModule = module {
     single<CoroutineDispatcher> {
         (androidApplication() as NauticalExamsApp).dispatcher
     }
+
+    single<FirebaseAnalytics> { Firebase.analytics }
 
     viewModelOf(::MainViewModel)
 }
