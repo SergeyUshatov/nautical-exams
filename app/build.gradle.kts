@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.nautical.exam.jvm.ktor)
     alias(libs.plugins.mapsplatform.secrets.plugin)
     alias(libs.plugins.google.gms.services)
+    alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.nautical.exam.jacoco.report)
 }
 
@@ -36,6 +37,9 @@ dependencies {
 
     implementation(libs.bundles.koin)
 
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.analytics)
+    implementation(platform(libs.firebase.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.ui)

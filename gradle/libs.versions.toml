@@ -41,6 +41,7 @@ navigationCompose = "2.9.0"
 materialIconsExtended = "1.7.8"
 firebase = "33.14.0"
 firebaseAuthKtx = "23.2.1"
+crashlytics_plugin = "3.0.3"
 androidx_credentials = "1.5.0"
 play_services_auth = "1.5.0"
 gms_play_services_auth = "21.3.0"
@@ -141,8 +142,8 @@ firebase-bom = { group = "com.google.firebase", name = "firebase-bom" , version.
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-auth-ktx = { group = "com.google.firebase", name = "firebase-auth-ktx", version.ref = "firebaseAuthKtx" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
-google-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" }
-google-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
+firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" }
+firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 
 androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "play_services_auth" }
 androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "androidx_credentials" }
@@ -188,6 +189,7 @@ nautical-exam-jacoco-report = {id = "nautical.exam.jacoco.report", version = "un
 tests-aggregator = { id = "test-report-aggregation" }
 
 google-gms-services = { id = "com.google.gms.google-services", version.ref = "google_gms_services" }
+firebase-crashlytics = { id ="com.google.firebase.crashlytics", version.ref = "crashlytics_plugin" }
 
 [bundles]
 compose = [

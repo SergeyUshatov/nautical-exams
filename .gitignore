@@ -19,3 +19,5 @@ local.properties
 /app/google-services.json
 /firebase/build
 /common/android-test/build
+/firestore/data/build
+/firestore/domain/build
