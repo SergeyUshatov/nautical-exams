@@ -1,11 +1,7 @@
-package com.sergius.exam.network
+package com.sergius.core.domain.exam
 
-import android.annotation.SuppressLint
-import com.sergius.core.domain.exam.ExamSubject
-import com.sergius.core.domain.exam.Question
 import kotlinx.serialization.Serializable
 
-@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class QuestionDto(
     val id: String? = null,

@@ -3,7 +3,9 @@ package com.sergius.exam.network
 import com.sergius.core.data.networking.get
 import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamGroupBy
 import com.sergius.core.domain.exam.RemoteExamDataSource
+import com.sergius.core.domain.exam.toQuestion
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.ResultState
 import com.sergius.core.domain.util.map

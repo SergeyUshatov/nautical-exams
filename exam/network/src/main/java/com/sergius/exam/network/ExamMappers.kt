@@ -2,6 +2,7 @@ package com.sergius.exam.network
 
 import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.toQuestion
 
 fun ExamDto.toExam(): Exam {
     return Exam(

@@ -1,4 +1,4 @@
-package com.sergius.exam.network
+package com.sergius.core.domain.exam
 
 import kotlinx.serialization.Serializable
 
