@@ -34,7 +34,7 @@ secretsPlugin = "2.0.1"
 ktor = "2.3.8"
 ktorClientLogging = "2.3.8"
 ktorServerCallLogging = "2.3.7"
-koin = "4.0.4"
+koin = "4.1.0-RC1"
 timber = "5.0.1"
 coilCompose = "2.6.0"
 navigationCompose = "2.9.0"
@@ -177,15 +177,15 @@ room = { id = "androidx.room", version.ref = "room" }
 androidDynamicFeature = { id = "com.android.dynamic-feature", version.ref = "agp" }
 mapsplatform-secrets-plugin = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secretsPlugin" }
 
-nautical-exam-android-application = { id = "nautical.exam.android.application", version = "unspecified"}
-nautical-exam-android-application-compose = { id = "nautical.exam.android.application.compose", version = "unspecified" }
-nautical-exam-android-library = { id = "nautical.exam.android.library", version = "unspecified" }
-nautical-exam-android-library-compose = { id = "nautical.exam.android.library.compose", version = "unspecified" }
-nautical-exam-android-feature-ui = { id = "nautical.exam.android.feature.ui", version = "unspecified" }
-nautical-exam-android-room = { id = "nautical.exam.android.room", version = "unspecified" }
-nautical-exam-jvm-library = { id = "nautical.exam.jvm.library", version = "unspecified" }
-nautical-exam-jvm-ktor = { id = "nautical.exam.jvm.ktor", version = "unspecified" }
-nautical-exam-jacoco-report = {id = "nautical.exam.jacoco.report", version = "unspecified"}
+sergius-android-application = { id = "sergius.android.application", version = "unspecified"}
+sergius-android-application-compose = { id = "sergius.android.application.compose", version = "unspecified" }
+sergius-android-library = { id = "sergius.android.library", version = "unspecified" }
+sergius-android-library-compose = { id = "sergius.android.library.compose", version = "unspecified" }
+sergius-android-feature-ui = { id = "sergius.android.feature.ui", version = "unspecified" }
+sergius-android-room = { id = "sergius.android.room", version = "unspecified" }
+sergius-jvm-library = { id = "sergius.jvm.library", version = "unspecified" }
+sergius-jvm-ktor = { id = "sergius.jvm.ktor", version = "unspecified" }
+sergius-jacoco-report = {id = "sergius.jacoco.report", version = "unspecified"}
 tests-aggregator = { id = "test-report-aggregation" }
 
 google-gms-services = { id = "com.google.gms.google-services", version.ref = "google_gms_services" }

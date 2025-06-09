@@ -13,7 +13,7 @@ class AndroidApplicationConventionPlugin: Plugin<Project> {
             pluginManager.run {
                 apply("com.android.application")
                 apply("org.jetbrains.kotlin.android")
-                apply("nautical.exam.jacoco.report")
+                apply("sergius.jacoco.report")
             }
 
             extensions.configure<ApplicationExtension> {

@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.nautical.exam.android.feature.ui)
+    alias(libs.plugins.sergius.android.feature.ui)
     alias(libs.plugins.android.junit5)
 }
 

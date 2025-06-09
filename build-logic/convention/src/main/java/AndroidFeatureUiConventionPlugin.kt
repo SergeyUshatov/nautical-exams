@@ -8,7 +8,7 @@ class AndroidFeatureUiConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         target.run {
             pluginManager.run {
-                apply("nautical.exam.android.library.compose")
+                apply("sergius.android.library.compose")
             }
 
             dependencies {

@@ -15,39 +15,39 @@ dependencies {
 gradlePlugin {
     plugins {
         register("androidApplication") {
-            id = "nautical.exam.android.application"
+            id = "sergius.android.application"
             implementationClass = "AndroidApplicationConventionPlugin"
         }
         register("androidApplicationCompose") {
-            id = "nautical.exam.android.application.compose"
+            id = "sergius.android.application.compose"
             implementationClass = "AndroidApplicationComposeConventionPlugin"
         }
         register("androidLibrary") {
-            id = "nautical.exam.android.library"
+            id = "sergius.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
         register("androidLibraryCompose") {
-            id = "nautical.exam.android.library.compose"
+            id = "sergius.android.library.compose"
             implementationClass = "AndroidLibraryComposeConventionPlugin"
         }
         register("androidFeatureUi") {
-            id = "nautical.exam.android.feature.ui"
+            id = "sergius.android.feature.ui"
             implementationClass = "AndroidFeatureUiConventionPlugin"
         }
         register("androidRoom") {
-            id = "nautical.exam.android.room"
+            id = "sergius.android.room"
             implementationClass = "AndroidRoomConventionPlugin"
         }
         register("jvmLibrary") {
-            id = "nautical.exam.jvm.library"
+            id = "sergius.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"
         }
         register("jvmKtor") {
-            id = "nautical.exam.jvm.ktor"
+            id = "sergius.jvm.ktor"
             implementationClass = "JvmKtorConventionPlugin"
         }
         register("jacocoReport") {
-            id = "nautical.exam.jacoco.report"
+            id = "sergius.jacoco.report"
             implementationClass = "JacocoReportsPlugin"
         }
     }
