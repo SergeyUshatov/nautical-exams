@@ -8,7 +8,7 @@ class AndroidApplicationComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         target.run {
             pluginManager.run {
-                apply("nautical.exam.android.application")
+                apply("sergius.android.application")
                 apply("org.jetbrains.kotlin.plugin.compose")
             }
 

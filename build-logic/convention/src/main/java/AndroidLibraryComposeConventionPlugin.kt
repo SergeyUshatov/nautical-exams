@@ -9,7 +9,7 @@ class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         target.run {
             pluginManager.run {
-                apply("nautical.exam.android.library")
+                apply("sergius.android.library")
                 apply("org.jetbrains.kotlin.plugin.compose")
             }
 

@@ -86,8 +86,8 @@ class JacocoReportsPlugin : Plugin<Project> {
                     sourcePath = "${flavorName}/${buildTypeName}"
                 }
 
-                val testTaskName = "test${sourceName.capitalizeExt()}UnitTest"
-                println("Task -> $testTaskName")
+                val testTaskName = "SergiusTest${sourceName.capitalizeExt()}UnitTest"
+                println("SergiusTask -> $testTaskName")
 
                 registerCodeCoverageTask(
                     testTaskName = testTaskName,

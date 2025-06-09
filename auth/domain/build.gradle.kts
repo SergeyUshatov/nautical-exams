@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.nautical.exam.jvm.library)
+    alias(libs.plugins.sergius.jvm.library)
 }
 
 dependencies {

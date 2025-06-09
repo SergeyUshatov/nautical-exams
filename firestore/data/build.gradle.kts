@@ -1,6 +1,5 @@
 plugins {
-    alias(libs.plugins.nautical.exam.android.library)
-    alias(libs.plugins.google.gms.services)
+    alias(libs.plugins.sergius.android.library)
 }
 
 android {

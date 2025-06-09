@@ -1,6 +1,6 @@
 plugins {
-    alias(libs.plugins.nautical.exam.android.library)
-    alias(libs.plugins.nautical.exam.jvm.ktor)
+    alias(libs.plugins.sergius.android.library)
+    alias(libs.plugins.sergius.jvm.ktor)
 }
 
 android {

@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.nautical.exam.android.library.compose)
+    alias(libs.plugins.sergius.android.library.compose)
 }
 
 android {
