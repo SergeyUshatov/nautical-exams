@@ -11,7 +11,7 @@ android {
     namespace = "com.sergius.nautical_exams"
 
     defaultConfig {
-        testInstrumentationRunner = "com.sergius.nautical_exams.KoinTestRunner2"
+        testInstrumentationRunner = "com.sergius.nautical.exams.KoinTestRunner2"
         vectorDrawables {
             useSupportLibrary = true
         }
