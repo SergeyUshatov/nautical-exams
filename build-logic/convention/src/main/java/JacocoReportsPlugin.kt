@@ -109,7 +109,7 @@ class JacocoReportsPlugin : Plugin<Project> {
         buildTypeName: String
     ) {
 
-        tasks.register<JacocoReport>("my${testTaskName}Coverage") {
+        tasks.register<JacocoReport>("${testTaskName}Coverage") {
             dependsOn(testTaskName)
             group = "Reporting"
             description = "Generate Jacoco coverage reports on the ${sourceName.capitalizeExt()} build."
@@ -156,11 +156,12 @@ class JacocoReportsPlugin : Plugin<Project> {
         val metrics = report.extractTestsCoveredByType()
         val limits = project.extra["limits"] as Map<String, Double>
 
-        val failures = metrics.filter { entry ->
-            entry.value < limits[entry.key]!!
-        }.map { entry ->
-            "- ${entry.key} coverage rate is: ${entry.value}%, minimum is ${limits[entry.key]}%"
-        }
+        val failures = metrics
+            .filter { entry ->
+                entry.value < (limits[entry.key] ?: 0.0)
+            }.map { entry ->
+                "- ${entry.key} coverage rate is: ${entry.value}%, minimum is ${limits[entry.key]}%"
+            }
 
         if (failures.isNotEmpty()) {
             logger.quiet("------------------ Code Coverage Failed -----------------------")
