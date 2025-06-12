@@ -1,5 +1,9 @@
 package com.sergius.exam.presentation.exams_by_subject_overview
 
+import android.Manifest
+import android.app.Activity
+import androidx.activity.compose.LocalActivity
+import androidx.annotation.RequiresPermission
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -13,9 +17,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.android.gms.ads.AdView
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamCategorySubjects
 import com.sergius.core.domain.exam.ExamModeId
@@ -32,8 +38,10 @@ import com.sergius.exam.presentation.components.CategoryTitle
 import com.sergius.exam.presentation.components.ExamSubModes
 import com.sergius.exam.presentation.components.ExamsNavigationBar
 import com.sergius.exam.presentation.components.SelectSubjectText
+import com.sergius.admob.presentation.BannerAd
 import org.koin.androidx.compose.koinViewModel
 
+@RequiresPermission(Manifest.permission.INTERNET)
 @Composable
 fun ExamBySubjectOverviewRoot(
     viewModel: ExamsBySubjectOverviewViewModel = koinViewModel(),
@@ -41,6 +49,7 @@ fun ExamBySubjectOverviewRoot(
     onSubjectClick: (SubjectId, ExamModeId) -> Unit
 ) {
     viewModel.start()
+
     val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
     val subjectStatistics = if (isLoading.value) {
         CircularProgressIndicator()
@@ -49,17 +58,25 @@ fun ExamBySubjectOverviewRoot(
         viewModel.getStatistics()
     }
 
+    val context = LocalActivity.current as Activity
+    val banner = viewModel.getBanner(context)
+
     ExamBySubjectOverview(
         bottomBar = bottomBar,
         subjectsWithStats = subjectStatistics,
         category = viewModel.getCategoryUi(),
         subModes = viewModel.getSubModes(),
+        banner = banner,
         onAction = { action ->
             when (action) {
-                ExamBySubjectOverviewAction.onSubjectClick -> onSubjectClick(
-                    viewModel.chosenSubject,
-                    viewModel.selectedSubMode.name
-                )
+                ExamBySubjectOverviewAction.onSubjectClick -> {
+                    viewModel.loadAndShowInterstitialAd(context = context)
+                    onSubjectClick(
+                        viewModel.chosenSubject,
+                        viewModel.selectedSubMode.name
+                    )
+                }
+
                 else -> Unit
             }
         },
@@ -72,6 +89,7 @@ fun ExamBySubjectOverview(
     subjectsWithStats: List<ExamSubjectStatisticsUi>,
     category: ExamCategoryUi,
     subModes: List<ExamSubModeUi>,
+    banner: AdView? = null,
     onAction: (ExamBySubjectOverviewAction) -> Unit,
 ) {
     NauticalExamsScaffold(
@@ -105,7 +123,11 @@ fun ExamBySubjectOverview(
                 onAction = onAction,
                 modifier = Modifier.weight(0.25f)
             )
-            Spacer(modifier = Modifier.padding(vertical = 16.dp))
+
+            Spacer(modifier = Modifier.padding(vertical = 4.dp))
+            banner?.let {
+                BannerAd(adView = it, Modifier.padding(vertical = 2.dp))
+            }
         }
     }
 }
@@ -145,12 +167,14 @@ private fun RunOverviewScreenPreview() {
         )
     }
 
+
     NauticalExamsTheme {
         ExamBySubjectOverview(
             bottomBar = bottomBar,
             subjectsWithStats = subjects,
             category = category,
             subModes = subModes,
+            banner = AdView(LocalContext.current),
             onAction = {}
         )
     }

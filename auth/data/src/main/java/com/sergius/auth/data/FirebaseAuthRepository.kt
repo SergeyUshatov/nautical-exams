@@ -1,7 +1,6 @@
 package com.sergius.auth.data
 
 import android.app.Activity
-import android.widget.Toast
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
@@ -95,7 +94,6 @@ class FirebaseAuthRepository(
                         }
                     }.await()
             } catch (e: GetCredentialException) {
-                Toast.makeText(context, e.message, Toast.LENGTH_SHORT).show()
                 Timber.e(e.message!!)
             } catch (e: GoogleIdTokenParsingException) {
                 Timber.e(e, context.getString(R.string.received_an_invalid_google_id_token_response))

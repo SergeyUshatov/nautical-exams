@@ -28,6 +28,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.google.gms.ads)
     // Coil
     implementation(libs.coil.compose)
 
@@ -66,6 +67,8 @@ dependencies {
     implementation(projects.exam.data)
     implementation(projects.exam.network)
     implementation(projects.firestore.data)
+    implementation(projects.admob.data)
+    implementation(projects.admob.presentation)
 
     // Logging
     implementation(libs.timber)

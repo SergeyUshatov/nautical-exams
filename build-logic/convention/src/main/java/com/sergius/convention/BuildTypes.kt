@@ -25,6 +25,7 @@ internal fun Project.configureBuildTypes(
         val authEmulatorPort = gradleLocalProperties(rootDir, providers).getProperty("AUTH_EMULATOR_PORT")
         val firestoreEmulatorHost = gradleLocalProperties(rootDir, providers).getProperty("FIRESTORE_EMULATOR_HOST")
         val firestoreEmulatorPort = gradleLocalProperties(rootDir, providers).getProperty("FIRESTORE_EMULATOR_PORT")
+        val adCooldownPeriod = gradleLocalProperties(rootDir, providers).getProperty("AD_COOLDOWN_PERIOD")
 
         val props = mapOf(
             "baseUrl" to baseUrl,
@@ -33,6 +34,7 @@ internal fun Project.configureBuildTypes(
             "authEmulatorPort" to authEmulatorPort.toInt(),
             "firestoreEmulatorHost" to firestoreEmulatorHost,
             "firestoreEmulatorPort" to firestoreEmulatorPort.toInt(),
+            "adCooldownPeriod" to adCooldownPeriod.toLong(),
         )
 
         when (extensionType) {
@@ -64,6 +66,7 @@ internal fun Project.configureBuildTypes(
 
                         release {
                             configureReleaseBuildType(commonExtension, apiKey)
+                            configureReleaseBuildType(props)
                         }
                     }
                 }
@@ -79,11 +82,16 @@ private fun BuildType.configureDebugBuildType(props: Map<String, Any>) {
     buildConfigField("Integer", "AUTH_EMULATOR_PORT", "${props["authEmulatorPort"]}")
     buildConfigField("String", "FIRESTORE_EMULATOR_HOST", "\"${props["firestoreEmulatorHost"]}\"")
     buildConfigField("Integer", "FIRESTORE_EMULATOR_PORT", "${props["firestoreEmulatorPort"]}")
+    buildConfigField("Long", "AD_COOLDOWN_PERIOD", "${props["adCooldownPeriod"]}L")
 }
 
 private fun BuildType.configureDebugBuildType(apiKey: String) {
     buildConfigField("String", "API_KEY", "\"$apiKey\"")
     buildConfigField("String", "BASE_URL", "\"http://192.168.5.45:8080\"")
+}
+
+private fun BuildType.configureReleaseBuildType(props: Map<String, Any>) {
+    buildConfigField("Long", "AD_COOLDOWN_PERIOD", "${props["adCooldownPeriod"]}L")
 }
 
 private fun BuildType.configureReleaseBuildType(
