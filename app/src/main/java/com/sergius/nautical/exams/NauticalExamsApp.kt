@@ -13,7 +13,7 @@ import com.sergius.exam.presentation.simulate_exam.di.simulateExamModule
 import com.sergius.exam.presentation.simulate_exam_overview.di.simulateExamOverviewModule
 import com.sergius.admob.data.di.admobDataModule
 import com.sergius.nautical.exams.di.appModule
-import com.sergius.nautical.exams.firestore.data.di.firestoreModule
+import com.sergius.firestore.data.di.firestoreModule
 import com.sergius.nautical_exams.BuildConfig
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

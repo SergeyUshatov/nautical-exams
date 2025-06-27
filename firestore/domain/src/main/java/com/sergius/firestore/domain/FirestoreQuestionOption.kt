@@ -1,4 +1,4 @@
-package com.sergius.nautical.exams.firestore.domain
+package com.sergius.firestore.domain
 
 import com.sergius.core.domain.exam.AnswerOption
 

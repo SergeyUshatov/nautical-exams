@@ -1,4 +1,4 @@
-package com.sergius.nautical.exams.firestore.domain
+package com.sergius.firestore.domain
 
 data class FirestoreQuestion(
     var id: String? = null,
