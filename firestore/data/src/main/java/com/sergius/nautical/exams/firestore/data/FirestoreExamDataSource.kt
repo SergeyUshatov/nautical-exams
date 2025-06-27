@@ -12,13 +12,11 @@ import com.sergius.core.domain.util.ResultState
 import com.sergius.nautical.exams.firestore.domain.FirestoreQuestion
 import com.sergius.nautical.exams.firestore.domain.mapper.toQuestion
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineScope
 import timber.log.Timber
 import java.time.Month
 
 class FirestoreExamDataSource(
-    private val firestore: FirebaseFirestore,
-    private val applicationScope: CoroutineScope
+    private val firestore: FirebaseFirestore
 ) : RemoteExamDataSource {
 
     init {
@@ -61,10 +59,6 @@ class FirestoreExamDataSource(
             .addOnFailureListener {
                 Timber.Forest.e(it, "Error getting documents")
             }
-
-//        return applicationScope.async {
-//
-//        }.await()
         deferred.await()
         return exams
     }

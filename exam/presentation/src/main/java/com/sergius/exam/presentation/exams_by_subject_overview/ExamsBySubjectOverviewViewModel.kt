@@ -1,10 +1,16 @@
 package com.sergius.exam.presentation.exams_by_subject_overview
 
+import android.Manifest
+import android.content.Context
+import androidx.annotation.RequiresPermission
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.google.android.gms.ads.AdView
+import com.sergius.admob.data.AdMobManager
+import com.sergius.admob.data.randomDelay
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
@@ -20,18 +26,21 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import kotlin.random.Random
 
 class ExamsBySubjectOverviewViewModel(
     private val examRepository: ExamRepository,
     private val appSettings: AppSettings,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
+    private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher),
+    private val adMobManager: AdMobManager
 ) : ViewModel() {
     var selectedCategory by mutableStateOf(ExamCategory.UNDEFINED)
         private set
@@ -148,6 +157,18 @@ class ExamsBySubjectOverviewViewModel(
                 subjectWithStats = it,
                 onClick = { setSelectedSubject(it.subject) }
             )
+        }
+    }
+
+    @RequiresPermission(Manifest.permission.INTERNET)
+    fun getBanner(context: Context): AdView {
+        return adMobManager.getAdaptiveBanner(context = context)
+    }
+
+    fun loadAndShowInterstitialAd(context: Context) {
+        coroutineScope.launch(dispatcher) {
+            delay(Random.randomDelay())
+            adMobManager.showInterstitialAd(context)
         }
     }
 }

@@ -12,6 +12,9 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.exam.domain)
     implementation(projects.auth.domain)
+    implementation(projects.admob.data)
+    implementation(projects.admob.domain)
+    implementation(projects.admob.presentation)
 
     implementation(libs.coil.compose)
     implementation(libs.androidx.activity.compose)
