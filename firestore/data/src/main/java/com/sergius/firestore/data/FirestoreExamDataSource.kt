@@ -1,4 +1,4 @@
-package com.sergius.nautical.exams.firestore.data
+package com.sergius.firestore.data
 
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.toObjects
@@ -9,8 +9,8 @@ import com.sergius.core.domain.exam.ExamGroupBy
 import com.sergius.core.domain.exam.RemoteExamDataSource
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.ResultState
-import com.sergius.nautical.exams.firestore.domain.FirestoreQuestion
-import com.sergius.nautical.exams.firestore.domain.mapper.toQuestion
+import com.sergius.firestore.domain.FirestoreQuestion
+import com.sergius.firestore.domain.mapper.toQuestion
 import kotlinx.coroutines.CompletableDeferred
 import timber.log.Timber
 import java.time.Month

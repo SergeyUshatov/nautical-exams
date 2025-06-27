@@ -1,4 +1,4 @@
-package com.sergius.nautical.exams.firestore.domain.mapper
+package com.sergius.firestore.domain.mapper
 
 import com.sergius.core.domain.exam.AnswerOption
 import com.sergius.core.domain.exam.ExamCategory
@@ -6,8 +6,8 @@ import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.NauticalSubject
 import com.sergius.core.domain.exam.Question
 import com.sergius.core.domain.exam.QuestionOption
-import com.sergius.nautical.exams.firestore.domain.FirestoreQuestion
-import com.sergius.nautical.exams.firestore.domain.FirestoreQuestionOption
+import com.sergius.firestore.domain.FirestoreQuestion
+import com.sergius.firestore.domain.FirestoreQuestionOption
 
 fun FirestoreQuestion.toQuestion(): Question {
     return Question(
