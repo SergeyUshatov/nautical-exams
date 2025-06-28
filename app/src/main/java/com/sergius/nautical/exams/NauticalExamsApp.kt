@@ -1,6 +1,7 @@
 package com.sergius.nautical.exams
 
 import android.app.Application
+import com.sergius.admob.data.di.admobDataModule
 import com.sergius.auth.data.di.authModule
 import com.sergius.auth.presentation.di.signInModule
 import com.sergius.core.data.di.coreDataModule
@@ -11,10 +12,8 @@ import com.sergius.exam.presentation.exams_by_subject_overview.di.examsBySubject
 import com.sergius.exam.presentation.settings.di.settingsModule
 import com.sergius.exam.presentation.simulate_exam.di.simulateExamModule
 import com.sergius.exam.presentation.simulate_exam_overview.di.simulateExamOverviewModule
-import com.sergius.admob.data.di.admobDataModule
-import com.sergius.nautical.exams.di.appModule
 import com.sergius.firestore.data.di.firestoreModule
-import com.sergius.nautical_exams.BuildConfig
+import com.sergius.nautical.exams.di.appModule
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

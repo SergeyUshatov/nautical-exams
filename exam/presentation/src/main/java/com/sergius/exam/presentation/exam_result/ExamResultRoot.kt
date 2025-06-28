@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,17 +40,24 @@ import kotlin.random.Random
 
 @Composable
 fun ExamResultRoot(
-    viewmodel: ExamResultViewModel = koinViewModel(),
+    viewModel: ExamResultViewModel = koinViewModel(),
     resultId: String,
     onBackClick: () -> Unit
 ) {
-    viewmodel.updateExamResult(resultId)
-    val examResult = viewmodel.examResult.collectAsState()
+    viewModel.updateExamResult(resultId)
+    val examResult = viewModel.examResult.collectAsState()
+    val context = LocalContext.current
+    val interstitialAdId = stringResource(R.string.interstitial_test_ad_id)
     ExamResult(
         examResult = examResult.value,
         onAction = { action ->
             when (action) {
-                ExamResultAction.OnBackClick -> onBackClick()
+                ExamResultAction.OnBackClick -> {
+                    viewModel.incrementAppEngagement()
+                    viewModel.incrementAdOpportunity()
+                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
+                    onBackClick()
+                }
             }
         }
     )

@@ -1,6 +1,7 @@
 package com.sergius.exam.presentation.exam_by_subject
 
 import app.cash.turbine.test
+import com.sergius.admob.data.IInterstitialAdManager
 import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.exam.AnswerOption
@@ -30,6 +31,7 @@ import org.junit.jupiter.api.extension.ExtendWith
 class ExamBySubjectViewModelOnMockTest {
 
     private lateinit var appSettings: AppSettings
+    private lateinit var admobManager: IInterstitialAdManager
     private lateinit var examRepo: ExamRepository
     private lateinit var viewmodel: ExamBySubjectViewModel
 
@@ -58,12 +60,13 @@ class ExamBySubjectViewModelOnMockTest {
     @BeforeEach
     fun setup() {
         appSettings = mockk()
+        admobManager = mockk()
         examRepo = mockk(relaxed = true)
 
         coEvery { appSettings.getCurrentUserId() } returns "1"
         coEvery { appSettings.getSelectedCategory() } returns ExamCategory.PER
 
-        viewmodel = ExamBySubjectViewModel(examRepo, appSettings)
+        viewmodel = ExamBySubjectViewModel(examRepo, appSettings, admobManager)
     }
 
     @AfterEach

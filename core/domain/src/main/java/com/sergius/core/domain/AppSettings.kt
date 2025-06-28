@@ -13,8 +13,21 @@ interface AppSettings {
     suspend fun saveAdCooldownPeriod(adCooldownPeriod: Long)
     suspend fun getAdCooldownPeriod(): Long
 
-    suspend fun saveLastAdShownTime()
-
     @OptIn(ExperimentalTime::class)
     suspend fun getLastAdShownTime(): Instant
+    suspend fun saveLastAdShownTime()
+
+    suspend fun saveAppMinEngagementScore(appMinEngagementScore: Int)
+    suspend fun getAppMinEngagementScore(): Int
+
+    suspend fun resetAppEngagementScore()
+    suspend fun getAppEngagementScore(): Int
+    suspend fun incrementAppEngagementScore()
+
+    suspend fun resetAdOpportunityCount()
+    suspend fun getAdOpportunityCount(): Int
+    suspend fun incrementAdOpportunityCount()
+
+    suspend fun saveAdOpportunityThreshold(adOpportunityThreshold: Int)
+    suspend fun getAdOpportunityThreshold(): Int
 }

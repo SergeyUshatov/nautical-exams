@@ -1,5 +1,6 @@
 package com.sergius.admob.data
 
+import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.sergius.core.domain.AppSettings
@@ -15,20 +16,22 @@ import timber.log.Timber
 class ExamInterstitialAdLoadCallbackTest {
 
     private lateinit var appSettings: AppSettings
-    private lateinit var adsDeque: InterstitialAdsCache
+    private lateinit var cache: InterstitialAdsCache
     private lateinit var ad: InterstitialAd
     private lateinit var timber: Timber.Tree
     private lateinit var callback: ExamInterstitialAdLoadCallback
+    private lateinit var fullScreenContentCallback: FullScreenContentCallback
 
     @BeforeEach
     fun setup() {
         appSettings = mockk(relaxed = true)
-        adsDeque = mockk<InterstitialAdsCache>(relaxed = true)
+        cache = mockk<InterstitialAdsCache>(relaxed = true)
+        fullScreenContentCallback = mockk(relaxed = true)
         ad = mockk<InterstitialAd>(relaxed = true)
         timber = mockk<Timber.Tree>(relaxed = true)
         Timber.plant(timber)
 
-        callback = ExamInterstitialAdLoadCallback(appSettings = appSettings, deque = adsDeque)
+        callback = ExamInterstitialAdLoadCallback(cache = cache, fullScreenContentCallback = fullScreenContentCallback)
     }
 
     @AfterEach
@@ -40,9 +43,9 @@ class ExamInterstitialAdLoadCallbackTest {
     fun `test onAdLoaded adds ad to queue and sets callback`() {
         callback.onAdLoaded(ad)
 
-        verify { adsDeque.add(ad) }
-        verify { ad.fullScreenContentCallback = any<ExamsInterstitialFullScreenContentCallback>() }
-        verify { timber.i("ExamInterstitialAdLoadCallback: Interstitial ad loaded successfully.") }
+        verify { cache.add(ad) }
+        verify { ad.fullScreenContentCallback = fullScreenContentCallback }
+        verify { timber.d("ExamInterstitialAdLoadCallback: Interstitial ad loaded successfully.") }
     }
 
     @Test
@@ -54,6 +57,6 @@ class ExamInterstitialAdLoadCallbackTest {
 
         callback.onAdFailedToLoad(error)
 
-        verify { timber.i("ExamInterstitialAdLoadCallback: Interstitial ad failed to load ad: 123 - Mock error message") }
+        verify { timber.w("ExamInterstitialAdLoadCallback: Interstitial ad failed to load ad: 123 - Mock error message") }
     }
 }

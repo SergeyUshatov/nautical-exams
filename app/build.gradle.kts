@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.sergius.nautical_exams"
+    namespace = "com.sergius.nautical.exams"
 
     defaultConfig {
         testInstrumentationRunner = "com.sergius.nautical.exams.KoinTestRunner2"

@@ -13,7 +13,7 @@ import com.sergius.exam.fakes.AdMobManagerFake
 import com.sergius.exam.fakes.AppSettingsFake
 import com.sergius.exam.fakes.ExamRepositoryFake
 import com.sergius.exam.truth.extension.ExamSubjectStatisticsUiSubject
-import com.sergius.admob.data.AdMobManager
+import com.sergius.admob.data.IInterstitialAdManager
 import io.mockk.unmockkAll
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -41,7 +41,7 @@ class ExamsBySubjectOverviewViewModelTest {
 
     private var examRepo: ExamRepository = ExamRepositoryFake()
     private var appSettings: AppSettings = AppSettingsFake()
-    private var adMobManager: AdMobManager = AdMobManagerFake()
+    private var adMobManager: IInterstitialAdManager = AdMobManagerFake()
 
     private lateinit var viewmodel: ExamsBySubjectOverviewViewModel
 
@@ -51,7 +51,12 @@ class ExamsBySubjectOverviewViewModelTest {
             appSettings.saveCurrentUserId("1")
             appSettings.saveSelectedCategory(ExamCategory.PER)
         }
-        viewmodel = ExamsBySubjectOverviewViewModel(examRepo, appSettings, testDispatcher, coroutineScope, adMobManager)
+        viewmodel = ExamsBySubjectOverviewViewModel(
+            examRepository = examRepo,
+            appSettings = appSettings,
+            adMobManager = adMobManager,
+            dispatcher = testDispatcher,
+            coroutineScope = coroutineScope)
     }
 
     @AfterEach

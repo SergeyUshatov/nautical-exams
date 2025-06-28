@@ -1,5 +1,6 @@
 package com.sergius.admob.data
 
+import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
@@ -9,16 +10,16 @@ import timber.log.Timber
 private const val TAG = "ExamInterstitialAdLoadCallback"
 
 class ExamInterstitialAdLoadCallback(
-    private val appSettings: AppSettings,
-    private val deque: InterstitialAdsCache
+    private val cache: InterstitialAdsCache,
+    private val fullScreenContentCallback: FullScreenContentCallback
 ) : InterstitialAdLoadCallback() {
     override fun onAdLoaded(ad: InterstitialAd) {
-        Timber.i("$TAG: Interstitial ad loaded successfully.")
-        deque.add(ad)
-        ad.fullScreenContentCallback = ExamsInterstitialFullScreenContentCallback(appSettings = appSettings)
+        Timber.d("$TAG: Interstitial ad loaded successfully.")
+        cache.add(ad)
+        ad.fullScreenContentCallback = fullScreenContentCallback
     }
 
     override fun onAdFailedToLoad(error: LoadAdError) {
-        Timber.i("$TAG: Interstitial ad failed to load ad: ${error.code} - ${error.message}")
+        Timber.w("$TAG: Interstitial ad failed to load ad: ${error.code} - ${error.message}")
     }
 }

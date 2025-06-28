@@ -1,30 +1,60 @@
 package com.sergius.admob.data
 
 import com.google.android.gms.ads.interstitial.InterstitialAd
+import timber.log.Timber
+import java.util.LinkedList
 
-class InterstitialAdsCache(val maxSize: Int) {
-    private val interstitialAds = ArrayDeque<InterstitialAd>(initialCapacity = maxSize)
+class InterstitialAdsCache(val maxSize: Int, private val expirationTimeMillis: Long = 600000L) {
+    private val cache = LinkedList<Pair<InterstitialAd, Long>>()
 
     val threshold: Int = maxSize / 2
 
-    fun size() = interstitialAds.size
+    fun size(): Int {
+        evictStaleAds()
+        return cache.size
+    }
 
     fun add(ad: InterstitialAd) {
-        if (interstitialAds.size >= maxSize) {
-            interstitialAds.removeFirst()
+        evictStaleAds()
+        if (cache.size < maxSize) {
+            cache.add(Pair(ad, System.currentTimeMillis()))
+            Timber.d("Ad added to cache. Current size: ${cache.size}")
+        } else {
+            Timber.w("Cache is full. Cannot add more ads.")
         }
-        interstitialAds.addLast(ad)
     }
 
     fun getAndRemove(): InterstitialAd? {
-        return if (interstitialAds.isNotEmpty()) {
-            interstitialAds.removeFirst()
+        evictStaleAds()
+        return if (cache.isNotEmpty()) {
+            val first = cache.removeFirst().first
+            Timber.d("Ad retrieved from cache. Remaining size: ${cache.size}")
+            first
         } else {
+            Timber.w("Cache is empty. No ads to retrieve.")
             null
         }
     }
 
-    fun isEmpty() = interstitialAds.isEmpty()
+    fun isEmpty(): Boolean {
+        evictStaleAds()
+        return cache.isEmpty()
+    }
 
-    fun shouldPreLoadInterstitialAds() = isEmpty() || size() < threshold
+    fun shouldPreLoadInterstitialAds(): Boolean {
+        evictStaleAds()
+        return isEmpty() || size() < threshold
+    }
+
+    private fun evictStaleAds() {
+        val currentTime = System.currentTimeMillis()
+        val iterator = cache.iterator()
+        while (iterator.hasNext()) {
+            val (_, timestamp) = iterator.next()
+            if (currentTime - timestamp > expirationTimeMillis) {
+                iterator.remove()
+                Timber.d("Stale ad evicted from cache.")
+            }
+        }
+    }
 }

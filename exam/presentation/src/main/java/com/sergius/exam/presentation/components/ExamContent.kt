@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.google.android.gms.ads.AdView
 import com.sergius.core.presentation.designsystem.components.ExamTitle
 import com.sergius.core.presentation.designsystem.components.NextQuestionButton
 import com.sergius.core.presentation.designsystem.components.QuestionTextBox
@@ -24,7 +25,7 @@ import com.sergius.core.presentation.designsystem.components.StopExamButton
 import com.sergius.exam.domain.QuestionNumberUiDto
 import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.R
-import com.sergius.exam.presentation.exam.ExamAction
+import com.sergius.exam.presentation.actions.ExamAction
 import com.sergius.exam.presentation.getAnsweredTextColor
 import com.sergius.exam.presentation.getBackgroundColor
 import kotlinx.coroutines.launch
@@ -42,6 +43,7 @@ fun ExamContent(
     questionsNumbers: List<QuestionNumberUiDto>,
     question: QuestionUiDto,
     modifier: Modifier = Modifier,
+    banner: AdView? = null,
     isLastQuestion: Boolean = false,
     onAction: (ExamAction) -> Unit
 ) {
