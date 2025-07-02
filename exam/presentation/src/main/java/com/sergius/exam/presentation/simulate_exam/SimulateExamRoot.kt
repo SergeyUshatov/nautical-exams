@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergius.core.domain.exam.AnswerOption
@@ -13,8 +14,9 @@ import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.domain.QuestionNumberUiDto
 import com.sergius.exam.domain.QuestionUiDto
+import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.components.ExamContent
-import com.sergius.exam.presentation.exam.ExamAction
+import com.sergius.exam.presentation.actions.ExamAction
 import com.sergius.exam.presentation.mappers.toQuestionOptionUiDto
 import org.koin.androidx.compose.koinViewModel
 
@@ -39,6 +41,7 @@ fun SimulateExamRoot(
     }
 
     val context = LocalContext.current
+    val interstitialAdId = stringResource(R.string.interstitial_test_ad_id)
     SimulateExam(
         subject = viewModel.category.name,
         questionsNumbers = questionNumbers,
@@ -47,6 +50,9 @@ fun SimulateExamRoot(
         onAction = { action ->
             when (action) {
                 ExamAction.OnQuestionOptionClick -> {
+                    viewModel.incrementAppEngagement()
+                    viewModel.incrementAdOpportunity()
+                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
                     viewModel.saveAnswer(onError = {
                         Toast.makeText(context, "Failed to save answer", Toast.LENGTH_SHORT).show()
                     })
@@ -57,8 +63,18 @@ fun SimulateExamRoot(
                     }
                 }
 
-                ExamAction.OnNextQuestionClick -> viewModel.proceedToTheNextQuestion()
-                ExamAction.OnCompleteExamClick -> onCompleteExamClick(viewModel.examId)
+                ExamAction.OnNextQuestionClick -> {
+                    viewModel.incrementAppEngagement()
+                    viewModel.incrementAdOpportunity()
+                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
+                    viewModel.proceedToTheNextQuestion()
+                }
+                ExamAction.OnCompleteExamClick -> {
+                    viewModel.incrementAppEngagement()
+                    viewModel.incrementAdOpportunity()
+                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
+                    onCompleteExamClick(viewModel.examId)
+                }
             }
         }
     )

@@ -3,6 +3,7 @@ package com.sergius.core.data.settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.sergius.core.data.BuildConfig
@@ -13,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
@@ -21,6 +23,10 @@ private val ACTIVE_EXAM_CATEGORY = stringPreferencesKey("active_exam_category")
 private val ACTIVE_USER = stringPreferencesKey("active_user")
 private val AD_COOLDOWN_PERIOD = longPreferencesKey("ad_cooldown_period")
 private val AD_LAST_SHOWN_TIMESTAMP = longPreferencesKey("ad_last_shown_timestamp")
+private val APP_ENGAGEMENT_SCORE = intPreferencesKey("app_engagement_score")
+private val APP_MIN_ENGAGEMENT_SCORE = intPreferencesKey("app_min_engagement_score")
+private val AD_OPPORTUNITY_COUNT = intPreferencesKey("ad_opportunity_count")
+private val AD_OPPORTUNITY_THRESHOLD = intPreferencesKey("ad_opportunity_threshold")
 
 class DataStoreSettings(
     private val dataStore: DataStore<Preferences>,
@@ -29,12 +35,14 @@ class DataStoreSettings(
 
     override suspend fun getSelectedCategory(): ExamCategory {
         return withContext(dispatcher) {
-            val examCategory = dataStore.data
+            val examCategoryStr = dataStore.data
                 .map { preferences ->
                     preferences[ACTIVE_EXAM_CATEGORY] ?: "PNB"
                 }.first()
 
-            ExamCategory.valueOf(examCategory)
+            val examCategory = ExamCategory.valueOf(examCategoryStr)
+            Timber.i("Loaded exam category: $examCategory")
+            examCategory
         }
     }
 
@@ -42,14 +50,17 @@ class DataStoreSettings(
         dataStore.edit { preferences ->
             preferences[ACTIVE_EXAM_CATEGORY] = examCategory.name
         }
+        Timber.i("Saved exam category: ${examCategory.name}")
     }
 
     override suspend fun getCurrentUserId(): String {
         return withContext(dispatcher) {
-            dataStore.data
+            val currentUserId = dataStore.data
                 .map { preferences ->
                     preferences[ACTIVE_USER] ?: ""
                 }.first()
+            Timber.i("Loaded current user ID: $currentUserId")
+            currentUserId
         }
     }
 
@@ -57,6 +68,7 @@ class DataStoreSettings(
         dataStore.edit { preferences ->
             preferences[ACTIVE_USER] = userId
         }
+        Timber.i("Saved current user ID: $userId")
     }
 
     override suspend fun clearCurrentUserId() {
@@ -64,39 +76,139 @@ class DataStoreSettings(
             dataStore.edit { preferences ->
                 preferences.remove(ACTIVE_USER)
             }
+            Timber.i("Cleared current user ID")
         }
     }
 
     override suspend fun saveAdCooldownPeriod(adCooldownPeriod: Long) {
         dataStore.edit { preferences ->
-            preferences[AD_COOLDOWN_PERIOD] = adCooldownPeriod.toLong()
+            preferences[AD_COOLDOWN_PERIOD] = adCooldownPeriod
         }
+        Timber.i("Saved interstitial ad cooldown period: $adCooldownPeriod")
     }
 
     override suspend fun getAdCooldownPeriod(): Long {
         return withContext(dispatcher) {
-            dataStore.data
+            val adCooldownPeriod = dataStore.data
                 .map { preferences ->
                     preferences[AD_COOLDOWN_PERIOD] ?: BuildConfig.AD_COOLDOWN_PERIOD
                 }.first()
+            Timber.i("Loaded interstitial ad cooldown period: $adCooldownPeriod")
+            adCooldownPeriod
         }
     }
 
     @OptIn(ExperimentalTime::class)
     override suspend fun saveLastAdShownTime() {
+        val now = Clock.System.now().toEpochMilliseconds()
         dataStore.edit { preferences ->
-            preferences[AD_LAST_SHOWN_TIMESTAMP] = Clock.System.now().toEpochMilliseconds()
+            preferences[AD_LAST_SHOWN_TIMESTAMP] = now
         }
+        Timber.i("Saved last interstitial ad show time: $now")
     }
 
     @OptIn(ExperimentalTime::class)
     override suspend fun getLastAdShownTime(): Instant {
         return withContext(dispatcher) {
-            dataStore.data
+            val lastAdShownTime = dataStore.data
                 .map { preferences ->
                     (preferences[AD_LAST_SHOWN_TIMESTAMP] ?: 0L)
                         .let { Instant.fromEpochMilliseconds(it) }
                 }.first()
+            Timber.i("Loaded last interstitial ad show time: $lastAdShownTime")
+            lastAdShownTime
+        }
+    }
+
+    override suspend fun saveAppMinEngagementScore(appMinEngagementScore: Int) {
+        dataStore.edit { preferences ->
+            preferences[APP_MIN_ENGAGEMENT_SCORE] = appMinEngagementScore
+        }
+        Timber.i("Saved app min engagement score: $appMinEngagementScore")
+    }
+
+    override suspend fun getAppMinEngagementScore(): Int {
+        return withContext(dispatcher) {
+            val appMinEngagementScore = dataStore.data
+                .map { preferences ->
+                    preferences[APP_MIN_ENGAGEMENT_SCORE] ?: 0
+                }.first()
+            Timber.i("Loaded app min engagement score: $appMinEngagementScore")
+            appMinEngagementScore
+        }
+    }
+
+    override suspend fun resetAppEngagementScore() {
+        if (getAppEngagementScore() > getAppMinEngagementScore()) {
+            dataStore.edit { preferences ->
+                preferences[APP_ENGAGEMENT_SCORE] = 0
+            }
+            Timber.i("Reset app engagement score to 0")
+        }
+    }
+
+    override suspend fun getAppEngagementScore(): Int {
+        return withContext(dispatcher) {
+            val appEngagementScore = dataStore.data
+                .map { preferences ->
+                    preferences[APP_ENGAGEMENT_SCORE] ?: 0
+                }.first()
+            Timber.i("Loaded app engagement score: $appEngagementScore")
+            appEngagementScore
+        }
+    }
+
+    override suspend fun incrementAppEngagementScore() {
+        val engagementScore = getAppEngagementScore() + 1
+        dataStore.edit { preferences ->
+            preferences[APP_ENGAGEMENT_SCORE] = engagementScore
+        }
+        Timber.i("Incremented app engagement score: $engagementScore")
+    }
+
+    override suspend fun resetAdOpportunityCount() {
+        if (getAdOpportunityCount() >= getAdOpportunityThreshold()) {
+            dataStore.edit { preferences ->
+                preferences[AD_OPPORTUNITY_COUNT] = 0
+            }
+            Timber.i("Reset ad opportunity count to 0")
+        }
+    }
+
+    override suspend fun getAdOpportunityCount(): Int {
+        return withContext(dispatcher) {
+            val adOpportunityCount = dataStore.data
+                .map { preferences ->
+                    preferences[AD_OPPORTUNITY_COUNT] ?: 0
+                }.first()
+            Timber.i("Loaded ad opportunity count: $adOpportunityCount")
+            adOpportunityCount
+        }
+    }
+
+    override suspend fun incrementAdOpportunityCount() {
+        val appEngagementScore = getAppEngagementScore() + 1
+        dataStore.edit { preferences ->
+            preferences[AD_OPPORTUNITY_COUNT] = appEngagementScore
+        }
+        Timber.i("Incremented ad opportunity count: $appEngagementScore")
+    }
+
+    override suspend fun saveAdOpportunityThreshold(adOpportunityThreshold: Int) {
+        dataStore.edit { preferences ->
+            preferences[AD_OPPORTUNITY_THRESHOLD] = adOpportunityThreshold
+        }
+        Timber.i("Saved ad opportunity threshold: $adOpportunityThreshold")
+    }
+
+    override suspend fun getAdOpportunityThreshold(): Int {
+        return withContext(dispatcher) {
+            val adOpportunityThreshold = dataStore.data
+                .map { preferences ->
+                    preferences[AD_OPPORTUNITY_THRESHOLD] ?: 0
+                }.first()
+            Timber.i("Loaded ad opportunity threshold: $adOpportunityThreshold")
+            adOpportunityThreshold
         }
     }
 }

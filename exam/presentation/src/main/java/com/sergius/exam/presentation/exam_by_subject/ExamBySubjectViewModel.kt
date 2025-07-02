@@ -1,10 +1,9 @@
 package com.sergius.exam.presentation.exam_by_subject
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
+import com.sergius.admob.data.IInterstitialAdManager
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
@@ -14,8 +13,8 @@ import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.util.ResultState
 import com.sergius.exam.domain.ExamResultUi
-import com.sergius.exam.domain.QuestionNumberUiDto
 import com.sergius.exam.domain.QuestionUiDto
+import com.sergius.exam.presentation.ExamViewModel
 import com.sergius.exam.presentation.mappers.toAnswer
 import com.sergius.exam.presentation.mappers.toExamResult
 import com.sergius.exam.presentation.mappers.toQuestionNumberUiDto
@@ -33,11 +32,18 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 
 class ExamBySubjectViewModel(
-    private val examRepository: ExamRepository,
-    private val appSettings: AppSettings,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
-) : ViewModel() {
+    examRepository: ExamRepository,
+    appSettings: AppSettings,
+    adMobManager: IInterstitialAdManager,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
+) : ExamViewModel(
+    examRepository = examRepository,
+    appSettings = appSettings,
+    adMobManager = adMobManager,
+    dispatcher = dispatcher,
+    coroutineScope = coroutineScope
+) {
     private val _isStarted = MutableStateFlow(false)
     private val _isLoading = MutableStateFlow(false)
     val isLoading = _isLoading
@@ -56,17 +62,8 @@ class ExamBySubjectViewModel(
 
     private val _mode = MutableStateFlow(ExamSubMode.ALL_QUESTIONS)
 
-    private var userId by mutableStateOf("")
     private val _examId = MutableStateFlow("")
     private val _examResult = mutableStateOf(ExamResultUi(category = selectedCategory, type = ExamResultType.BySubject))
-
-    private val _questionsUi = mutableStateListOf<QuestionUiDto>()
-
-    private val _questionsNumbers = mutableStateListOf<QuestionNumberUiDto>()
-    val questionsNumbers: List<QuestionNumberUiDto> = _questionsNumbers
-
-    var currentQuestion = mutableStateOf(QuestionUiDto(id = "", userId = ""))
-        private set
 
     fun start(mode: String, subject: String) {
         coroutineScope.launch(dispatcher) {
@@ -139,17 +136,6 @@ class ExamBySubjectViewModel(
         }
     }
 
-    fun proceedToTheNextQuestion() {
-        coroutineScope.launch(dispatcher) {
-            Timber.i("Proceeding To The Next Question")
-            if (!isLastQuestion()) {
-                val currentIndex = _questionsUi.indexOf(currentQuestion.value)
-                currentQuestion.value = _questionsUi[currentIndex + 1]
-                currentQuestion.value.answered = false
-            }
-        }
-    }
-
     fun saveAnswer(onError: () -> Unit = {}) {
         coroutineScope.launch(dispatcher) {
             Timber.i("Saving answer")
@@ -172,10 +158,6 @@ class ExamBySubjectViewModel(
                 Timber.i("Answer saved with id: ${answerResult.data}")
             }
         }
-    }
-
-    fun isLastQuestion(): Boolean {
-        return currentQuestion.value.questionNumber == _questionsNumbers.size
     }
 
     private fun updateMode(mode: String) {

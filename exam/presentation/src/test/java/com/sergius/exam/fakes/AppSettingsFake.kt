@@ -49,4 +49,44 @@ class AppSettingsFake: AppSettings {
     override suspend fun getLastAdShownTime(): Instant {
         return Instant.fromEpochMilliseconds(lastAdShownTime)
     }
+
+    override suspend fun saveAppMinEngagementScore(appMinEngagementScore: Int) {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getAppMinEngagementScore(): Int {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun resetAppEngagementScore() {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getAppEngagementScore(): Int {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun incrementAppEngagementScore() {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun resetAdOpportunityCount() {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getAdOpportunityCount(): Int {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun incrementAdOpportunityCount() {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun saveAdOpportunityThreshold(adOpportunityThreshold: Int) {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getAdOpportunityThreshold(): Int {
+        TODO("Not yet implemented")
+    }
 }

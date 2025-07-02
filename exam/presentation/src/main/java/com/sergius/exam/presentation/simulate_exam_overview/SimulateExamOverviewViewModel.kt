@@ -4,15 +4,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sergius.admob.data.IInterstitialAdManager
 import com.sergius.core.domain.AppSettings
+import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamHistory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamHistoryUI
+import com.sergius.exam.presentation.ExamViewModel
 import com.sergius.exam.presentation.mappers.toExamHistoryUI
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
@@ -20,9 +26,18 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class SimulateExamOverviewViewModel(
-    private val examRepository: ExamRepository,
-    private val dataStoreSettings: AppSettings
-): ViewModel() {
+    examRepository: ExamRepository,
+    appSettings: AppSettings,
+    adMobManager: IInterstitialAdManager,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher),
+): ExamViewModel(
+    examRepository = examRepository,
+    appSettings = appSettings,
+    adMobManager = adMobManager,
+    dispatcher = dispatcher,
+    coroutineScope = coroutineScope
+) {
     var selectedCategory by mutableStateOf(ExamCategory.UNDEFINED)
         private set
 
@@ -44,9 +59,11 @@ class SimulateExamOverviewViewModel(
     private val history: List<ExamHistory> = _history
 
     fun loadExamsHistory() {
+        incrementAppEngagement()
+        incrementAdOpportunity()
         viewModelScope.launch {
             _isLoading.value = true
-            selectedCategory = dataStoreSettings.getSelectedCategory()
+            selectedCategory = appSettings.getSelectedCategory()
             val history = examRepository.getExamsHistory(selectedCategory)
             _history.clear()
             _history.addAll(history)

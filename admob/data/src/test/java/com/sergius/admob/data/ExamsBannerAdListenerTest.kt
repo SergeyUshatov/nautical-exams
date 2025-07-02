@@ -1,7 +1,6 @@
 package com.sergius.admob.data
 
 import com.google.android.gms.ads.LoadAdError
-import com.sergius.admob.data.ExamsBannerAdListener
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.unmockkAll

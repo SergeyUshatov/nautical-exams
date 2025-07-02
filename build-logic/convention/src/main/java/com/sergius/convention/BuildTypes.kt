@@ -26,6 +26,8 @@ internal fun Project.configureBuildTypes(
         val firestoreEmulatorHost = gradleLocalProperties(rootDir, providers).getProperty("FIRESTORE_EMULATOR_HOST")
         val firestoreEmulatorPort = gradleLocalProperties(rootDir, providers).getProperty("FIRESTORE_EMULATOR_PORT")
         val adCooldownPeriod = gradleLocalProperties(rootDir, providers).getProperty("AD_COOLDOWN_PERIOD")
+        val appMinEngagementScore = gradleLocalProperties(rootDir, providers).getProperty("APP_MIN_ENGAGEMENT_SCORE")
+        val adOpportunityThreshold = gradleLocalProperties(rootDir, providers).getProperty("AD_OPPORTUNITY_THRESHOLD")
 
         val props = mapOf(
             "baseUrl" to baseUrl,
@@ -35,6 +37,8 @@ internal fun Project.configureBuildTypes(
             "firestoreEmulatorHost" to firestoreEmulatorHost,
             "firestoreEmulatorPort" to firestoreEmulatorPort.toInt(),
             "adCooldownPeriod" to adCooldownPeriod.toLong(),
+            "appMinEngagementScore" to appMinEngagementScore.toInt(),
+            "adOpportunityThreshold" to adOpportunityThreshold.toInt(),
         )
 
         when (extensionType) {
@@ -83,6 +87,8 @@ private fun BuildType.configureDebugBuildType(props: Map<String, Any>) {
     buildConfigField("String", "FIRESTORE_EMULATOR_HOST", "\"${props["firestoreEmulatorHost"]}\"")
     buildConfigField("Integer", "FIRESTORE_EMULATOR_PORT", "${props["firestoreEmulatorPort"]}")
     buildConfigField("Long", "AD_COOLDOWN_PERIOD", "${props["adCooldownPeriod"]}L")
+    buildConfigField("Integer", "APP_MIN_ENGAGEMENT_SCORE", "${props["appMinEngagementScore"]}")
+    buildConfigField("Integer", "AD_OPPORTUNITY_THRESHOLD", "${props["adOpportunityThreshold"]}")
 }
 
 private fun BuildType.configureDebugBuildType(apiKey: String) {
@@ -92,6 +98,8 @@ private fun BuildType.configureDebugBuildType(apiKey: String) {
 
 private fun BuildType.configureReleaseBuildType(props: Map<String, Any>) {
     buildConfigField("Long", "AD_COOLDOWN_PERIOD", "${props["adCooldownPeriod"]}L")
+    buildConfigField("Integer", "APP_MIN_ENGAGEMENT_SCORE", "${props["appMinEngagementScore"]}")
+    buildConfigField("Integer", "AD_OPPORTUNITY_THRESHOLD", "${props["adOpportunityThreshold"]}")
 }
 
 private fun BuildType.configureReleaseBuildType(

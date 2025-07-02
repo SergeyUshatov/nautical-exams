@@ -1,13 +1,14 @@
 package com.sergius.exam.presentation.exam_result
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import com.sergius.admob.data.IInterstitialAdManager
+import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResultId
 import com.sergius.exam.domain.ExamResultUi
 import com.sergius.exam.domain.isValid
+import com.sergius.exam.presentation.ExamViewModel
 import com.sergius.exam.presentation.mappers.toExamResultUi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -19,11 +20,18 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 
 class ExamResultViewModel(
-    private val examRepository: ExamRepository,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
-) : ViewModel() {
-
+    examRepository: ExamRepository,
+    appSettings: AppSettings,
+    adMobManager: IInterstitialAdManager,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
+): ExamViewModel(
+    examRepository = examRepository,
+    appSettings = appSettings,
+    adMobManager = adMobManager,
+    dispatcher = dispatcher,
+    coroutineScope = coroutineScope
+) {
     private val _examResult = MutableStateFlow(ExamResultUi(category = ExamCategory.UNDEFINED))
     val examResult = _examResult.asStateFlow()
 

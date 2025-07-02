@@ -1,6 +1,7 @@
 package com.sergius.exam.presentation.exam_by_subject
 
 import app.cash.turbine.test
+import com.sergius.admob.data.IInterstitialAdManager
 import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
@@ -8,6 +9,7 @@ import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
+import com.sergius.exam.fakes.AdMobManagerFake
 import com.sergius.exam.fakes.AppSettingsFake
 import com.sergius.exam.fakes.ExamRepositoryFake
 import com.sergius.exam.fakes.getTestQuestions
@@ -36,6 +38,7 @@ class ExamBySubjectViewModelTest {
 
     private var examRepo: ExamRepository = ExamRepositoryFake()
     private var appSettings: AppSettings = AppSettingsFake()
+    private var admobManager: IInterstitialAdManager = AdMobManagerFake()
 
     private lateinit var viewmodel: ExamBySubjectViewModel
 
@@ -48,11 +51,11 @@ class ExamBySubjectViewModelTest {
             appSettings.saveSelectedCategory(ExamCategory.PER)
         }
 
-        viewmodel = ExamBySubjectViewModel(examRepo, appSettings, testDispatcher, coroutineScope)
+        viewmodel = ExamBySubjectViewModel(examRepo, appSettings, admobManager, testDispatcher, coroutineScope)
     }
 
     @Test
-    fun `test question numbers list is set`() = runTest(testDispatcher)  {
+    fun `test question numbers list is set`() = runTest(testDispatcher) {
         loadQuestions()
         val expectedNumbers = examRepo.getTestQuestionsNumbers()
         val actual = viewmodel.questionsNumbers.map { it.questionNumber }
@@ -61,7 +64,7 @@ class ExamBySubjectViewModelTest {
     }
 
     @Test
-    fun `test current question is set`() = runTest(testDispatcher)  {
+    fun `test current question is set`() = runTest(testDispatcher) {
         loadQuestions()
         val actualQuestion = viewmodel.currentQuestion.value
         val expectedQuestion = examRepo.getTestQuestions().first()
@@ -70,7 +73,7 @@ class ExamBySubjectViewModelTest {
     }
 
     @Test
-    fun `test current question is set to next question`() = runTest(testDispatcher)  {
+    fun `test current question is set to next question`() = runTest(testDispatcher) {
         loadQuestions()
         viewmodel.proceedToTheNextQuestion()
         advanceUntilIdle()
@@ -82,7 +85,7 @@ class ExamBySubjectViewModelTest {
     }
 
     @Test
-    fun `test current question equals the last question when the last question is answered`() = runTest(testDispatcher)  {
+    fun `test current question equals the last question when the last question is answered`() = runTest(testDispatcher) {
         loadQuestions()
         viewmodel.questionsNumbers.forEach {
             viewmodel.proceedToTheNextQuestion()
@@ -96,7 +99,7 @@ class ExamBySubjectViewModelTest {
     }
 
     @Test
-    fun `test selected option is correct`() = runTest(testDispatcher)  {
+    fun `test selected option is correct`() = runTest(testDispatcher) {
         loadQuestions()
         advanceUntilIdle()
         viewmodel.currentQuestion.value.options.first().selected = true
@@ -106,7 +109,7 @@ class ExamBySubjectViewModelTest {
     }
 
     @Test
-    fun `test selected option is incorrect`() = runTest(testDispatcher)  {
+    fun `test selected option is incorrect`() = runTest(testDispatcher) {
         loadQuestions()
         viewmodel.currentQuestion.value.options.last().selected = true
 
@@ -115,7 +118,7 @@ class ExamBySubjectViewModelTest {
     }
 
     @Test
-    fun `proceed to the next question updates current question`() = runTest(testDispatcher)  {
+    fun `proceed to the next question updates current question`() = runTest(testDispatcher) {
         loadQuestions()
         viewmodel.proceedToTheNextQuestion()
         advanceUntilIdle()
@@ -124,7 +127,7 @@ class ExamBySubjectViewModelTest {
     }
 
     @Test
-    fun `is last question returns true for the last question`() = runTest(testDispatcher)  {
+    fun `is last question returns true for the last question`() = runTest(testDispatcher) {
         loadQuestions()
         viewmodel.proceedToTheNextQuestion()
         advanceUntilIdle()
@@ -133,13 +136,13 @@ class ExamBySubjectViewModelTest {
     }
 
     @Test
-    fun `is last question returns false for non-last question`() = runTest(testDispatcher)  {
+    fun `is last question returns false for non-last question`() = runTest(testDispatcher) {
         loadQuestions()
         assertFalse(viewmodel.isLastQuestion())
     }
 
     @Test
-    fun `test unanswered question returned`() = runTest(testDispatcher)  {
+    fun `test unanswered question returned`() = runTest(testDispatcher) {
         loadQuestions()
         val questions = examRepo.getUnansweredAndIncorrectQuestionsBySubject(testSubject, appSettings.getCurrentUserId())
         val expectedQuestions = examRepo.getTestQuestions()
@@ -149,7 +152,7 @@ class ExamBySubjectViewModelTest {
 
 
     @Test
-    fun `test category is set`() = runTest(testDispatcher)  {
+    fun `test category is set`() = runTest(testDispatcher) {
         loadQuestions()
         assertNotEquals(ExamCategory.UNDEFINED, viewmodel.selectedCategory)
     }

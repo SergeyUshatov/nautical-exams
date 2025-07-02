@@ -2,7 +2,7 @@ package com.sergius.admob.data
 
 import kotlin.random.Random
 
-fun Random.randomDelay(
+fun Random.nextDelay(
     minMillis: Long = 2000L,
     maxMillis: Long = 10000L
 ): Long {

@@ -17,11 +17,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.android.gms.ads.AdView
+import com.sergius.admob.presentation.BannerAd
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamCategorySubjects
 import com.sergius.core.domain.exam.ExamModeId
@@ -33,12 +33,12 @@ import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffo
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubModeUi
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
+import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.components.CategorySubjectsStatistics
 import com.sergius.exam.presentation.components.CategoryTitle
 import com.sergius.exam.presentation.components.ExamSubModes
 import com.sergius.exam.presentation.components.ExamsNavigationBar
 import com.sergius.exam.presentation.components.SelectSubjectText
-import com.sergius.admob.presentation.BannerAd
 import org.koin.androidx.compose.koinViewModel
 
 @RequiresPermission(Manifest.permission.INTERNET)
@@ -59,18 +59,18 @@ fun ExamBySubjectOverviewRoot(
     }
 
     val context = LocalActivity.current as Activity
-    val banner = viewModel.getBanner(context)
-
+    val interstitialAdId = stringResource(R.string.interstitial_test_ad_id)
     ExamBySubjectOverview(
         bottomBar = bottomBar,
         subjectsWithStats = subjectStatistics,
         category = viewModel.getCategoryUi(),
         subModes = viewModel.getSubModes(),
-        banner = banner,
         onAction = { action ->
             when (action) {
                 ExamBySubjectOverviewAction.onSubjectClick -> {
-                    viewModel.loadAndShowInterstitialAd(context = context)
+                    viewModel.incrementAppEngagement()
+                    viewModel.incrementAdOpportunity()
+                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
                     onSubjectClick(
                         viewModel.chosenSubject,
                         viewModel.selectedSubMode.name
@@ -89,7 +89,6 @@ fun ExamBySubjectOverview(
     subjectsWithStats: List<ExamSubjectStatisticsUi>,
     category: ExamCategoryUi,
     subModes: List<ExamSubModeUi>,
-    banner: AdView? = null,
     onAction: (ExamBySubjectOverviewAction) -> Unit,
 ) {
     NauticalExamsScaffold(
@@ -125,9 +124,7 @@ fun ExamBySubjectOverview(
             )
 
             Spacer(modifier = Modifier.padding(vertical = 4.dp))
-            banner?.let {
-                BannerAd(adView = it, Modifier.padding(vertical = 2.dp))
-            }
+            BannerAd(adUnitId = stringResource(R.string.banner_ad_id))
         }
     }
 }
@@ -159,7 +156,7 @@ private fun RunOverviewScreenPreview() {
         )
     }
 
-    var selectedItemIndex = remember { mutableIntStateOf(1) }
+    val selectedItemIndex = remember { mutableIntStateOf(1) }
     val bottomBar: @Composable () -> Unit = {
         ExamsNavigationBar(
             selectedItemIndex = selectedItemIndex,
@@ -167,14 +164,12 @@ private fun RunOverviewScreenPreview() {
         )
     }
 
-
     NauticalExamsTheme {
         ExamBySubjectOverview(
             bottomBar = bottomBar,
             subjectsWithStats = subjects,
             category = category,
             subModes = subModes,
-            banner = AdView(LocalContext.current),
             onAction = {}
         )
     }

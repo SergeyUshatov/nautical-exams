@@ -1,4 +1,4 @@
-package com.sergius.exam.presentation.exam
+package com.sergius.exam.presentation.actions
 
 sealed interface ExamAction {
     data object OnCompleteExamClick: ExamAction

@@ -1,15 +1,10 @@
 package com.sergius.exam.fakes
 
 import android.content.Context
-import com.google.android.gms.ads.AdView
-import com.sergius.admob.data.AdMobManager
+import com.sergius.admob.data.IInterstitialAdManager
 
-class AdMobManagerFake: AdMobManager {
-    override fun getAdaptiveBanner(context: Context): AdView {
-        TODO("Not yet implemented")
-    }
-
-    override fun preLoadInterstitialAds(context: Context) {
+class AdMobManagerFake: IInterstitialAdManager {
+    override fun preLoadInterstitialAds(context: Context, interstitialAdId: String) {
         TODO("Not yet implemented")
     }
 
@@ -17,7 +12,11 @@ class AdMobManagerFake: AdMobManager {
         TODO("Not yet implemented")
     }
 
-    override fun showInterstitialAd(context: Context) {
+    override fun showInterstitialAd(context: Context, interstitialAdId: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun initilize(context: Context, interstitialAdId: String) {
         TODO("Not yet implemented")
     }
 }
