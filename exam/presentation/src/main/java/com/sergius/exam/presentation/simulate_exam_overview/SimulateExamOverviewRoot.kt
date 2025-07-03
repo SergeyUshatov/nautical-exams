@@ -101,7 +101,7 @@ fun SimulateExamOverview(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .weight(0.9f)
+                    .weight(1f)
             )
 
             Spacer(modifier = Modifier.padding(vertical = 4.dp))

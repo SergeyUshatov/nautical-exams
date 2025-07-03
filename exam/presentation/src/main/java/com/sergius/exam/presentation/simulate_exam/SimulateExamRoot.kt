@@ -114,9 +114,8 @@ fun SimulateExam(
                 isLastQuestion = isLastQuestion,
                 onAction = onAction,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(0.9f)
-                    .verticalScroll(rememberScrollState())
+                    .fillMaxSize()
+                    .weight(1f)
             )
 
             Spacer(modifier = Modifier.padding(vertical = 4.dp))
@@ -129,12 +128,10 @@ fun SimulateExam(
 @Composable
 fun SimulateExamPreview() {
     val questionNumbers = (1..10).map {
-        if (it == 1)
-            QuestionNumberUiDto(answered = true, isCorrect = true, questionNumber = it)
-        else if (it == 2) {
-            QuestionNumberUiDto(answered = true, isCorrect = false, questionNumber = it)
-        } else {
-            QuestionNumberUiDto(questionNumber = it)
+        when (it) {
+            1 -> QuestionNumberUiDto(answered = true, isCorrect = true, questionNumber = it)
+            2 -> QuestionNumberUiDto(answered = true, isCorrect = false, questionNumber = it)
+            else -> QuestionNumberUiDto(questionNumber = it)
         }
     }
 

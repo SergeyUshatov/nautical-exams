@@ -115,7 +115,6 @@ fun ExamBySubject(
     questionsNumbers: List<QuestionNumberUiDto>,
     question: QuestionUiDto,
     isLastQuestion: Boolean = false,
-    banner: AdView? = null,
     onAction: (ExamAction) -> Unit
 ) {
     NauticalExamsScaffold { innerPadding ->
@@ -132,17 +131,14 @@ fun ExamBySubject(
                 question = question,
                 isLastQuestion = isLastQuestion,
                 onAction = onAction,
-                banner = banner,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(0.9f)
-                    .verticalScroll(rememberScrollState()),
+                    .weight(1f),
             )
 
             Spacer(modifier = Modifier.padding(vertical = 4.dp))
             BannerAd(adUnitId = stringResource(R.string.banner_test_ad_id))
         }
-
     }
 }
 
@@ -183,7 +179,6 @@ fun ExamRunPreview() {
             subject = ExamSubject.PER_NAVIGATION_THEORY.textValue(),
             questionsNumbers = questionNumbers,
             question = question,
-            banner = AdView(LocalContext.current),
             onAction = {},
         )
     }

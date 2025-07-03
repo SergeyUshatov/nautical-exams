@@ -86,8 +86,7 @@ fun ExamResult(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .weight(0.9f)
-                    .verticalScroll(rememberScrollState()),
+                    .weight(1f),
             ) {
                 BackToSimulationOverview(
                     text = stringResource(R.string.go_back),
