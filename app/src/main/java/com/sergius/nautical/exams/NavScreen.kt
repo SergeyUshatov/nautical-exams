@@ -12,4 +12,6 @@ sealed class NavScreen(val route: String) {
     object ExamResult: NavScreen("exam_result")
     object SettingsOverview: NavScreen("settings_overview")
     object Settings: NavScreen("settings")
+    object Document: NavScreen("document")
+    object DocumentScreen: NavScreen("document_screen")
 }

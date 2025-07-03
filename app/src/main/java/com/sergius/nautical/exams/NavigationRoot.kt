@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.sergius.auth.presentation.IntroScreenRoot
+import com.sergius.exam.presentation.document.DocumentScreenRoot
 import com.sergius.exam.presentation.exam_by_subject.ExamBySubjectRoot
 import com.sergius.exam.presentation.exam_result.ExamResultRoot
 import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOverviewRoot
@@ -36,6 +37,7 @@ fun NavigationRoot(
         testBySubjectGraph(navController = navController, bottomBar = bottomBar)
         simulateExam(navController = navController, bottomBar = bottomBar)
         settingsOverview(navController = navController, bottomBar = bottomBar)
+        documentScreen(navController = navController)
     }
 }
 
@@ -43,7 +45,7 @@ private fun NavGraphBuilder.authGraph(navController: NavHostController) {
     navigation(
         startDestination = NavScreen.Intro.route,
         route = NavScreen.Authorize.route
-    ){
+    ) {
         composable(route = NavScreen.Intro.route) {
             IntroScreenRoot(
                 onSignInSuccessful = {
@@ -144,6 +146,37 @@ private fun NavGraphBuilder.settingsOverview(navController: NavHostController, b
                 bottomBar = bottomBar,
                 onSignOutClick = {
                     navController.navigate(NavScreen.Authorize.route)
+                },
+                onDeleteAccountClick = {
+                    navController.navigate(NavScreen.Authorize.route)
+                },
+                onPrivacyPolicyClick = { document ->
+                    navController.navigate("${NavScreen.DocumentScreen.route}/$document")
+                },
+                onTermsAndConditionsClick = { document ->
+                    navController.navigate("${NavScreen.DocumentScreen.route}/$document")
+                },
+            )
+        }
+    }
+}
+
+private fun NavGraphBuilder.documentScreen(navController: NavHostController) {
+    navigation(
+        startDestination = NavScreen.Document.route,
+        route = NavScreen.DocumentScreen.route
+    ) {
+        composable(
+            route = "${NavScreen.DocumentScreen.route}/{documentType}",
+            arguments = listOf(
+                navArgument("documentType") { type = NavType.StringType }
+            )
+        ) {
+            val documentType = it.arguments?.getString("documentType") ?: ""
+            DocumentScreenRoot(
+                documentType = documentType,
+                onBackClick = {
+                    navController.navigateUp()
                 }
             )
         }

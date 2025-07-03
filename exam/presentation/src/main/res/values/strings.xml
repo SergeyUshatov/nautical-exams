@@ -62,4 +62,5 @@
     <string name="history_item_date">history item date</string>
     <string name="subject_mistakes_result">"%1$s: "</string>
     <string name="subject_mistakes">%1$s/%2$s</string>
+    <string name="account_deleted_successfully">Account deleted successfully</string>
 </resources>

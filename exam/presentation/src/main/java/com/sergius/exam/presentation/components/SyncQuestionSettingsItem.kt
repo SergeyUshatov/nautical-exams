@@ -21,10 +21,11 @@ fun SyncQuestionSettingsItem(
         onClick = onClick,
         content = {
             Row {
-                Icon(imageVector = SyncQuestionsIcon, contentDescription = stringResource(R.string.sync_questions))
+                val syncQuestionsText = stringResource(R.string.sync_questions)
+                Icon(imageVector = SyncQuestionsIcon, contentDescription = syncQuestionsText)
                 Spacer(modifier = Modifier.padding(horizontal = 8.dp))
                 Text(
-                    text = stringResource(R.string.sync_questions),
+                    text = syncQuestionsText,
                     textAlign = TextAlign.Center
                 )
             }

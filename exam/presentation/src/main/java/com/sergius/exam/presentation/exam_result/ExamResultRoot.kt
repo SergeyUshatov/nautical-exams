@@ -2,12 +2,11 @@ package com.sergius.exam.presentation.exam_result
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,11 +34,12 @@ import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.domain.answeredQuestions
 import com.sergius.exam.domain.isValid
 import com.sergius.exam.presentation.R
-import com.sergius.exam.presentation.components.BackToSimulationOverview
+import com.sergius.exam.presentation.components.ClickableText
 import com.sergius.exam.presentation.components.CategoryTitle
 import com.sergius.exam.presentation.components.ExamAnswers
 import com.sergius.exam.presentation.components.ResultBox
 import com.sergius.exam.presentation.components.ShowHideAnswers
+import com.sergius.exam.presentation.document.DocumentScreenAction
 import org.koin.androidx.compose.koinViewModel
 import kotlin.random.Random
 
@@ -88,12 +88,17 @@ fun ExamResult(
                     .padding(horizontal = 16.dp)
                     .weight(1f),
             ) {
-                BackToSimulationOverview(
-                    text = stringResource(R.string.go_back),
+                Row(
                     modifier = Modifier
-                        .padding(top = 4.dp),
-                    onClick = { onAction(ExamResultAction.OnBackClick) }
-                )
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ClickableText(
+                        text = stringResource(R.string.go_back),
+                        onClick = { onAction(ExamResultAction.OnBackClick) }
+                    )
+                }
 
                 if (examResult.isValid()) {
                     Spacer(modifier = Modifier.padding(vertical = 4.dp))
