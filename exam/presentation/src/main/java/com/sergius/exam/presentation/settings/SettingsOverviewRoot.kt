@@ -2,18 +2,24 @@ package com.sergius.exam.presentation.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sergius.admob.presentation.BannerAd
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
+import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.components.CategoryDropdownListSettingsItem
 import com.sergius.exam.presentation.components.ExamsNavigationBar
 import com.sergius.exam.presentation.components.ResetProgressSettingsItem
@@ -39,13 +45,23 @@ fun SettingOverviewRoot(
         bottomBar = bottomBar,
         onAction = { action ->
             when (action) {
-                SettingOverviewAction.OnSyncQuestionsClick -> { viewmodel.syncQuestions() }
-                SettingOverviewAction.OnResetProgress -> { viewmodel.resetProgress() }
-                is SettingOverviewAction.OnCategorySelected -> { viewmodel.selectCategory(action.value) }
+                SettingOverviewAction.OnSyncQuestionsClick -> {
+                    viewmodel.syncQuestions()
+                }
+
+                SettingOverviewAction.OnResetProgress -> {
+                    viewmodel.resetProgress()
+                }
+
+                is SettingOverviewAction.OnCategorySelected -> {
+                    viewmodel.selectCategory(action.value)
+                }
+
                 SettingOverviewAction.OnSignOut -> {
                     viewmodel.signOut()
                     onSignOutClick()
                 }
+
                 else -> Unit
             }
         },
@@ -65,16 +81,31 @@ fun SettingOverview(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            horizontalAlignment = Alignment.Start,
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            SyncQuestionSettingsItem(onClick = { onAction(SettingOverviewAction.OnSyncQuestionsClick) })
-            ResetProgressSettingsItem(onClick = { onAction(SettingOverviewAction.OnResetProgress) })
-            CategoryDropdownListSettingsItem(
-                initialValue = selectedCategory,
-                onItemSelected = {value -> onAction(SettingOverviewAction.OnCategorySelected(value))})
-            SignOutSettingsItem(onClick = { onAction(SettingOverviewAction.OnSignOut) })
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .weight(0.9f),
+                horizontalAlignment = Alignment.Start,
+                verticalArrangement = Arrangement.Top
+            ) {
+                SyncQuestionSettingsItem(onClick = { onAction(SettingOverviewAction.OnSyncQuestionsClick) })
+                ResetProgressSettingsItem(onClick = { onAction(SettingOverviewAction.OnResetProgress) })
+                CategoryDropdownListSettingsItem(
+                    initialValue = selectedCategory,
+                    onItemSelected = { value -> onAction(SettingOverviewAction.OnCategorySelected(value)) })
+                SignOutSettingsItem(onClick = { onAction(SettingOverviewAction.OnSignOut) })
+            }
+
+            Spacer(modifier = Modifier.padding(vertical = 4.dp))
+            BannerAd(adUnitId = stringResource(R.string.banner_test_ad_id))
         }
+
+
+
     }
 }
 

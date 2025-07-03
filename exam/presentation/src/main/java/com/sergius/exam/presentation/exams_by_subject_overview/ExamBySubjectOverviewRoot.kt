@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -99,32 +100,41 @@ fun ExamBySubjectOverview(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState()),
+                .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            CategoryTitle(
-                text = category.category.name,
-                modifier = Modifier.padding(horizontal = horizontalPadding)
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .weight(0.9f)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Top
+            ) {
+                CategoryTitle(
+                    text = category.category.name,
+                    modifier = Modifier.padding(horizontal = horizontalPadding)
+                )
 
-            ExamSubModes(
-                subModes = subModes,
-                onAction = onAction,
-                modifier = Modifier.padding(horizontal = horizontalPadding)
-            )
+                ExamSubModes(
+                    subModes = subModes,
+                    onAction = onAction,
+                    modifier = Modifier.padding(horizontal = horizontalPadding)
+                )
 
-            SelectSubjectText(modifier = Modifier.padding(horizontal = horizontalPadding))
+                SelectSubjectText(modifier = Modifier.padding(horizontal = horizontalPadding))
 
-            CategorySubjectsStatistics(
-                subjects = subjectsWithStats,
-                onAction = onAction,
-                modifier = Modifier.weight(0.25f)
-            )
+                CategorySubjectsStatistics(
+                    subjects = subjectsWithStats,
+                    onAction = onAction,
+                    modifier = Modifier.weight(0.25f)
+                )
+            }
 
             Spacer(modifier = Modifier.padding(vertical = 4.dp))
-            BannerAd(adUnitId = stringResource(R.string.banner_ad_id))
+            BannerAd(adUnitId = stringResource(R.string.banner_test_ad_id))
         }
     }
 }

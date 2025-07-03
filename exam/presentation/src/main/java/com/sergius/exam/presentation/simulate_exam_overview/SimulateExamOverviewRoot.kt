@@ -105,12 +105,7 @@ fun SimulateExamOverview(
             )
 
             Spacer(modifier = Modifier.padding(vertical = 4.dp))
-            BannerAd(
-                adUnitId = stringResource(R.string.banner_ad_id),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(0.1f)
-            )
+            BannerAd(adUnitId = stringResource(R.string.banner_test_ad_id))
         }
     }
 }
