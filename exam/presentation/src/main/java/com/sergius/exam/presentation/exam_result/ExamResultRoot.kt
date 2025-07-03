@@ -107,7 +107,6 @@ fun ExamResult(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp)
-                            .weight(0.9f),
                     ) {
                         ResultBox(examResult = examResult)
 
