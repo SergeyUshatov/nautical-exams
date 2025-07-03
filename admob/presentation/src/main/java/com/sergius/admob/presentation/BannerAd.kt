@@ -27,7 +27,9 @@ import org.koin.compose.getKoin
 fun BannerAd(adUnitId: String, modifier: Modifier = Modifier) {
     // Ad load does not work in preview mode because it requires a network connection.
     if (LocalInspectionMode.current) {
-        Box { Text(text = "Google Mobile Ads preview banner.", modifier.align(Alignment.Center)) }
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Text(text = "Google Mobile Ads preview banner.", modifier.align(Alignment.Center))
+        }
         return
     }
 
