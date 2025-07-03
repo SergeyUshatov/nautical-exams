@@ -17,7 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.google.android.gms.ads.AdView
 import com.sergius.core.presentation.designsystem.components.ExamTitle
 import com.sergius.core.presentation.designsystem.components.NextQuestionButton
 import com.sergius.core.presentation.designsystem.components.QuestionTextBox
@@ -43,7 +42,6 @@ fun ExamContent(
     questionsNumbers: List<QuestionNumberUiDto>,
     question: QuestionUiDto,
     modifier: Modifier = Modifier,
-    banner: AdView? = null,
     isLastQuestion: Boolean = false,
     onAction: (ExamAction) -> Unit
 ) {
@@ -74,13 +72,12 @@ fun ExamContent(
         )
         Spacer(modifier = Modifier.padding(vertical = 16.dp))
 
-        val questionScrollState = rememberScrollState()
         Column(
             modifier = Modifier
-                .verticalScroll(questionScrollState)
+                .verticalScroll(rememberScrollState())
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp)
-                .weight(0.95f)
+                .weight(1f)
         ) {
             if (question.questionNumber > 0) {
                 Spacer(modifier = Modifier.padding(vertical = 8.dp))
@@ -140,14 +137,14 @@ fun ExamContent(
             }
         }
 
+        Spacer(modifier = Modifier.padding(vertical = 4.dp))
         ExamActionButton(
             correctlyAnswered = correctlyAnswered,
             lastQuestionAnswered = lastQuestionAnswered,
             text = buttonText,
             onClick = clickAction,
             modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .weight(0.05f)
+                .padding(horizontal = 8.dp)
         )
     }
 }
@@ -171,5 +168,4 @@ fun ExamActionButton(
             onClick = onClick
         )
     }
-    Spacer(modifier = Modifier.padding(vertical = 24.dp))
 }

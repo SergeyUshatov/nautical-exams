@@ -1,21 +1,26 @@
 package com.sergius.exam.presentation.exam_result
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.sergius.admob.presentation.BannerAd
 import com.sergius.core.domain.exam.AnswerOption
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamResultType
@@ -74,49 +79,61 @@ fun ExamResult(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top
         ) {
-            BackToSimulationOverview(
-                text = stringResource(R.string.go_back),
+            Column(
                 modifier = Modifier
-                    .padding(top = 4.dp),
-                onClick = { onAction(ExamResultAction.OnBackClick) }
-            )
-
-            if (examResult.isValid()) {
-                Spacer(modifier = Modifier.padding(vertical = 4.dp))
-                CategoryTitle(
-                    text = examResult.category.name,
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .weight(1f),
+            ) {
+                BackToSimulationOverview(
+                    text = stringResource(R.string.go_back),
+                    modifier = Modifier
+                        .padding(top = 4.dp),
+                    onClick = { onAction(ExamResultAction.OnBackClick) }
                 )
 
-                Spacer(modifier = Modifier.padding(vertical = 8.dp))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .weight(0.9f),
-                ) {
-                    ResultBox(examResult = examResult)
-
-                    Spacer(modifier = Modifier.padding(vertical = 1.dp))
-                    ShowHideAnswers(
-                        shouldShowDetails = shouldShowDetails,
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        onClick = {
-                            shouldShowDetails = !shouldShowDetails
-                        },
+                if (examResult.isValid()) {
+                    Spacer(modifier = Modifier.padding(vertical = 4.dp))
+                    CategoryTitle(
+                        text = examResult.category.name,
+                        modifier = Modifier.padding(horizontal = 16.dp)
                     )
 
-                    if (shouldShowDetails) {
-                        ExamAnswers(
-                            answeredQuestions = examResult.answeredQuestions(),
+                    Spacer(modifier = Modifier.padding(vertical = 8.dp))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                    ) {
+                        ResultBox(examResult = examResult)
+
+                        Spacer(modifier = Modifier.padding(vertical = 1.dp))
+                        ShowHideAnswers(
+                            shouldShowDetails = shouldShowDetails,
                             modifier = Modifier
+                                .fillMaxWidth(),
+                            onClick = {
+                                shouldShowDetails = !shouldShowDetails
+                            },
                         )
+
+                        if (shouldShowDetails) {
+                            ExamAnswers(
+                                answeredQuestions = examResult.answeredQuestions(),
+                                modifier = Modifier
+                            )
+                        }
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.padding(vertical = 4.dp))
+            BannerAd(adUnitId = stringResource(R.string.banner_test_ad_id))
         }
+
     }
 }
 
