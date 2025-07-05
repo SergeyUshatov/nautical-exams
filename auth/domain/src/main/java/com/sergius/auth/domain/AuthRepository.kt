@@ -10,5 +10,6 @@ interface AuthRepository {
                          onCancel: (String) -> Unit = {},
     )
     fun signOut()
+    fun deleteAccount(onSuccess: () -> Unit, onError: (String) -> Unit)
     fun getCurrentUserId(): String?
 }

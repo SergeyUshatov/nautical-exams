@@ -6,6 +6,7 @@ import com.sergius.auth.data.di.authModule
 import com.sergius.auth.presentation.di.signInModule
 import com.sergius.core.data.di.coreDataModule
 import com.sergius.core.database.di.databaseModule
+import com.sergius.exam.presentation.document.di.documentModule
 import com.sergius.exam.presentation.exam_by_subject.di.examBySubjectModule
 import com.sergius.exam.presentation.exam_result.di.examResultModule
 import com.sergius.exam.presentation.exams_by_subject_overview.di.examsBySubjectOverviewModule
@@ -50,6 +51,7 @@ class NauticalExamsApp: Application() {
                 simulateExamModule,
                 examResultModule,
                 settingsModule,
+                documentModule,
                 admobDataModule
             )
         }

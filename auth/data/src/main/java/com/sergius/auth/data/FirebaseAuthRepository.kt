@@ -80,17 +80,17 @@ class FirebaseAuthRepository(
                 firebaseAuth.signInWithCredential(firebaseCred)
                     .addOnFailureListener {
                         onFailure(context.getString(R.string.firebase_sign_in_failed))
-                        Timber.w(context.getString(R.string.firebase_sign_in_failed))
+                        Timber.e(context.getString(R.string.firebase_sign_in_failed))
                     }
                     .addOnCanceledListener {
                         onCancel(context.getString(R.string.firebase_sign_in_cancelled))
                         Timber.w(context.getString(R.string.firebase_sign_in_cancelled))
                     }
                     .addOnCompleteListener { task ->
-                        Timber.w(context.getString(R.string.firebase_sign_in_completed))
+                        Timber.d(context.getString(R.string.firebase_sign_in_completed))
                         if (task.isSuccessful) {
                             onSignInSuccess()
-                            Timber.w(context.getString(R.string.firebase_sign_in_successful))
+                            Timber.d(context.getString(R.string.firebase_sign_in_successful))
                         }
                     }.await()
             } catch (e: GetCredentialException) {
@@ -108,12 +108,39 @@ class FirebaseAuthRepository(
             firebaseAuth.signOut()
             appSettings.clearCurrentUserId()
             credentialManager.clearCredentialState(ClearCredentialStateRequest())
+            Timber.d("User signed out")
+        }
+    }
+
+
+    override fun deleteAccount(onSuccess: () -> Unit, onError: (String) -> Unit) {
+        applicationScope.launch {
+            val user = firebaseAuth.currentUser
+            if (user == null) {
+                val errorMessage = "User not logged in."
+                Timber.w(errorMessage)
+                onError(errorMessage)
+                return@launch
+            }
+
+            user.delete()
+                .addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        Timber.d("User account deleted.")
+                        signOut()
+                        onSuccess()
+                    } else {
+                        val errorMessage = task.exception?.localizedMessage ?: "Failed to delete account."
+                        Timber.e(task.exception)
+                        onError(errorMessage)
+                    }
+                }
         }
     }
 
     private fun getNonce(): String {
-        val rawNance = UUID.randomUUID().toString()
-        val bytes = rawNance.toByteArray()
+        val rawNonce = UUID.randomUUID().toString()
+        val bytes = rawNonce.toByteArray()
         val md = MessageDigest.getInstance("SHA-256")
         val digest = md.digest(bytes)
         return digest.fold("") { str, it -> str + "%02x".format(it) }

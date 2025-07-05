@@ -71,6 +71,10 @@ class SettingsViewModel(
         authRepository.signOut()
     }
 
+    fun deleteAccount(onSuccess: () -> Unit, onError: (String) -> Unit) {
+        authRepository.deleteAccount(onSuccess = onSuccess, onError = onError)
+    }
+
     fun getSelectedCategory() {
         viewModelScope.launch {
             loadingStarted()
