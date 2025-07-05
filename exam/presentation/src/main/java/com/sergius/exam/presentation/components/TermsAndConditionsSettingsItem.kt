@@ -3,7 +3,9 @@ package com.sergius.exam.presentation.components
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.sergius.exam.presentation.R
 
 @Composable
 fun TermsAndConditionsSettingsItem(
@@ -14,7 +16,7 @@ fun TermsAndConditionsSettingsItem(
         onClick = onClick,
     ) {
         Text(
-            text = "Terms and Conditions",
+            text = stringResource(R.string.terms_and_conditions),
             modifier = modifier,
             textAlign = TextAlign.Center
         )

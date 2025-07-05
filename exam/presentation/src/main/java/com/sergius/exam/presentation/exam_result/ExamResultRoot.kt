@@ -95,6 +95,8 @@ fun ExamResult(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     ClickableText(
+                        modifier = Modifier
+                            .padding(top = 20.dp, start = 20.dp),
                         text = stringResource(R.string.go_back),
                         onClick = { onAction(ExamResultAction.OnBackClick) }
                     )

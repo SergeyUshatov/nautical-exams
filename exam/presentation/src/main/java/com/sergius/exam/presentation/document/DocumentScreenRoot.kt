@@ -3,6 +3,7 @@ package com.sergius.exam.presentation.document
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -59,11 +60,12 @@ fun DocumentScreen(
                 ClickableText(
                     text = stringResource(R.string.go_back),
                     modifier = Modifier
-                        .padding(start = 16.dp),
+                        .padding(top = 20.dp, start = 20.dp),
                     onClick = { onAction(DocumentScreenAction.OnBackClick) }
                 )
             }
 
+            Spacer(modifier = Modifier.padding(vertical = 4.dp))
             Text(text = documentText)
         }
     }

@@ -112,21 +112,29 @@ class FirebaseAuthRepository(
         }
     }
 
+
     override fun deleteAccount(onSuccess: () -> Unit, onError: (String) -> Unit) {
         applicationScope.launch {
-            try {
-                firebaseAuth.currentUser?.delete()
-                    ?.addOnCompleteListener { task ->
-                        if (task.isSuccessful) {
-                            onSuccess()
-                            signOut()
-                            Timber.d("User account deleted.")
-                        }
-                    }
-            } catch (e: Exception) {
-                onError(e.message!!)
-                Timber.e(e, "Failed to delete account.")
+            val user = firebaseAuth.currentUser
+            if (user == null) {
+                val errorMessage = "User not logged in."
+                Timber.w(errorMessage)
+                onError(errorMessage)
+                return@launch
             }
+
+            user.delete()
+                .addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        Timber.d("User account deleted.")
+                        signOut()
+                        onSuccess()
+                    } else {
+                        val errorMessage = task.exception?.localizedMessage ?: "Failed to delete account."
+                        Timber.e(task.exception)
+                        onError(errorMessage)
+                    }
+                }
         }
     }
 

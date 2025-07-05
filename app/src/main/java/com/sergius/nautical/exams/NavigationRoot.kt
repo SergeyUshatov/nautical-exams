@@ -162,23 +162,18 @@ private fun NavGraphBuilder.settingsOverview(navController: NavHostController, b
 }
 
 private fun NavGraphBuilder.documentScreen(navController: NavHostController) {
-    navigation(
-        startDestination = NavScreen.Document.route,
-        route = NavScreen.DocumentScreen.route
+    composable(
+        route = "${NavScreen.DocumentScreen.route}/{documentType}",
+        arguments = listOf(
+            navArgument("documentType") { type = NavType.StringType }
+        )
     ) {
-        composable(
-            route = "${NavScreen.DocumentScreen.route}/{documentType}",
-            arguments = listOf(
-                navArgument("documentType") { type = NavType.StringType }
-            )
-        ) {
-            val documentType = it.arguments?.getString("documentType") ?: ""
-            DocumentScreenRoot(
-                documentType = documentType,
-                onBackClick = {
-                    navController.navigateUp()
-                }
-            )
-        }
+        val documentType = it.arguments?.getString("documentType") ?: ""
+        DocumentScreenRoot(
+            documentType = documentType,
+            onBackClick = {
+                navController.navigateUp()
+            }
+        )
     }
 }

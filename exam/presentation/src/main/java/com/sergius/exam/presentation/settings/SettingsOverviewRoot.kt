@@ -82,12 +82,13 @@ fun SettingOverviewRoot(
                     viewmodel.deleteAccount(
                         onSuccess = {
                             Toast.makeText(context, context.getString(R.string.account_deleted_successfully), Toast.LENGTH_SHORT).show()
+                            onDeleteAccountClick()
                         },
-                        onError = { error ->
-                            Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                        onError = { message ->
+                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                         }
                     )
-                    onDeleteAccountClick()
+
                 }
 
                 SettingOverviewAction.OnSignOut -> {

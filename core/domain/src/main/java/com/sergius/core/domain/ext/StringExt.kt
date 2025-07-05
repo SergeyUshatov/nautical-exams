@@ -10,10 +10,10 @@ fun String.toCreatedAt(): Long {
     return parsed.toInstant().toEpochMilli()
 }
 
-fun String.toDocumentType(): DocumentType {
-    try {
-        return DocumentType.valueOf(this)
-    } catch (e: Exception) {
-        throw IllegalArgumentException("Invalid document type: $this", e)
+fun String.toDocumentType(): DocumentType? {
+    return try {
+        DocumentType.valueOf(this)
+    } catch (e: IllegalArgumentException) {
+        null
     }
 }
