@@ -11,7 +11,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSavedStateNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.rememberSceneSetupNavEntryDecorator
-import com.sergius.auth.presentation.IntroScreenRoot
+import com.sergius.auth.presentation.SignInScreenRoot
 import com.sergius.exam.presentation.document.DocumentScreenRoot
 import com.sergius.exam.presentation.exam_by_subject.ExamBySubjectRoot
 import com.sergius.exam.presentation.exam_result.ExamResultRoot
@@ -41,8 +41,9 @@ fun NavigationRoot(
             when (key) {
                 is AuthorizeNavKey -> {
                     NavEntry(key = key) {
-                        IntroScreenRoot(
+                        SignInScreenRoot(
                             onSignInSuccessful = {
+                                backStack.clear()
                                 backStack.add(ExamBySubjectOverviewNavKey)
                             }
                         )
@@ -66,7 +67,7 @@ fun NavigationRoot(
                             subject = key.subject,
                             mode = key.mode,
                             onCompleteExamClick = {
-                                backStack.remove(key)
+                                backStack.removeAll { it == key }
                             }
                         )
                     }
@@ -77,9 +78,11 @@ fun NavigationRoot(
                         SimulateExamOverviewRoot(
                             bottomBar = bottomBar,
                             onStartClick = {
+                                backStack.removeAll { it is SimulateExamNavKey }
                                 backStack.add(SimulateExamNavKey)
                             },
                             onOpenResultClick = { resultId ->
+                                backStack.removeAll { it is ExamResultNavKey }
                                 backStack.add(ExamResultNavKey(id = resultId))
                             }
                         )
@@ -90,6 +93,7 @@ fun NavigationRoot(
                     NavEntry(key = key) {
                         SimulateExamRoot(
                             onCompleteExamClick = { resultId ->
+                                backStack.removeAll { it == key }
                                 backStack.add(ExamResultNavKey(id = resultId))
                             }
                         )
@@ -101,8 +105,8 @@ fun NavigationRoot(
                         ExamResultRoot(
                             resultId = key.id,
                             onBackClick = {
+                                backStack.removeAll { it is SimulateExamOverviewNavKey || it is ExamResultNavKey }
                                 backStack.add(SimulateExamOverviewNavKey)
-                                backStack.remove(key)
                             }
                         )
                     }
@@ -123,9 +127,11 @@ fun NavigationRoot(
                                 selectedItemIndex.intValue = 0
                             },
                             onPrivacyPolicyClick = { documentType ->
+                                backStack.removeAll { it is DocumentScreenNavKey }
                                 backStack.add(DocumentScreenNavKey(documentType = documentType))
                             },
                             onTermsAndConditionsClick = { documentType ->
+                                backStack.removeAll { it is DocumentScreenNavKey }
                                 backStack.add(DocumentScreenNavKey(documentType = documentType))
                             },
                         )
@@ -137,7 +143,7 @@ fun NavigationRoot(
                         DocumentScreenRoot(
                             documentType = key.documentType,
                             onBackClick = {
-                                backStack.remove(key)
+                                backStack.removeAll { it == key }
                             }
                         )
                     }
@@ -145,13 +151,7 @@ fun NavigationRoot(
 
                 else -> {
                     Toast.makeText(context,"Unknown navigation key: $key", Toast.LENGTH_SHORT).show()
-                    NavEntry(key = key) {
-                        IntroScreenRoot(
-                            onSignInSuccessful = {
-                                backStack.add(ExamBySubjectOverviewNavKey)
-                            }
-                        )
-                    }
+                    NavEntry(key = key) {}
                 }
             }
         }

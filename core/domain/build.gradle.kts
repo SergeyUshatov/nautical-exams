@@ -3,6 +3,5 @@ plugins {
 }
 
 dependencies {
-    api(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.core)
 }
