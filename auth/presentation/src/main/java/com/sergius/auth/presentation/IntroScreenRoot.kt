@@ -11,6 +11,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -30,7 +31,7 @@ fun IntroScreenRoot(
     viewModel: SignInViewModel = koinViewModel(),
     onSignInSuccessful: () -> Unit,
 ) {
-    val isLoggedIn = viewModel.loggedIn.collectAsStateWithLifecycle()
+    val isLoggedIn = viewModel.isLoggedIn().collectAsStateWithLifecycle()
     if (isLoggedIn.value) {
         onSignInSuccessful()
     }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -23,11 +24,14 @@ class SignInViewModel(
 ) : ViewModel() {
 
     private val _loggedIn = MutableStateFlow(false)
-    val loggedIn = _loggedIn.asStateFlow()
+    fun isLoggedIn(): StateFlow<Boolean> {
+        _loggedIn.value = authRepository.isLoggedIn()
+        return _loggedIn.asStateFlow()
+    }
 
     fun signInWithGoogle(clientId: String, context: Context) {
         if (authRepository.isLoggedIn()) {
-            _loggedIn.value = true
+            _loggedIn.value = authRepository.isLoggedIn()
             return
         }
         authRepository.signInWithGoogle(
@@ -39,7 +43,7 @@ class SignInViewModel(
                     appSettings.saveCurrentUserId(userId)
                     examRepo.syncQuestions()
                 }
-                _loggedIn.value = true
+                _loggedIn.value = authRepository.isLoggedIn()
             }
         )
     }
