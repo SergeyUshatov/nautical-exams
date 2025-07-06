@@ -22,12 +22,11 @@ class SignInViewModel(
     private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
 ) : ViewModel() {
 
-    private val _loggedIn = MutableStateFlow(false)
+    private val _loggedIn = MutableStateFlow(authRepository.isLoggedIn())
     val loggedIn = _loggedIn.asStateFlow()
 
     fun signInWithGoogle(clientId: String, context: Context) {
-        if (authRepository.isLoggedIn()) {
-            _loggedIn.value = true
+        if (_loggedIn.value) {
             return
         }
         authRepository.signInWithGoogle(
@@ -39,7 +38,7 @@ class SignInViewModel(
                     appSettings.saveCurrentUserId(userId)
                     examRepo.syncQuestions()
                 }
-                _loggedIn.value = true
+                _loggedIn.value = authRepository.isLoggedIn()
             }
         )
     }

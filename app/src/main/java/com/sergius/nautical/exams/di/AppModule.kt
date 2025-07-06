@@ -5,7 +5,6 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.analytics
 import com.sergius.nautical.exams.MainViewModel
 import com.sergius.nautical.exams.NauticalExamsApp
-import com.sergius.nautical.exams.Navigator
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import org.koin.android.ext.koin.androidApplication
@@ -23,8 +22,6 @@ val appModule = module {
     }
 
     single<FirebaseAnalytics> { Firebase.analytics }
-
-    single { Navigator() }
 
     viewModelOf(::MainViewModel)
 }

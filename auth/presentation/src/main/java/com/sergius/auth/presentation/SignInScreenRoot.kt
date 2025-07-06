@@ -26,7 +26,7 @@ import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffo
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun IntroScreenRoot(
+fun SignInScreenRoot(
     viewModel: SignInViewModel = koinViewModel(),
     onSignInSuccessful: () -> Unit,
 ) {
@@ -36,10 +36,10 @@ fun IntroScreenRoot(
     }
     val clientId = stringResource(id = R.string.default_web_client_id)
     val context = LocalActivity.current as Activity
-    IntroScreen(
+    SignInScreen(
         onAction = { action ->
             when (action) {
-                IntroScreenAction.OnLoginWithGoogleClick -> {
+                SignInScreenAction.OnLoginWithGoogleClick -> {
                     viewModel.signInWithGoogle(clientId, context)
                 }
             }
@@ -48,8 +48,8 @@ fun IntroScreenRoot(
 }
 
 @Composable
-fun IntroScreen(
-    onAction: (IntroScreenAction) -> Unit
+fun SignInScreen(
+    onAction: (SignInScreenAction) -> Unit
 ) {
     NauticalExamsScaffold {
         Column(
@@ -64,7 +64,7 @@ fun IntroScreen(
             )
 
             Spacer(modifier = Modifier.size(32.dp))
-            Button(onClick = { onAction(IntroScreenAction.OnLoginWithGoogleClick) }) {
+            Button(onClick = { onAction(SignInScreenAction.OnLoginWithGoogleClick) }) {
                 Text(
                     text = stringResource(R.string.sign_in_with_google),
                     fontFamily = FontFamily.Monospace,
@@ -82,7 +82,7 @@ fun IntroScreen(
 @Composable
 fun IntroScreenPreview() {
     NauticalExamsTheme {
-        IntroScreen(
+        SignInScreen(
             onAction = {}
         )
     }
