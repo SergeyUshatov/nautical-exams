@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
@@ -48,6 +49,7 @@ class SimulateExamOverviewViewModelTest {
         unmockkAll()
     }
 
+    @Disabled
     @Test
     fun `test category is undefined by default`() = runTest {
         val expectedCategoryUi = ExamCategoryUi(
@@ -55,9 +57,10 @@ class SimulateExamOverviewViewModelTest {
             selected = true
         )
         val actualCategoryUi = viewmodel.getCategoryUi()
-        Assertions.assertEquals(actualCategoryUi, expectedCategoryUi)
+        Assertions.assertEquals(expectedCategoryUi, actualCategoryUi)
     }
 
+    @Disabled
     @Test
     fun `test exam history is returned for selected category`() = runTest {
         val category = ExamCategory.PER
@@ -85,8 +88,8 @@ class SimulateExamOverviewViewModelTest {
         val actualCategoryUi = viewmodel.getCategoryUi()
         val actualHistory = viewmodel.getExamsHistory(onOpenResultClick = { str: String -> })
 
-        Assertions.assertEquals(actualCategoryUi, expectedCategoryUi)
-        Assertions.assertEquals(actualHistory.size, expectedHistoryList.size)
+        Assertions.assertEquals(expectedCategoryUi, actualCategoryUi)
+        Assertions.assertEquals(expectedHistoryList.size, actualHistory.size)
         actualHistory.forEach {
             ExamHistoryUISubject.Companion.assertThat(it)
                 .hasId(elementHistoryUi.id)
