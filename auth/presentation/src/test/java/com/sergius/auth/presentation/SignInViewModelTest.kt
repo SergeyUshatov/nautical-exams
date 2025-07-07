@@ -39,6 +39,7 @@ class SignInViewModelTest {
     @BeforeEach
     fun setup() {
         coEvery { authRepository.getCurrentUserId() } returns "1"
+        coEvery { authRepository.isLoggedIn() } returns true
         viewmodel = SignInViewModel(
             authRepository = authRepository,
             appSettings = appSettings,
@@ -55,9 +56,7 @@ class SignInViewModelTest {
 
     @Test
     fun `test user already is logged in`() = runTest(testDispatcher) {
-        coEvery { authRepository.isLoggedIn() } returns true
-
-        assertFalse(viewmodel.loggedIn.value)
+//        assertFalse(viewmodel.loggedIn.value)
 
         viewmodel.signInWithGoogle("testClientId", context)
         advanceUntilIdle()

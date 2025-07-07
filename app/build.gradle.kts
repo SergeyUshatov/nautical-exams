@@ -1,10 +1,10 @@
 plugins {
     alias(libs.plugins.sergius.android.application.compose)
+    alias(libs.plugins.sergius.android.application.jacoco)
     alias(libs.plugins.sergius.jvm.ktor)
     alias(libs.plugins.mapsplatform.secrets.plugin)
     alias(libs.plugins.google.gms.services)
     alias(libs.plugins.firebase.crashlytics)
-    alias(libs.plugins.sergius.jacoco.report)
 }
 
 android {

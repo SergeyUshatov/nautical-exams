@@ -46,9 +46,13 @@ gradlePlugin {
             id = "sergius.jvm.ktor"
             implementationClass = "JvmKtorConventionPlugin"
         }
-        register("jacocoReport") {
-            id = "sergius.jacoco.report"
-            implementationClass = "JacocoReportsPlugin"
+        register("androidApplicationJacoco") {
+            id = libs.plugins.sergius.android.application.jacoco.get().pluginId
+            implementationClass = "AndroidApplicationJacocoConventionPlugin"
+        }
+        register("androidLibraryJacoco") {
+            id = libs.plugins.sergius.android.library.jacoco.get().pluginId
+            implementationClass = "AndroidLibraryJacocoConventionPlugin"
         }
     }
 }

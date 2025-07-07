@@ -16,8 +16,6 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             pluginManager.run {
                 apply("com.android.library")
                 apply("org.jetbrains.kotlin.android")
-                apply("sergius.jacoco.report")
-//                apply("jacoco")
             }
 
             extensions.configure<LibraryExtension> {

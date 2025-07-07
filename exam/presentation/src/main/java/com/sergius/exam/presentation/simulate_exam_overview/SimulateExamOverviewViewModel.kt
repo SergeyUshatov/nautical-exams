@@ -59,8 +59,6 @@ class SimulateExamOverviewViewModel(
     private val history: List<ExamHistory> = _history
 
     fun loadExamsHistory() {
-        incrementAppEngagement()
-        incrementAdOpportunity()
         viewModelScope.launch {
             _isLoading.value = true
             selectedCategory = appSettings.getSelectedCategory()
