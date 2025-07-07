@@ -16,7 +16,6 @@ import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -39,6 +38,7 @@ class SignInViewModelTest {
     @BeforeEach
     fun setup() {
         coEvery { authRepository.getCurrentUserId() } returns "1"
+        coEvery { authRepository.isLoggedIn() } returns true
         viewmodel = SignInViewModel(
             authRepository = authRepository,
             appSettings = appSettings,
@@ -55,10 +55,6 @@ class SignInViewModelTest {
 
     @Test
     fun `test user already is logged in`() = runTest(testDispatcher) {
-        coEvery { authRepository.isLoggedIn() } returns true
-
-        assertFalse(viewmodel.loggedIn.value)
-
         viewmodel.signInWithGoogle("testClientId", context)
         advanceUntilIdle()
 

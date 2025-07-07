@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.sergius.android.feature.ui)
     alias(libs.plugins.android.junit5)
+    alias(libs.plugins.sergius.android.library.jacoco)
 }
 
 android {

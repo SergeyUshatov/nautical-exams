@@ -55,7 +55,7 @@ class SimulateExamOverviewViewModelTest {
             selected = true
         )
         val actualCategoryUi = viewmodel.getCategoryUi()
-        Assertions.assertEquals(actualCategoryUi, expectedCategoryUi)
+        Assertions.assertEquals(expectedCategoryUi, actualCategoryUi)
     }
 
     @Test
@@ -85,8 +85,8 @@ class SimulateExamOverviewViewModelTest {
         val actualCategoryUi = viewmodel.getCategoryUi()
         val actualHistory = viewmodel.getExamsHistory(onOpenResultClick = { str: String -> })
 
-        Assertions.assertEquals(actualCategoryUi, expectedCategoryUi)
-        Assertions.assertEquals(actualHistory.size, expectedHistoryList.size)
+        Assertions.assertEquals(expectedCategoryUi, actualCategoryUi)
+        Assertions.assertEquals(expectedHistoryList.size, actualHistory.size)
         actualHistory.forEach {
             ExamHistoryUISubject.Companion.assertThat(it)
                 .hasId(elementHistoryUi.id)

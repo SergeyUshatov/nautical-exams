@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.sergius.android.library)
     alias(libs.plugins.sergius.android.room)
+    alias(libs.plugins.sergius.android.library.jacoco)
 }
 
 android {
