@@ -19,7 +19,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
@@ -49,7 +48,6 @@ class SimulateExamOverviewViewModelTest {
         unmockkAll()
     }
 
-    @Disabled
     @Test
     fun `test category is undefined by default`() = runTest {
         val expectedCategoryUi = ExamCategoryUi(
@@ -60,7 +58,6 @@ class SimulateExamOverviewViewModelTest {
         Assertions.assertEquals(expectedCategoryUi, actualCategoryUi)
     }
 
-    @Disabled
     @Test
     fun `test exam history is returned for selected category`() = runTest {
         val category = ExamCategory.PER
