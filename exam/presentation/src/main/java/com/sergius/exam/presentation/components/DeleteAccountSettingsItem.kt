@@ -19,16 +19,14 @@ fun DeleteAccountSettingsItem(
     onClick: () -> Unit = {}
 ) {
     val openAlertDialog = remember { mutableStateOf(false) }
-    when {
-        openAlertDialog.value -> {
-            DeleteAccountDialog(
-                onDismissRequest = { openAlertDialog.value = false },
-                onConfirmation = {
-                    openAlertDialog.value = false
-                    onClick()
-                }
-            )
-        }
+    if (openAlertDialog.value) {
+        DeleteAccountDialog(
+            onDismissRequest = { openAlertDialog.value = false },
+            onConfirmation = {
+                openAlertDialog.value = false
+                onClick()
+            }
+        )
     }
 
     SettingsItem(
