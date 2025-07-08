@@ -10,4 +10,6 @@
     <string name="hello">hello</string>
     <string name="stop_test">Stop test</string>
     <string name="question_text">question text</string>
+    <string name="confirm">Confirm</string>
+    <string name="dismiss">Dismiss</string>
 </resources>

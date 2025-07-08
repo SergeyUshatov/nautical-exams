@@ -57,11 +57,11 @@ securityCryptoKtx = "1.1.0-alpha07"
 
 # Project versions
 projectApplicationId = "com.sergius.nautical.exams"
-projectVersionName = "1.0"
+projectVersionCode = "1"
+projectVersionName = "1.0.0"
 projectMinSdkVersion = "26"
 projectTargetSdkVersion = "36"
 projectCompileSdkVersion = "36"
-projectVersionCode = "1"
 
 [libraries]
 ktor-client-auth = { module = "io.ktor:ktor-client-auth", version.ref = "ktor" }

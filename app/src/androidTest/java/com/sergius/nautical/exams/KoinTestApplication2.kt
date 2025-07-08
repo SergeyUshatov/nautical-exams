@@ -2,17 +2,21 @@ package com.sergius.nautical.exams
 
 import android.app.Application
 import androidx.test.platform.app.InstrumentationRegistry
+import com.sergius.admob.data.di.admobDataModule
 import com.sergius.auth.data.di.authModule
 import com.sergius.auth.presentation.di.signInModule
 import com.sergius.core.data.di.coreDataModule
 import com.sergius.core.database.di.databaseModule
 import com.sergius.exam.network.di.networkModule
+import com.sergius.exam.presentation.document.di.documentModule
 import com.sergius.exam.presentation.exam_by_subject.di.examBySubjectModule
 import com.sergius.exam.presentation.exam_result.di.examResultModule
 import com.sergius.exam.presentation.exams_by_subject_overview.di.examsBySubjectOverviewModule
 import com.sergius.exam.presentation.settings.di.settingsModule
 import com.sergius.exam.presentation.simulate_exam.di.simulateExamModule
 import com.sergius.exam.presentation.simulate_exam_overview.di.simulateExamOverviewModule
+import com.sergius.firestore.data.di.firestoreModule
+import com.sergius.nautical.exams.di.testAdmobDataModule
 import com.sergius.nautical.exams.di.testAppModule
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -41,7 +45,11 @@ class KoinTestApplication2 : Application() {
                 simulateExamOverviewModule,
                 simulateExamModule,
                 examResultModule,
-                settingsModule)
+                settingsModule,
+                firestoreModule,
+                documentModule,
+                testAdmobDataModule
+            )
         }
     }
 }

@@ -10,7 +10,6 @@ class KoinTestRunner2: AndroidJUnitRunner() {
         className: String?,
         context: Context?
     ): Application? {
-        println("Creating KoinTestApplication AAAAAAAAAAAAAAAA2")
         return super.newApplication(cl, KoinTestApplication2::class.java.name, context)
     }
 }

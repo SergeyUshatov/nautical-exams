@@ -66,4 +66,7 @@
     <string name="delete_account">Delete Account</string>
     <string name="privacy_policy">Privacy Policy</string>
     <string name="terms_and_conditions">Terms and Conditions</string>
+    <string name="account_deletion_title">Account Deletion</string>
+    <string name="confirmation_question_to_delete_account">Are you sure you want to delete your account?</string>
+    <string name="alert_icon">Alert Icon</string>
 </resources>
