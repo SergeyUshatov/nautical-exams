@@ -25,6 +25,7 @@ import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.presentation.R
+import com.sergius.exam.presentation.components.AboutSettingsItem
 import com.sergius.exam.presentation.components.CategoryDropdownListSettingsItem
 import com.sergius.exam.presentation.components.DeleteAccountSettingsItem
 import com.sergius.exam.presentation.components.ExamsNavigationBar
@@ -53,8 +54,10 @@ fun SettingOverviewRoot(
     }
 
     val context = LocalContext.current
+
     SettingOverview(
         selectedCategory = selectedCategory,
+        appVersion = viewmodel.getAppVersion(context),
         bottomBar = bottomBar,
         onAction = { action ->
             when (action) {
@@ -88,7 +91,6 @@ fun SettingOverviewRoot(
                             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                         }
                     )
-
                 }
 
                 SettingOverviewAction.OnSignOut -> {
@@ -105,6 +107,7 @@ fun SettingOverviewRoot(
 @Composable
 fun SettingOverview(
     selectedCategory: ExamCategory,
+    appVersion: String,
     bottomBar: @Composable () -> Unit,
     onAction: (SettingOverviewAction) -> Unit,
 ) {
@@ -131,11 +134,13 @@ fun SettingOverview(
                 ResetProgressSettingsItem(onClick = { onAction(SettingOverviewAction.OnResetProgress) })
                 CategoryDropdownListSettingsItem(
                     initialValue = selectedCategory,
-                    onItemSelected = { value -> onAction(SettingOverviewAction.OnCategorySelected(value)) }
-                )
+                    onItemSelected = { value -> onAction(SettingOverviewAction.OnCategorySelected(value)) })
                 TermsAndConditionsSettingsItem(onClick = { onAction(SettingOverviewAction.OnTermsAndConditionsClick) })
                 PrivacyPolicySettingsItem(onClick = { onAction(SettingOverviewAction.OnPrivacyPolicyClick) })
-                DeleteAccountSettingsItem(onClick = { onAction(SettingOverviewAction.OnDeleteAccount) })
+                AboutSettingsItem(version = appVersion)
+                DeleteAccountSettingsItem(onClick = {
+                    onAction(SettingOverviewAction.OnDeleteAccount)
+                })
                 SignOutSettingsItem(onClick = { onAction(SettingOverviewAction.OnSignOut) })
             }
 
@@ -148,19 +153,14 @@ fun SettingOverview(
 @Preview
 @Composable
 fun SettingOverviewPreview() {
-    var selectedItemIndex = remember { mutableIntStateOf(3) }
+    val selectedItemIndex = remember { mutableIntStateOf(3) }
     val bottomBar: @Composable () -> Unit = {
         ExamsNavigationBar(
-            selectedItemIndex = selectedItemIndex,
-            onAction = { }
-        )
+            selectedItemIndex = selectedItemIndex, onAction = { })
     }
 
     NauticalExamsTheme {
         SettingOverview(
-            selectedCategory = ExamCategory.PER,
-            bottomBar = bottomBar,
-            onAction = {}
-        )
+            selectedCategory = ExamCategory.PER, bottomBar = bottomBar, appVersion = "1.0.0-test", onAction = {})
     }
 }

@@ -1,5 +1,6 @@
 package com.sergius.exam.presentation.settings
 
+import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.sergius.admob.data.IInterstitialAdManager
 import com.sergius.auth.domain.AuthRepository
@@ -90,4 +91,10 @@ class SettingsViewModel(
             appSettings.saveSelectedCategory(ExamCategory.valueOf(value))
         }
     }
+
+    fun getAppVersion(context: Context) = context
+        .packageManager
+        .getPackageInfo(context.packageName, 0)
+        .versionName ?: "0.0.0"
+
 }

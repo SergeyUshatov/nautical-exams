@@ -1,5 +1,8 @@
 package com.sergius.core.presentation.designsystem
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
@@ -111,3 +114,7 @@ val LogoutIcon: ImageVector
 val StartIcon: ImageVector
     @Composable
     get() = ImageVector.vectorResource(id = R.drawable.start)
+
+val WarningIcon: ImageVector
+    @Composable
+    get() = Icons.Default.Warning
