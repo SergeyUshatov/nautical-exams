@@ -24,10 +24,10 @@ class ExamsBannerAdListener : AdListener() {
     }
 
     override fun onAdFailedToLoad(error: LoadAdError) {
-        Timber.i("$TAG: Banner failed to load ad: ${error.code} - ${error.message}")
+        Timber.i("$TAG: Banner ad failed to load ad: ${error.code} - ${error.message}")
     }
 
     override fun onAdImpression() {
-        Timber.i("$TAG: Banner impression recorded.")
+        Timber.i("$TAG: Banner ad impression recorded.")
     }
 }

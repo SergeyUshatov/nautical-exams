@@ -118,3 +118,11 @@ val StartIcon: ImageVector
 val WarningIcon: ImageVector
     @Composable
     get() = Icons.Default.Warning
+
+val ContinueWithGoogleDark: ImageVector
+    @Composable
+    get() = ImageVector.vectorResource(id = R.drawable.continue_google_dark)
+
+val ContinueWithGoogleLight: ImageVector
+    @Composable
+    get() = ImageVector.vectorResource(id = R.drawable.continue_google_light)

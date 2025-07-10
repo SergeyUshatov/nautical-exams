@@ -2,10 +2,14 @@ package com.sergius.auth.presentation
 
 import android.app.Activity
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -21,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergius.core.presentation.designsystem.AnchorIcon
+import com.sergius.core.presentation.designsystem.ContinueWithGoogleDark
+import com.sergius.core.presentation.designsystem.ContinueWithGoogleLight
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import org.koin.androidx.compose.koinViewModel
@@ -51,9 +57,11 @@ fun SignInScreenRoot(
 fun SignInScreen(
     onAction: (SignInScreenAction) -> Unit
 ) {
-    NauticalExamsScaffold {
+    NauticalExamsScaffold { innerPadding ->
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -64,18 +72,14 @@ fun SignInScreen(
             )
 
             Spacer(modifier = Modifier.size(32.dp))
-            Button(onClick = { onAction(SignInScreenAction.OnLoginWithGoogleClick) }) {
-                Text(
-                    text = stringResource(R.string.sign_in_with_google),
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 20.sp
-                )
-            }
+            Image(
+                imageVector = ContinueWithGoogleDark,
+                contentDescription = "Continue with Google",
+                modifier = Modifier
+                    .clickable(onClick = { onAction(SignInScreenAction.OnLoginWithGoogleClick) })
+            )
         }
     }
-
-
 }
 
 @Preview
