@@ -74,7 +74,7 @@ fun SignInScreen(
             Spacer(modifier = Modifier.size(32.dp))
             Image(
                 imageVector = ContinueWithGoogleDark,
-                contentDescription = "Continue with Google",
+                contentDescription = stringResource(R.string.continue_with_google),
                 modifier = Modifier
                     .clickable(onClick = { onAction(SignInScreenAction.OnLoginWithGoogleClick) })
             )

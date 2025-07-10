@@ -2,7 +2,6 @@ package com.sergius.nautical.exams
 
 import android.app.Application
 import com.sergius.admob.data.di.admobDataModule
-import com.sergius.admob.presentation.di.admobPresentationModule
 import com.sergius.auth.data.di.authModule
 import com.sergius.auth.presentation.di.signInModule
 import com.sergius.core.data.di.coreDataModule
@@ -53,8 +52,7 @@ class NauticalExamsApp: Application() {
                 examResultModule,
                 settingsModule,
                 documentModule,
-                admobDataModule,
-                admobPresentationModule,
+                admobDataModule
             )
         }
     }
