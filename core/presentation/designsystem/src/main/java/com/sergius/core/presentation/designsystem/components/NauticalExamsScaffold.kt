@@ -2,10 +2,11 @@ package com.sergius.core.presentation.designsystem.components
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.FabPosition
-import androidx.compose.runtime.Composable
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 
 @Composable
 fun NauticalExamsScaffold(
@@ -21,12 +22,11 @@ fun NauticalExamsScaffold(
         floatingActionButtonPosition = FabPosition.Center,
         modifier = modifier
     ) { padding ->
-        if(withGradient) {
+        if (withGradient) {
             GradientBackground {
                 content(padding)
             }
-        }
-        else {
+        } else {
             content(padding)
         }
     }
@@ -35,7 +35,7 @@ fun NauticalExamsScaffold(
 @Preview
 @Composable
 fun NauticalExamsScaffoldPreview() {
-    NauticalExamsScaffold {
-
+    NauticalExamsTheme {
+        NauticalExamsScaffold {}
     }
 }

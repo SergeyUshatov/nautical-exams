@@ -2,11 +2,12 @@ package com.sergius.admob.data
 
 import android.app.Activity
 import android.content.Context
-import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.RequestConfiguration
+import com.google.android.gms.ads.admanager.AdManagerAdRequest
+import com.google.android.gms.ads.admanager.AdManagerInterstitialAd
+import com.google.android.gms.ads.admanager.AdManagerInterstitialAdLoadCallback
 import com.google.android.gms.ads.identifier.AdvertisingIdClient
-import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
@@ -28,7 +29,7 @@ private const val TAG = "InterstitialAdManager"
 class InterstitialAdManager(
     private val appSettings: AppSettings,
     private val adsCache: InterstitialAdsCache,
-    private val interstitialAdLoadCallback: InterstitialAdLoadCallback,
+    private val adManagerInterstitialAdLoadCallback: AdManagerInterstitialAdLoadCallback,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher),
 ) : IInterstitialAdManager {
@@ -160,11 +161,11 @@ class InterstitialAdManager(
     private fun loadInterstitialAd(context: Context, interstitialAdId: String) {
         try {
             (context as Activity).runOnUiThread {
-                InterstitialAd.load(
+                AdManagerInterstitialAd.load(
                     context,
                     interstitialAdId,
-                    AdRequest.Builder().build(),
-                    interstitialAdLoadCallback,
+                    AdManagerAdRequest.Builder().build(),
+                    adManagerInterstitialAdLoadCallback
                 )
             }
         } catch (e: Exception) {
