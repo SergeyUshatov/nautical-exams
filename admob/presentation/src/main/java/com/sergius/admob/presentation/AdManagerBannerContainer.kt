@@ -10,6 +10,7 @@ import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.admanager.AdManagerAdRequest
 import com.google.android.gms.ads.admanager.AdManagerAdView
 import com.sergius.nautical.exams.admob.presentation.R
 import timber.log.Timber
@@ -54,7 +55,7 @@ fun AdManagerBannerContainer(
 
   // Prevent loading the AdView if the app is in preview mode.
   if (!LocalInspectionMode.current) {
-    adView.loadAd(AdRequest.Builder().build())
+    adView.loadAd(AdManagerAdRequest.Builder().build())
   }
 
   DisposableEffect(Unit) {

@@ -11,7 +11,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
-private const val TAG = "InterstitialFullScreenContentCallbackImpl"
+private const val TAG = "InterstitialFullScreenContentCallback"
 
 class InterstitialFullScreenContentCallback(
     private val appSettings: AppSettings,
