@@ -13,7 +13,7 @@ import timber.log.Timber
 class ExamsInterstitialFullScreenContentCallbackTest {
     private lateinit var mockInterstitialAd: InterstitialAd
     private lateinit var mockTimber: Timber.Tree
-    private lateinit var callback: ExamsInterstitialFullScreenContentCallback
+    private lateinit var callback: InterstitialFullScreenContentCallback
     private lateinit var appSettings: AppSettings
 
     @BeforeEach
@@ -22,7 +22,7 @@ class ExamsInterstitialFullScreenContentCallbackTest {
         mockInterstitialAd = mockk(relaxed = true)
         mockTimber = mockk(relaxed = true)
         Timber.plant(mockTimber)
-        callback = ExamsInterstitialFullScreenContentCallback(appSettings = appSettings)
+        callback = InterstitialFullScreenContentCallback(appSettings = appSettings)
     }
 
     @Test

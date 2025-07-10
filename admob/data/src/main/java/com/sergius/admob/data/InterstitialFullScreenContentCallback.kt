@@ -11,9 +11,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
-private const val TAG = "ExamsInterstitialFullScreenContentCallback"
+private const val TAG = "InterstitialFullScreenContentCallbackImpl"
 
-class ExamsInterstitialFullScreenContentCallback(
+class InterstitialFullScreenContentCallback(
     private val appSettings: AppSettings,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher),
@@ -22,31 +22,31 @@ class ExamsInterstitialFullScreenContentCallback(
         coroutineScope.launch(dispatcher) {
             appSettings.saveLastAdShownTime()
         }
-        Timber.i("Interstitial Ad was dismissed.")
+        Timber.i("$TAG: Interstitial Ad was dismissed.")
     }
 
     override fun onAdFailedToShowFullScreenContent(adError: AdError) {
-        Timber.i("Interstitial Ad failed to show.")
+        Timber.i("$TAG: Interstitial Ad failed to show.")
     }
 
     override fun onAdShowedFullScreenContent() {
         coroutineScope.launch(dispatcher) {
             appSettings.saveLastAdShownTime()
         }
-        Timber.i("Interstitial Ad showed fullscreen content.")
+        Timber.i("$TAG: Interstitial Ad showed fullscreen content.")
     }
 
     override fun onAdImpression() {
         coroutineScope.launch(dispatcher) {
             appSettings.saveLastAdShownTime()
         }
-        Timber.i("Interstitial Ad recorded an impression.")
+        Timber.i("$TAG: Interstitial Ad recorded an impression.")
     }
 
     override fun onAdClicked() {
         coroutineScope.launch(dispatcher) {
             appSettings.saveLastAdShownTime()
         }
-        Timber.i("Interstitial Ad was clicked.")
+        Timber.i("$TAG: Interstitial Ad was clicked.")
     }
 }

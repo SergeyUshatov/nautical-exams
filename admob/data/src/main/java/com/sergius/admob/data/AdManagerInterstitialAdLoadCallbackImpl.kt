@@ -2,18 +2,16 @@ package com.sergius.admob.data
 
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.interstitial.InterstitialAd
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
-import com.sergius.core.domain.AppSettings
+import com.google.android.gms.ads.admanager.AdManagerInterstitialAd
+import com.google.android.gms.ads.admanager.AdManagerInterstitialAdLoadCallback
 import timber.log.Timber
 
-private const val TAG = "ExamInterstitialAdLoadCallback"
-
-class ExamInterstitialAdLoadCallback(
+private const val TAG = "AdManagerInterstitialAdLoadCallbackImpl"
+class AdManagerInterstitialAdLoadCallbackImpl(
     private val cache: InterstitialAdsCache,
     private val fullScreenContentCallback: FullScreenContentCallback
-) : InterstitialAdLoadCallback() {
-    override fun onAdLoaded(ad: InterstitialAd) {
+): AdManagerInterstitialAdLoadCallback() {
+    override fun onAdLoaded(ad: AdManagerInterstitialAd) {
         Timber.d("$TAG: Interstitial ad loaded successfully.")
         cache.add(ad)
         ad.fullScreenContentCallback = fullScreenContentCallback

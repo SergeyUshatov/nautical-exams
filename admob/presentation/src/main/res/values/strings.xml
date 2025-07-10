@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="banner_ad_loaded_successfully">%1$s: Banner ad loaded successfully.</string>
+    <string name="banner_ad_closed">%1$s: Banner ad closed.</string>
+    <string name="banner_ad_opened">%1$s: Banner ad opened.</string>
+    <string name="banner_ad_clicked">%1$s: Banner ad clicked.</string>
+    <string name="banner_failed_to_load_ad">%1$s: Banner failed to load ad: %2$d - %3$s</string>
+    <string name="banner_impression_recorded">%1$s: Banner impression recorded.</string>
+</resources>
