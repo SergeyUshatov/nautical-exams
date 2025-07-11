@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalConfiguration
@@ -28,9 +29,17 @@ fun GradientBackground(
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
 
+    val screenWidthDp = configuration.screenWidthDp.toFloat()
+    val screenHeightDp = configuration.screenHeightDp.toFloat()
     val screenWidthPx = with(density) {
         configuration.screenWidthDp.dp.roundToPx()
     }
+    val screenHeightPx = with(density) {
+        configuration.screenHeightDp.dp.roundToPx()
+    }
+
+    val aspectRatio = screenWidthDp / screenHeightDp
+
     val smallDimension = minOf(
         configuration.screenWidthDp.dp,
         configuration.screenHeightDp.dp
@@ -50,9 +59,10 @@ fun GradientBackground(
         Box(
             modifier = modifier
                 .fillMaxSize()
+                .scale(maxOf(aspectRatio, 1f), maxOf(1 / aspectRatio, 1f))
                 .then(
                     if (isAtLeastAndroid12) {
-                        Modifier.blur(smallDimension / 3f)
+                        Modifier.blur(smallDimension * 3f)
                     } else Modifier
                 )
                 .background(
@@ -63,9 +73,9 @@ fun GradientBackground(
                         ),
                         center = Offset(
                             x = screenWidthPx / 2f,
-                            y = -100f
+                            y = screenHeightPx / 2f
                         ),
-                        radius = smallDimensionPx / 2f
+                        radius = smallDimensionPx / 5f
                     )
                 )
         )
