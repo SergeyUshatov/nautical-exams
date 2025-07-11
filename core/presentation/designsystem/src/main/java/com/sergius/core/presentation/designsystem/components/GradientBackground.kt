@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
@@ -29,25 +30,24 @@ fun GradientBackground(
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
 
-    val screenWidthDp = configuration.screenWidthDp.toFloat()
-    val screenHeightDp = configuration.screenHeightDp.toFloat()
+    val screenWidthDp = configuration.screenWidthDp
+    val screenHeightDp = configuration.screenHeightDp
+
     val screenWidthPx = with(density) {
-        configuration.screenWidthDp.dp.roundToPx()
+        screenWidthDp.dp.roundToPx()
     }
     val screenHeightPx = with(density) {
-        configuration.screenHeightDp.dp.roundToPx()
+        screenHeightDp.dp.roundToPx()
     }
 
-    val aspectRatio = screenWidthDp / screenHeightDp
-
-    val smallDimension = minOf(
-        configuration.screenWidthDp.dp,
-        configuration.screenHeightDp.dp
-    )
+    val smallDimension = minOf(screenWidthDp.dp, screenHeightDp.dp)
     val smallDimensionPx = with(density) {
         smallDimension.roundToPx()
     }
 
+    val screenWidthDpF = screenWidthDp.toFloat()
+    val screenHeightDpF = screenHeightDp.toFloat()
+    val aspectRatio = if (screenWidthDpF > 0f && screenHeightDpF > 0f) screenWidthDpF / screenHeightDpF else 1f
     val primaryColor = MaterialTheme.colorScheme.primary
     val isAtLeastAndroid12 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
@@ -62,7 +62,7 @@ fun GradientBackground(
                 .scale(maxOf(aspectRatio, 1f), maxOf(1 / aspectRatio, 1f))
                 .then(
                     if (isAtLeastAndroid12) {
-                        Modifier.blur(smallDimension * 3f)
+                        Modifier.blur(smallDimension / 1.5f)
                     } else Modifier
                 )
                 .background(
@@ -75,7 +75,7 @@ fun GradientBackground(
                             x = screenWidthPx / 2f,
                             y = screenHeightPx / 2f
                         ),
-                        radius = smallDimensionPx / 5f
+                        radius = smallDimensionPx / 2f
                     )
                 )
         )
