@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalConfiguration
@@ -28,17 +29,24 @@ fun GradientBackground(
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
 
+    val screenWidthDp = configuration.screenWidthDp
+    val screenHeightDp = configuration.screenHeightDp
+
     val screenWidthPx = with(density) {
-        configuration.screenWidthDp.dp.roundToPx()
+        screenWidthDp.dp.roundToPx()
     }
-    val smallDimension = minOf(
-        configuration.screenWidthDp.dp,
-        configuration.screenHeightDp.dp
-    )
+    val screenHeightPx = with(density) {
+        screenHeightDp.dp.roundToPx()
+    }
+
+    val smallDimension = minOf(screenWidthDp.dp, screenHeightDp.dp)
     val smallDimensionPx = with(density) {
         smallDimension.roundToPx()
     }
 
+    val screenWidthDpF = screenWidthDp.toFloat()
+    val screenHeightDpF = screenHeightDp.toFloat()
+    val aspectRatio = if (screenWidthDpF > 0f && screenHeightDpF > 0f) screenWidthDpF / screenHeightDpF else 1f
     val primaryColor = MaterialTheme.colorScheme.primary
     val isAtLeastAndroid12 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
@@ -50,9 +58,10 @@ fun GradientBackground(
         Box(
             modifier = modifier
                 .fillMaxSize()
+                .scale(maxOf(aspectRatio, 1f), maxOf(1 / aspectRatio, 1f))
                 .then(
                     if (isAtLeastAndroid12) {
-                        Modifier.blur(smallDimension / 3f)
+                        Modifier.blur(smallDimension / 1.5f)
                     } else Modifier
                 )
                 .background(
@@ -63,7 +72,7 @@ fun GradientBackground(
                         ),
                         center = Offset(
                             x = screenWidthPx / 2f,
-                            y = -100f
+                            y = screenHeightPx / 2f
                         ),
                         radius = smallDimensionPx / 2f
                     )
