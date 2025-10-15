@@ -10,7 +10,7 @@ data object AuthorizeNavKey : NavKey
 data object ExamBySubjectOverviewNavKey: NavKey
 
 @Serializable
-data class ExamBySubjectNavKey(val subject:String, val mode: String): NavKey
+data object ExamBySubjectNavKey : NavKey
 
 @Serializable
 data object SimulateExamOverviewNavKey: NavKey
@@ -19,7 +19,7 @@ data object SimulateExamOverviewNavKey: NavKey
 data object SimulateExamNavKey: NavKey
 
 @Serializable
-data class ExamResultNavKey(val id: String): NavKey
+data object ExamResultNavKey: NavKey
 
 @Serializable
 data object SettingsOverviewNavKey: NavKey

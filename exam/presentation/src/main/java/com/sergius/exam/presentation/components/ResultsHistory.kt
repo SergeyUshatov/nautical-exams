@@ -24,9 +24,11 @@ import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrectRe
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedIncorrectResult
 import com.sergius.exam.domain.ExamHistoryUI
 import com.sergius.exam.presentation.R
+import com.sergius.exam.presentation.simulate_exam_overview.SimulateExamOverviewAction
 
 @Composable
 fun ResultsHistory(
+    onAction: (SimulateExamOverviewAction) -> Unit,
     historyResults: List<ExamHistoryUI>,
     modifier: Modifier = Modifier,
 ) {
@@ -37,7 +39,10 @@ fun ResultsHistory(
         items(historyResults) {
             val itemDescription = stringResource(R.string.exam_results_history_item)
             OutlinedCard(
-                onClick = { it.onClick() },
+                onClick = {
+                    it.onClick()
+                    onAction(SimulateExamOverviewAction.OnOpenResultClick)
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(8.dp)

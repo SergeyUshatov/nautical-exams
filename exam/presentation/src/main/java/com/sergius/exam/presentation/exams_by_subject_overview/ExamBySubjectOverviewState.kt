@@ -1,0 +1,13 @@
+package com.sergius.exam.presentation.exams_by_subject_overview
+
+import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.exam.domain.ExamCategoryUi
+import com.sergius.exam.domain.ExamSubModeUi
+import com.sergius.exam.domain.ExamSubjectStatisticsUi
+
+data class ExamBySubjectOverviewState(
+    val isLoading: Boolean = false,
+    val categoryUi: ExamCategoryUi = ExamCategoryUi(category = ExamCategory.UNDEFINED),
+    val subModes: List<ExamSubModeUi> = listOf(),
+    val subjectsStats: List<ExamSubjectStatisticsUi> = listOf()
+)

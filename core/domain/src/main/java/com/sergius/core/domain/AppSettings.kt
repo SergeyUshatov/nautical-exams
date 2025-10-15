@@ -1,6 +1,8 @@
 package com.sergius.core.domain
 
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamSubMode
+import com.sergius.core.domain.exam.ExamSubject
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -30,4 +32,13 @@ interface AppSettings {
 
     suspend fun saveAdOpportunityThreshold(adOpportunityThreshold: Int)
     suspend fun getAdOpportunityThreshold(): Int
+
+    suspend fun setSelectedSubject(subject: ExamSubject)
+    suspend fun getSelectedSubject(): ExamSubject
+
+    suspend fun setSelectedSubMode(mode: ExamSubMode)
+    suspend fun getSelectedSubMode(): ExamSubMode
+
+    suspend fun setSelectedExamResultId(examId: String)
+    suspend fun getSelectedExamResultId(): String
 }

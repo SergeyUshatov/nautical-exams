@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.sergius.core.data.BuildConfig
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamSubMode
+import com.sergius.core.domain.exam.ExamSubject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -18,15 +20,6 @@ import timber.log.Timber
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
-
-private val ACTIVE_EXAM_CATEGORY = stringPreferencesKey("active_exam_category")
-private val ACTIVE_USER = stringPreferencesKey("active_user")
-private val AD_COOLDOWN_PERIOD = longPreferencesKey("ad_cooldown_period")
-private val AD_LAST_SHOWN_TIMESTAMP = longPreferencesKey("ad_last_shown_timestamp")
-private val APP_ENGAGEMENT_SCORE = intPreferencesKey("app_engagement_score")
-private val APP_MIN_ENGAGEMENT_SCORE = intPreferencesKey("app_min_engagement_score")
-private val AD_OPPORTUNITY_COUNT = intPreferencesKey("ad_opportunity_count")
-private val AD_OPPORTUNITY_THRESHOLD = intPreferencesKey("ad_opportunity_threshold")
 
 class DataStoreSettings(
     private val dataStore: DataStore<Preferences>,
@@ -210,5 +203,73 @@ class DataStoreSettings(
             Timber.i("Loaded ad opportunity threshold: $adOpportunityThreshold")
             adOpportunityThreshold
         }
+    }
+
+    override suspend fun setSelectedSubject(subject: ExamSubject) {
+        dataStore.edit { preferences ->
+            preferences[SELECTED_SUBJECT] = subject.title
+        }
+        Timber.i("Saved selected subject: $subject")
+    }
+
+    override suspend fun getSelectedSubject(): ExamSubject {
+        return withContext(dispatcher) {
+            val subject = dataStore.data
+                .map { preferences ->
+                    preferences[SELECTED_SUBJECT] ?: ""
+                }.first()
+            Timber.i("Retrieved subject: $subject")
+            ExamSubject.valueOfTitle(subject)
+        }
+    }
+
+    override suspend fun setSelectedSubMode(mode: ExamSubMode) {
+        dataStore.edit { preferences ->
+            preferences[SELECTED_SUB_MODE] = mode.name
+        }
+        Timber.i("Saved selected mode: $mode")
+    }
+
+    override suspend fun getSelectedSubMode(): ExamSubMode {
+        return withContext(dispatcher) {
+            val mode = dataStore.data
+                .map { preferences ->
+                    preferences[SELECTED_SUB_MODE] ?: ""
+                }.first()
+            Timber.i("Retrieved sub mode: $mode")
+            ExamSubMode.valueOf(mode)
+        }
+    }
+
+    override suspend fun setSelectedExamResultId(examId: String) {
+        dataStore.edit { preferences ->
+            preferences[SELECTED_EXAM_ID] = examId
+        }
+        Timber.i("Saved selected exam id: $examId")
+    }
+
+    override suspend fun getSelectedExamResultId(): String {
+        return withContext(dispatcher) {
+            val id = dataStore.data
+                .map { preferences ->
+                    preferences[SELECTED_EXAM_ID] ?: ""
+                }.first()
+            Timber.i("Retrieved exam id: $id")
+            id
+        }
+    }
+
+    companion object {
+        private val ACTIVE_EXAM_CATEGORY = stringPreferencesKey("active_exam_category")
+        private val ACTIVE_USER = stringPreferencesKey("active_user")
+        private val SELECTED_SUBJECT = stringPreferencesKey("selected_subject")
+        private val SELECTED_SUB_MODE = stringPreferencesKey("selected_sub_mode")
+        private val SELECTED_EXAM_ID = stringPreferencesKey("selected_exam_id")
+        private val APP_ENGAGEMENT_SCORE = intPreferencesKey("app_engagement_score")
+        private val APP_MIN_ENGAGEMENT_SCORE = intPreferencesKey("app_min_engagement_score")
+        private val AD_COOLDOWN_PERIOD = longPreferencesKey("ad_cooldown_period")
+        private val AD_LAST_SHOWN_TIMESTAMP = longPreferencesKey("ad_last_shown_timestamp")
+        private val AD_OPPORTUNITY_COUNT = intPreferencesKey("ad_opportunity_count")
+        private val AD_OPPORTUNITY_THRESHOLD = intPreferencesKey("ad_opportunity_threshold")
     }
 }

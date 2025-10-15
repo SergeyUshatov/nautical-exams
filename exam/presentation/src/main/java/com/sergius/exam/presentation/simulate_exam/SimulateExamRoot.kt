@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,30 +33,34 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun SimulateExamRoot(
     viewModel: SimulateExamViewModel = koinViewModel(),
-    onCompleteExamClick: (String) -> Unit,
+    onCompleteExamClick: () -> Unit,
 ) {
-    viewModel.start()
-
-    val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
-    val questionNumbers = if (isLoading.value) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val questionNumbers = if (state.isLoading) {
+        CircularProgressIndicator(
+            modifier = Modifier.padding(16.dp),
+            color = MaterialTheme.colorScheme.secondary,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant
+        )
         emptyList()
     } else {
-        viewModel.questionsNumbers
+        state.questionsNumbers
     }
 
-    val currentQuestion = if (isLoading.value) {
+    val currentQuestion = if (state.isLoading) {
+        CircularProgressIndicator()
         QuestionUiDto(id = "", userId = "")
     } else {
-        viewModel.currentQuestion.value
+        state.currentQuestion
     }
 
     val context = LocalContext.current
     val interstitialAdId = stringResource(R.string.interstitial_test_ad_id)
     SimulateExam(
-        subject = viewModel.category.name,
+        subject = state.selectedCategory.name,
         questionsNumbers = questionNumbers,
         question = currentQuestion,
-        isLastQuestion = viewModel.isLastQuestion(),
+        isLastQuestion = state.isLastQuestion(),
         onAction = { action ->
             when (action) {
                 ExamAction.OnQuestionOptionClick -> {
@@ -81,7 +88,7 @@ fun SimulateExamRoot(
                     viewModel.incrementAppEngagement()
                     viewModel.incrementAdOpportunity()
                     viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
-                    onCompleteExamClick(viewModel.examId)
+                    onCompleteExamClick()
                 }
             }
         }
