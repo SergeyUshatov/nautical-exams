@@ -37,9 +37,10 @@ class SettingsViewModel(
     private val _state = MutableStateFlow(SettingsState())
     val state = _state
         .onStart {
+            val selectedCategory = appSettings.getSelectedCategory()
             _state.update {
                 it.copy(
-                    selectedCategory = appSettings.getSelectedCategory(),
+                    selectedCategory = selectedCategory,
                     isLoading = false
                 )
             }
