@@ -1,19 +1,14 @@
 package com.sergius.exam.presentation.exam_by_subject
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewModelScope
 import com.sergius.admob.data.IInterstitialAdManager
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
-import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamResultType
 import com.sergius.core.domain.exam.ExamSubMode
-import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.util.ResultState
 import com.sergius.exam.domain.ExamResultUi
-import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.ExamViewModel
 import com.sergius.exam.presentation.mappers.toAnswer
 import com.sergius.exam.presentation.mappers.toExamResult
@@ -28,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -44,35 +40,59 @@ class ExamBySubjectViewModel(
     dispatcher = dispatcher,
     coroutineScope = coroutineScope
 ) {
-    private val _isStarted = MutableStateFlow(false)
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading = _isLoading
+    private val _state = MutableStateFlow(ExamBySubjectState())
+    val state = _state
         .onStart {
-            userId = appSettings.getCurrentUserId()
-            selectedCategory = appSettings.getSelectedCategory()
-            initQuestionsBySubjectAndMode()
+            _state.update {
+                val userId = appSettings.getCurrentUserId()
+                val selectedCategory = appSettings.getSelectedCategory()
+                val subject = appSettings.getSelectedSubject()
+                val mode = appSettings.getSelectedSubMode()
+                val questions = it.questions.ifEmpty {
+                    val questionsBySubject = if (mode == ExamSubMode.ALL_QUESTIONS) {
+                        examRepository.getQuestionsBySubject(subject)
+                    } else {
+                        examRepository.getUnansweredAndIncorrectQuestionsBySubject(subject, userId)
+                    }
+
+                    questionsBySubject.map {
+                        it.toQuestionUiDto().copy(questionNumber = questionsBySubject.indexOf(it) + 1)
+                    }
+                }
+
+                val examResult = ExamResultUi(
+                    userId = userId,
+                    category = selectedCategory,
+                    type = ExamResultType.BySubject
+                ).toExamResult()
+                val examId = examRepository.upsertExamResult(examResult = examResult)
+
+                it.copy(
+                    userId = userId,
+                    examId = examId,
+                    selectedCategory = selectedCategory,
+                    mode = mode,
+                    subject = subject,
+                    questions = questions,
+                    questionsNumbers = questions.map { it.toQuestionNumberUiDto() },
+                    currentQuestion = questions.first(),
+                    isLoading = false
+                )
+            }
         }
-        .stateIn(coroutineScope, SharingStarted.WhileSubscribed(2000), false)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = ExamBySubjectState(isLoading = true)
+        )
 
-    var selectedCategory by mutableStateOf(ExamCategory.UNDEFINED)
-        private set
-
-    var subject by mutableStateOf(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
-        private set
-
-    private val _mode = MutableStateFlow(ExamSubMode.ALL_QUESTIONS)
-
-    private val _examId = MutableStateFlow("")
-    private val _examResult = mutableStateOf(ExamResultUi(category = selectedCategory, type = ExamResultType.BySubject))
-
-    fun start(mode: String, subject: String) {
-        coroutineScope.launch(dispatcher) {
-            if (!_isStarted.value) {
-                _isStarted.value = true
-                Timber.e("Started exam by subject with mode: $mode and subject: $subject")
-                updateMode(mode)
-                updateSubject(subject)
-                _isLoading.value = true
+    fun proceedToTheNextQuestion() {
+        if (!_state.value.isLastQuestion()) {
+            Timber.i("Proceeding To The Next Question")
+            _state.update {
+                it.copy(
+                    currentQuestion = it.questions[it.questions.indexOf(it.currentQuestion) + 1]
+                )
             }
         }
     }
@@ -87,67 +107,18 @@ class ExamBySubjectViewModel(
      * @return `true` if the selected option is correct, `false` otherwise.
      */
     fun isSelectedOptionCorrect(): Boolean {
-        val selectedOption = currentQuestion.value.options.first { it.selected }
+        val selectedOption = _state.value.currentQuestion.options.first { it.selected }
         val isCorrect = selectedOption.isCorrect
         Timber.i("Checking selected option: ${selectedOption.answerOption}, is correct: $isCorrect")
         return isCorrect
     }
 
-    private fun initQuestionsBySubjectAndMode(): List<QuestionUiDto> {
-        coroutineScope.launch(dispatcher) {
-            _isLoading.value = true
-            if (_questionsUi.isEmpty()) {
-                val questionsBySubject = if (_mode.value == ExamSubMode.ALL_QUESTIONS) {
-                    examRepository.getQuestionsBySubject(subject)
-                } else {
-                    examRepository.getUnansweredAndIncorrectQuestionsBySubject(subject, userId)
-                }
-
-                val questionsUi = questionsBySubject.map {
-                    it.toQuestionUiDto().copy(questionNumber = questionsBySubject.indexOf(it) + 1)
-                }
-                val numbers = questionsUi.map { it.toQuestionNumberUiDto() }
-                _questionsUi.clear()
-                _questionsUi.addAll(questionsUi)
-                _questionsNumbers.clear()
-                _questionsNumbers.addAll(numbers)
-            }
-
-            if (_questionsUi.isNotEmpty() && currentQuestion.value.questionNumber == 0) {
-                currentQuestion.value = _questionsUi.first()
-            }
-
-            _isLoading.value = false
-        }
-
-        return _questionsUi
-    }
-
-    private fun updateSubject(newSubject: String) {
-        Timber.i("Updating subject to: $newSubject")
-        subject = ExamSubject.valueOfTitle(newSubject)
-    }
-
-    fun wait(timeToWait: Long = 1000, postWait: () -> Unit) {
-        Timber.i("Waiting to proceed to next question")
-        coroutineScope.launch(dispatcher) {
-            delay(timeToWait)
-            postWait()
-        }
-    }
-
     fun saveAnswer(onError: () -> Unit = {}) {
         coroutineScope.launch(dispatcher) {
             Timber.i("Saving answer")
-            if (_examId.value == "" || currentQuestion.value.questionNumber == 1) {
-                val examResult = _examResult.value.toExamResult().copy(userId = userId, category = selectedCategory)
-                _examId.value = examRepository.upsertExamResult(examResult)
-                Timber.i("Exam pre saved with exam id: ${_examId.value}, userId: $userId, category: $selectedCategory")
-            }
-
-            val answer = currentQuestion.value.toAnswer().copy(
-                examResultId = _examId.value,
-                userId = userId
+            val answer = _state.value.currentQuestion.toAnswer().copy(
+                examResultId = _state.value.examId,
+                userId = _state.value.userId!!
             )
 
             val answerResult = examRepository.upsertAnswer(answer)
@@ -158,9 +129,5 @@ class ExamBySubjectViewModel(
                 Timber.i("Answer saved with id: ${answerResult.data}")
             }
         }
-    }
-
-    private fun updateMode(mode: String) {
-        _mode.value = ExamSubMode.valueOf(mode)
     }
 }

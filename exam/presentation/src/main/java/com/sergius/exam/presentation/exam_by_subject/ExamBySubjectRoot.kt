@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -39,14 +40,10 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun ExamBySubjectRoot(
     viewModel: ExamBySubjectViewModel = koinViewModel(),
-    subject: String,
-    mode: String,
     onCompleteExamClick: () -> Unit
 ) {
-    viewModel.start(mode = mode, subject = subject)
-
-    val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
-    val questionNumbers = if (isLoading.value) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val questionNumbers = if (state.isLoading) {
         CircularProgressIndicator(
             modifier = Modifier.padding(16.dp),
             color = MaterialTheme.colorScheme.secondary,
@@ -54,23 +51,23 @@ fun ExamBySubjectRoot(
         )
         emptyList()
     } else {
-        viewModel.questionsNumbers
+        state.questionsNumbers
     }
 
-    val currentQuestion = if (isLoading.value) {
+    val currentQuestion = if (state.isLoading) {
         CircularProgressIndicator()
         QuestionUiDto(id = "", userId = "")
     } else {
-        viewModel.currentQuestion.value
+        state.currentQuestion
     }
 
     val context = LocalActivity.current as Activity
     val interstitialAdId = stringResource(R.string.interstitial_test_ad_id)
     ExamBySubject(
-        subject = subject,
+        subject = state.subject.title,
         questionsNumbers = questionNumbers,
         question = currentQuestion,
-        isLastQuestion = viewModel.isLastQuestion(),
+        isLastQuestion = state.isLastQuestion(),
         onAction = { action ->
             when (action) {
                 ExamAction.OnQuestionOptionClick -> {

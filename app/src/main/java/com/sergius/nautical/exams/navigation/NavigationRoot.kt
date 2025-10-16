@@ -54,8 +54,8 @@ fun NavigationRoot(
                     NavEntry(key = key) {
                         ExamBySubjectOverviewRoot(
                             bottomBar = bottomBar,
-                            onSubjectClick = { subject, mode ->
-                                backStack.add(ExamBySubjectNavKey(subject = subject, mode = mode))
+                            onSubjectClick = {
+                                backStack.add(ExamBySubjectNavKey)
                             },
                         )
                     }
@@ -63,13 +63,9 @@ fun NavigationRoot(
 
                 is ExamBySubjectNavKey -> {
                     NavEntry(key = key) {
-                        ExamBySubjectRoot(
-                            subject = key.subject,
-                            mode = key.mode,
-                            onCompleteExamClick = {
-                                backStack.removeAll { it == key }
-                            }
-                        )
+                        ExamBySubjectRoot {
+                            backStack.removeAll { it == key }
+                        }
                     }
                 }
 
@@ -81,9 +77,9 @@ fun NavigationRoot(
                                 backStack.removeAll { it is SimulateExamNavKey }
                                 backStack.add(SimulateExamNavKey)
                             },
-                            onOpenResultClick = { resultId ->
+                            onOpenResultClick = {
                                 backStack.removeAll { it is ExamResultNavKey }
-                                backStack.add(ExamResultNavKey(id = resultId))
+                                backStack.add(ExamResultNavKey)
                             }
                         )
                     }
@@ -92,9 +88,9 @@ fun NavigationRoot(
                 is SimulateExamNavKey -> {
                     NavEntry(key = key) {
                         SimulateExamRoot(
-                            onCompleteExamClick = { resultId ->
+                            onCompleteExamClick = {
                                 backStack.removeAll { it == key }
-                                backStack.add(ExamResultNavKey(id = resultId))
+                                backStack.add(ExamResultNavKey)
                             }
                         )
                     }
@@ -103,7 +99,6 @@ fun NavigationRoot(
                 is ExamResultNavKey -> {
                     NavEntry(key = key) {
                         ExamResultRoot(
-                            resultId = key.id,
                             onBackClick = {
                                 backStack.removeAll { it is SimulateExamOverviewNavKey || it is ExamResultNavKey }
                                 backStack.add(SimulateExamOverviewNavKey)

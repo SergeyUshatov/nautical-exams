@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -25,9 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergius.admob.presentation.AdManagerBannerContainer
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamCategorySubjects
-import com.sergius.core.domain.exam.ExamModeId
 import com.sergius.core.domain.exam.ExamSubMode
-import com.sergius.core.domain.exam.SubjectId
 import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
@@ -46,17 +45,15 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun ExamBySubjectOverviewRoot(
     viewModel: ExamsBySubjectOverviewViewModel = koinViewModel(),
-    bottomBar: @Composable () -> Unit,
-    onSubjectClick: (SubjectId, ExamModeId) -> Unit
+    bottomBar: @Composable (() -> Unit),
+    onSubjectClick: () -> Unit
 ) {
-    viewModel.start()
-
-    val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
-    val subjectStatistics = if (isLoading.value) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val subjectStatistics = if (state.isLoading) {
         CircularProgressIndicator()
         emptyList()
     } else {
-        viewModel.getStatistics()
+        state.subjectsStats
     }
 
     val context = LocalActivity.current as Activity
@@ -64,18 +61,15 @@ fun ExamBySubjectOverviewRoot(
     ExamBySubjectOverview(
         bottomBar = bottomBar,
         subjectsWithStats = subjectStatistics,
-        category = viewModel.getCategoryUi(),
-        subModes = viewModel.getSubModes(),
+        category = state.categoryUi,
+        subModes = state.subModes,
         onAction = { action ->
             when (action) {
                 ExamBySubjectOverviewAction.onSubjectClick -> {
                     viewModel.incrementAppEngagement()
                     viewModel.incrementAdOpportunity()
                     viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
-                    onSubjectClick(
-                        viewModel.chosenSubject,
-                        viewModel.selectedSubMode.name
-                    )
+                    onSubjectClick()
                 }
 
                 else -> Unit
@@ -142,7 +136,7 @@ fun ExamBySubjectOverview(
 @Preview
 @Composable
 private fun RunOverviewScreenPreview() {
-    val category = ExamCategoryUi(category = ExamCategory.PER, selected = true)
+    val category = ExamCategoryUi(category = ExamCategory.PER)
 
     val subjects = ExamCategorySubjects.PER.subjects.map {
         ExamSubjectStatisticsUi(

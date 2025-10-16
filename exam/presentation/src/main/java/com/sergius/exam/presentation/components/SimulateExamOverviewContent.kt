@@ -32,6 +32,6 @@ fun SimulateExamOverviewContent(
             onAction(SimulateExamOverviewAction.OnStartClick)
         })
 
-        ResultsHistory(historyResults)
+        ResultsHistory(historyResults = historyResults, onAction = onAction)
     }
 }

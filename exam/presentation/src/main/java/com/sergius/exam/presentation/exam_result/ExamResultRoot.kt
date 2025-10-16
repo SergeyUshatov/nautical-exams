@@ -45,15 +45,13 @@ import kotlin.random.Random
 @Composable
 fun ExamResultRoot(
     viewModel: ExamResultViewModel = koinViewModel(),
-    resultId: String,
     onBackClick: () -> Unit
 ) {
-    viewModel.updateExamResult(resultId)
-    val examResult = viewModel.examResult.collectAsState()
+    val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val interstitialAdId = stringResource(R.string.interstitial_test_ad_id)
     ExamResult(
-        examResult = examResult.value,
+        examResult = state.examResult,
         onAction = { action ->
             when (action) {
                 ExamResultAction.OnBackClick -> {

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,36 +39,33 @@ fun SimulateExamOverviewRoot(
     viewModel: SimulateExamOverviewViewModel = koinViewModel(),
     bottomBar: @Composable () -> Unit,
     onStartClick: () -> Unit,
-    onOpenResultClick: (String) -> Unit
+    onOpenResultClick: () -> Unit
 ) {
-    val isLoading = viewModel.isLoading.collectAsStateWithLifecycle()
-    val historyResults = if (isLoading.value) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val historyResults = if (state.isLoading) {
         CircularProgressIndicator()
         emptyList()
     } else {
-        viewModel.getExamsHistory(onOpenResultClick)
+        state.history
     }
 
     val context = LocalActivity.current as Activity
     val interstitialAdId = stringResource(R.string.interstitial_test_ad_id)
     SimulateExamOverview(
         bottomBar = bottomBar,
-        category = viewModel.getCategoryUi(),
+        category = state.examCategory,
         historyResults = historyResults,
         onAction = { action ->
             when (action) {
-                SimulateExamOverviewAction.OnCategoryClick -> {
-                    viewModel.incrementAppEngagement()
-                    viewModel.incrementAdOpportunity()
-                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
-                    viewModel.loadExamsHistory()
-                }
-
                 SimulateExamOverviewAction.OnStartClick -> {
                     viewModel.incrementAppEngagement()
                     viewModel.incrementAdOpportunity()
                     viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
                     onStartClick()
+                }
+
+                SimulateExamOverviewAction.OnOpenResultClick ->{
+                    onOpenResultClick()
                 }
 
                 else -> Unit
@@ -115,7 +113,6 @@ fun SimulateExamOverview(
 fun SimulateExamPreview() {
     val category = ExamCategoryUi(
         category = ExamCategory.PER,
-        selected = true
     )
 
     var selectedItemIndex = remember { mutableIntStateOf(1) }
