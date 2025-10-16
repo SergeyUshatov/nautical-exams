@@ -41,32 +41,32 @@ class SimulateExamViewModel(
     private val _state = MutableStateFlow(ExamSimulationState())
     val state = _state
         .onStart {
-            _state.update {
-                val userId = appSettings.getCurrentUserId()
-                val category = appSettings.getSelectedCategory()
-                val preQuestions = examRepository.getExamQuestionsByCategory(category)
-                val questions = preQuestions.map {
-                    it.toQuestionUiDto()
-                        .copy(questionNumber = preQuestions.indexOf(it) + 1)
-                }
+            val userId = appSettings.getCurrentUserId()
+            val category = appSettings.getSelectedCategory()
+            val preQuestions = examRepository.getExamQuestionsByCategory(category)
+            val questions = preQuestions.map {
+                it.toQuestionUiDto()
+                    .copy(questionNumber = preQuestions.indexOf(it) + 1)
+            }
 
-                val examResult = ExamResultUi(
+            val examResult = ExamResultUi(
+                userId = userId,
+                category = category,
+                type = ExamResultType.Simulation
+            ).toExamResult()
+            val examId = examRepository.upsertExamResult(examResult = examResult)
+
+            val preAnswers = questions.map {
+                it.toAnswer().copy(
                     userId = userId,
-                    category = category,
-                    type = ExamResultType.Simulation
-                ).toExamResult()
-                val examId = examRepository.upsertExamResult(examResult = examResult)
+                    examResultId = examId,
+                    selectedOption = null
+                )
+            }
+            val upsertedAnswers = examRepository.upsertAnswers(preAnswers)
+            appSettings.setSelectedExamResultId(examId)
 
-                val preAnswers = questions.map {
-                    it.toAnswer().copy(
-                        userId = userId,
-                        examResultId = examId,
-                        selectedOption = null
-                    )
-                }
-                val upsertedAnswers = examRepository.upsertAnswers(preAnswers)
-                appSettings.setSelectedExamResultId(examId)
-
+            _state.update {
                 it.copy(
                     userId = userId,
                     examId = examId,
@@ -97,11 +97,11 @@ class SimulateExamViewModel(
 
             Timber.i("Saving answer")
             val answerResult = examRepository.upsertAnswer(answer!!)
-            if (answerResult !is ResultState.Success) {
+            if (answerResult is ResultState.Success) {
+                Timber.i("Answer saved with id: ${answerResult.data}")
+            } else {
                 Timber.e("Failed to save answer due to: $answerResult")
                 onError()
-            } else {
-                Timber.i("Answer saved with id: ${answerResult.data}")
             }
         }
     }

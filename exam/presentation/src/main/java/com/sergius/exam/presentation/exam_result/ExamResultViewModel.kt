@@ -32,9 +32,9 @@ class ExamResultViewModel(
     private val _state = MutableStateFlow(ExamResultState())
     val state = _state
         .onStart {
+            val examId = appSettings.getSelectedExamResultId()
+            val examResult = examRepository.getExamResult(examId).toExamResultUi()
             _state.update {
-                val examId = appSettings.getSelectedExamResultId()
-                val examResult = examRepository.getExamResult(examId).toExamResultUi()
                 it.copy(
                     examResult = examResult,
                     isLoading = false

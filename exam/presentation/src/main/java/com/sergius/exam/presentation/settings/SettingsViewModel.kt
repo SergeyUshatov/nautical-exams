@@ -15,9 +15,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
@@ -34,23 +34,22 @@ class SettingsViewModel(
     dispatcher = dispatcher,
     coroutineScope = coroutineScope
 ) {
-    private var _selectedCategory = MutableStateFlow(ExamCategory.UNDEFINED)
-    val selectedCategory = _selectedCategory.asStateFlow()
-
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading = _isLoading
+    private val _state = MutableStateFlow(SettingsState())
+    val state = _state
         .onStart {
-            getSelectedCategory()
+            val selectedCategory = appSettings.getSelectedCategory()
+            _state.update {
+                it.copy(
+                    selectedCategory = selectedCategory,
+                    isLoading = false
+                )
+            }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2000), false)
-
-    private fun loadingFinished() {
-        _isLoading.value = false
-    }
-
-    private fun loadingStarted() {
-        _isLoading.value = true
-    }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = SettingsState(isLoading = true)
+        )
 
     fun syncQuestions() {
         viewModelScope.launch {
@@ -74,14 +73,6 @@ class SettingsViewModel(
 
     fun deleteAccount(onSuccess: () -> Unit, onError: (String) -> Unit) {
         authRepository.deleteAccount(onSuccess = onSuccess, onError = onError)
-    }
-
-    fun getSelectedCategory() {
-        viewModelScope.launch {
-            loadingStarted()
-            _selectedCategory.value = appSettings.getSelectedCategory()
-            loadingFinished()
-        }
     }
 
     fun selectCategory(value: String) {
