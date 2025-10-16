@@ -18,7 +18,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
@@ -43,30 +42,30 @@ class ExamBySubjectViewModel(
     private val _state = MutableStateFlow(ExamBySubjectState())
     val state = _state
         .onStart {
-            _state.update {
-                val userId = appSettings.getCurrentUserId()
-                val selectedCategory = appSettings.getSelectedCategory()
-                val subject = appSettings.getSelectedSubject()
-                val mode = appSettings.getSelectedSubMode()
-                val questions = it.questions.ifEmpty {
-                    val questionsBySubject = if (mode == ExamSubMode.ALL_QUESTIONS) {
-                        examRepository.getQuestionsBySubject(subject)
-                    } else {
-                        examRepository.getUnansweredAndIncorrectQuestionsBySubject(subject, userId)
-                    }
-
-                    questionsBySubject.map {
-                        it.toQuestionUiDto().copy(questionNumber = questionsBySubject.indexOf(it) + 1)
-                    }
+            val userId = appSettings.getCurrentUserId()
+            val selectedCategory = appSettings.getSelectedCategory()
+            val subject = appSettings.getSelectedSubject()
+            val mode = appSettings.getSelectedSubMode()
+            val questions = _state.value.questions.ifEmpty {
+                val questionsBySubject = if (mode == ExamSubMode.ALL_QUESTIONS) {
+                    examRepository.getQuestionsBySubject(subject)
+                } else {
+                    examRepository.getUnansweredAndIncorrectQuestionsBySubject(subject, userId)
                 }
 
-                val examResult = ExamResultUi(
-                    userId = userId,
-                    category = selectedCategory,
-                    type = ExamResultType.BySubject
-                ).toExamResult()
-                val examId = examRepository.upsertExamResult(examResult = examResult)
+                questionsBySubject.map {
+                    it.toQuestionUiDto().copy(questionNumber = questionsBySubject.indexOf(it) + 1)
+                }
+            }
 
+            val examResult = ExamResultUi(
+                userId = userId,
+                category = selectedCategory,
+                type = ExamResultType.BySubject
+            ).toExamResult()
+            val examId = examRepository.upsertExamResult(examResult = examResult)
+
+            _state.update {
                 it.copy(
                     userId = userId,
                     examId = examId,

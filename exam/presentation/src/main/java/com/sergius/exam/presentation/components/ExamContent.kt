@@ -91,7 +91,7 @@ fun ExamContent(
                     options = question.options,
                     onQuestionChanged = {
                         val isQuestionChanged = mutableQuestionNumber != question.questionNumber
-                        Timber.e("Question Changed mutableQuestionNumber = $mutableQuestionNumber, questionNumber = ${question.questionNumber}")
+                        Timber.i("Question Changed mutableQuestionNumber = $mutableQuestionNumber, questionNumber = ${question.questionNumber}")
                         if (isQuestionChanged) {
                             Timber.i("Question Changed")
                             answered.value = false

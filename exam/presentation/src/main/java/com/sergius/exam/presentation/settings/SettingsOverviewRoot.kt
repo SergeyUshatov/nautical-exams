@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -45,12 +46,11 @@ fun SettingOverviewRoot(
     onPrivacyPolicyClick: (String) -> Unit,
     onTermsAndConditionsClick: (String) -> Unit
 ) {
-
-    val isLoading = viewmodel.isLoading.collectAsStateWithLifecycle()
-    val selectedCategory = if (isLoading.value) {
+    val state by viewmodel.state.collectAsStateWithLifecycle()
+    val selectedCategory = if (state.isLoading) {
         ExamCategory.UNDEFINED
     } else {
-        viewmodel.selectedCategory.collectAsStateWithLifecycle().value
+        state.selectedCategory
     }
 
     val context = LocalContext.current

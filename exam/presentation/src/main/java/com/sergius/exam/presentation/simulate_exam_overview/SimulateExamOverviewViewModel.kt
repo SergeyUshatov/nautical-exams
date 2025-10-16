@@ -35,19 +35,19 @@ class SimulateExamOverviewViewModel(
     private val _state = MutableStateFlow(ExamSimulationOverviewState())
     val state = _state
         .onStart {
-            _state.update {
-                val selectedCategory = appSettings.getSelectedCategory()
-                val history = examRepository.getExamsHistory(selectedCategory)
-                    .map {
-                        it.toExamHistoryUI().copy(
-                            onClick = {
-                                coroutineScope.launch {
-                                    appSettings.setSelectedExamResultId(it.id)
-                                }
+            val selectedCategory = appSettings.getSelectedCategory()
+            val history = examRepository.getExamsHistory(selectedCategory)
+                .map {
+                    it.toExamHistoryUI().copy(
+                        onClick = {
+                            coroutineScope.launch {
+                                appSettings.setSelectedExamResultId(it.id)
                             }
-                        )
-                    }
+                        }
+                    )
+                }
 
+            _state.update {
                 it.copy(
                     examCategory = ExamCategoryUi(selectedCategory),
                     history = history,

@@ -175,7 +175,7 @@ class InterstitialAdManager(
 
     private fun showInterstitialAdFromCache(context: Activity, interstitialAdId: String) {
         if (adsCache.isEmpty()) {
-            Timber.e("No interstitial ads available")
+            Timber.i("No interstitial ads available")
             preLoadInterstitialAds(context, interstitialAdId = interstitialAdId)
         } else {
             Timber.i("Retrieving interstitial ad from cache")

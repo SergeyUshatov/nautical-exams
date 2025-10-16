@@ -38,46 +38,48 @@ class ExamsBySubjectOverviewViewModel(
     private val _state = MutableStateFlow(ExamBySubjectOverviewState())
     val state = _state
         .onStart {
-            _state.update {
-                val subMode = appSettings.getSelectedSubMode()
-                var selectedCategory = appSettings.getSelectedCategory()
-                val userId = appSettings.getCurrentUserId()
+            var selectedCategory = appSettings.getSelectedCategory()
+            val userId = appSettings.getCurrentUserId()
 
-                val statistics = when (selectedCategory) {
-                    ExamCategory.PNB -> {
-                        (examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PNB, userId)
-                                + examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId))
-                            .distinct()
-                            .filter {
-                                ExamCategorySubjects.PNB.subjects
-                                    .map { it.title }
-                                    .contains(it.subject.title)
-                            }
-                    }
-                    ExamCategory.PER_REDUCED -> {
-                        examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
-                            .toMutableList()
-                            .filter {
-                                ExamCategorySubjects.PER_REDUCED.subjects
-                                    .map { it.title }
-                                    .contains(it.subject.title)
-                            }
-                    }
-                    else -> {
-                        examRepository.getQuestionSubjectsWithStatistics(selectedCategory, userId)
-                    }
-                }
-
-                val subModes = ExamSubMode.entries.map {
-                    ExamSubModeUi(
-                        mode = it,
-                        selected = it == subMode,
-                        onClick = {
-                            setCurrentSubMode(it)
+            val statistics = when (selectedCategory) {
+                ExamCategory.PNB -> {
+                    (examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PNB, userId)
+                            + examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId))
+                        .distinct()
+                        .filter {
+                            ExamCategorySubjects.PNB.subjects
+                                .map { it.title }
+                                .contains(it.subject.title)
                         }
-                    )
                 }
 
+                ExamCategory.PER_REDUCED -> {
+                    examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
+                        .toMutableList()
+                        .filter {
+                            ExamCategorySubjects.PER_REDUCED.subjects
+                                .map { it.title }
+                                .contains(it.subject.title)
+                        }
+                }
+
+                else -> {
+                    examRepository.getQuestionSubjectsWithStatistics(selectedCategory, userId)
+                }
+            }
+
+            val subMode = appSettings.getSelectedSubMode()
+            val subModes = ExamSubMode.entries.map {
+                ExamSubModeUi(
+                    mode = it,
+                    selected = it == subMode,
+                    onClick = {
+                        setCurrentSubMode(it)
+                    }
+                )
+            }
+
+            _state.update {
                 it.copy(
                     categoryUi = ExamCategoryUi(category = selectedCategory),
                     subModes = subModes,
