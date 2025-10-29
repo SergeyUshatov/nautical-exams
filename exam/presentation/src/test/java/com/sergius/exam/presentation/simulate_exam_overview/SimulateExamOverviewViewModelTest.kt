@@ -1,23 +1,26 @@
 package com.sergius.exam.presentation.simulate_exam_overview
 
+import app.cash.turbine.test
 import com.sergius.admob.data.IInterstitialAdManager
 import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.AppSettings
+import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamHistory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.fakes.AdMobManagerFake
+import com.sergius.exam.fakes.AppSettingsFake
+import com.sergius.exam.fakes.ExamRepositoryFake
 import com.sergius.exam.presentation.mappers.toExamHistoryUI
 import com.sergius.exam.truth.extension.ExamHistoryUISubject
-import io.mockk.coEvery
-import io.mockk.mockk
-import io.mockk.unmockkAll
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -25,50 +28,50 @@ import org.junit.jupiter.api.extension.ExtendWith
 @OptIn(ExperimentalCoroutinesApi::class)
 @ExtendWith(MainCoroutineExtension::class)
 class SimulateExamOverviewViewModelTest {
+    private val testDispatcher: TestDispatcher = StandardTestDispatcher()
+    private val coroutineScope = CloseableCoroutineScope(SupervisorJob() + testDispatcher)
 
-    private var examRepo: ExamRepository = mockk(relaxed = true)
-    private var appSettings: AppSettings = mockk()
+    private var examRepo: ExamRepository = ExamRepositoryFake()
+    private var appSettings: AppSettings = AppSettingsFake()
     private val adMobManager: IInterstitialAdManager = AdMobManagerFake()
 
     private lateinit var viewmodel: SimulateExamOverviewViewModel
+    private val testCategory = ExamCategory.PER
+    private val expectedCategoryUi = ExamCategoryUi(testCategory)
 
     @BeforeEach
     fun setup() {
-        coEvery { appSettings.getCurrentUserId() } returns "1"
-        coEvery { appSettings.getSelectedCategory() } returns ExamCategory.PER
+        runBlocking {
+            appSettings.saveSelectedCategory(testCategory)
+            appSettings.saveCurrentUserId("1")
+        }
         viewmodel = SimulateExamOverviewViewModel(
             examRepository = examRepo,
             appSettings = appSettings,
-            adMobManager = adMobManager
+            adMobManager = adMobManager,
+            coroutineScope = coroutineScope,
+            dispatcher = testDispatcher
         )
-    }
-
-    @AfterEach
-    fun tearDown() {
-        unmockkAll()
     }
 
     @Test
-    fun `test category is undefined by default`() = runTest {
-        val expectedCategoryUi = ExamCategoryUi(
-            category = ExamCategory.UNDEFINED,
-            selected = true
-        )
-        val actualCategoryUi = viewmodel.getCategoryUi()
-        Assertions.assertEquals(expectedCategoryUi, actualCategoryUi)
+    fun `test category is undefined by default`() = runTest(testDispatcher) {
+        viewmodel.state.test {
+            val state1 = awaitItem()
+            assertTrue(state1.isLoading)
+            assertEquals(ExamCategoryUi(ExamCategory.UNDEFINED,), state1.examCategory)
+
+            val state2 = awaitItem()
+            assertFalse(state2.isLoading)
+            assertEquals(expectedCategoryUi, state2.examCategory)
+        }
     }
 
     @Test
-    fun `test exam history is returned for selected category`() = runTest {
-        val category = ExamCategory.PER
-        val expectedCategoryUi = ExamCategoryUi(
-            category = category,
-            selected = true
-        )
-
+    fun `test exam history is returned for selected category`() = runTest(testDispatcher) {
         val elementHistory = ExamHistory(
             id = "1",
-            category = category,
+            category = testCategory,
             correctAnswers = 10,
             totalQuestions = 10,
             date = System.currentTimeMillis()
@@ -76,24 +79,26 @@ class SimulateExamOverviewViewModelTest {
         val elementHistoryUi = elementHistory.toExamHistoryUI().copy(onClick = {})
         val expectedHistoryList = listOf(elementHistory)
 
-        coEvery { appSettings.getSelectedCategory() } returns category
-        coEvery { examRepo.getExamsHistory(any()) } returns expectedHistoryList
+        (examRepo as ExamRepositoryFake).addExamHistory(elementHistory)
 
-        viewmodel.loadExamsHistory()
-        advanceUntilIdle()
+        viewmodel.state.test {
+            val state1 = awaitItem()
+            assertTrue(state1.isLoading)
 
-        val actualCategoryUi = viewmodel.getCategoryUi()
-        val actualHistory = viewmodel.getExamsHistory(onOpenResultClick = { str: String -> })
+            val state2 = awaitItem()
+            assertFalse(state2.isLoading)
 
-        Assertions.assertEquals(expectedCategoryUi, actualCategoryUi)
-        Assertions.assertEquals(expectedHistoryList.size, actualHistory.size)
-        actualHistory.forEach {
-            ExamHistoryUISubject.Companion.assertThat(it)
-                .hasId(elementHistoryUi.id)
-                .hasCorrectAnswers(elementHistoryUi.correctAnswers)
-                .hasTotalQuestions(elementHistoryUi.totalQuestions)
-                .hasStatus(elementHistoryUi.status)
-                .hasDate(elementHistoryUi.date)
+            val actualHistory = state2.history
+            assertEquals(expectedCategoryUi, state2.examCategory)
+            assertEquals(expectedHistoryList.size, actualHistory.size)
+            actualHistory.forEach {
+                ExamHistoryUISubject.Companion.assertThat(it)
+                    .hasId(elementHistoryUi.id)
+                    .hasCorrectAnswers(elementHistoryUi.correctAnswers)
+                    .hasTotalQuestions(elementHistoryUi.totalQuestions)
+                    .hasStatus(elementHistoryUi.status)
+                    .hasDate(elementHistoryUi.date)
+            }
         }
     }
 }

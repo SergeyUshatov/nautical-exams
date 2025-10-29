@@ -56,8 +56,8 @@ class SimulateExamOverviewViewModel(
             }
         }
         .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(2000),
+            scope = coroutineScope,
+            started = SharingStarted.WhileSubscribed(5_000),
             initialValue = ExamSimulationOverviewState(isLoading = true)
         )
 }

@@ -7,7 +7,6 @@ import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
-import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.exam.fakes.AdMobManagerFake
 import com.sergius.exam.fakes.AppSettingsFake
@@ -36,19 +35,21 @@ class ExamBySubjectViewModelTest {
     private val testDispatcher: TestDispatcher = StandardTestDispatcher()
     private val coroutineScope = CloseableCoroutineScope(SupervisorJob() + testDispatcher)
 
-    private var examRepo: ExamRepository = ExamRepositoryFake()
-    private var appSettings: AppSettings = AppSettingsFake()
-    private var admobManager: IInterstitialAdManager = AdMobManagerFake()
+    private val examRepo: ExamRepository = ExamRepositoryFake()
+    private val appSettings: AppSettings = AppSettingsFake()
+    private val admobManager: IInterstitialAdManager = AdMobManagerFake()
 
     private lateinit var viewmodel: ExamBySubjectViewModel
 
+    private val testCategory = ExamCategory.PER
     private val testSubject = ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE
 
     @BeforeEach
     fun setup() {
         runBlocking {
             appSettings.saveCurrentUserId("1")
-            appSettings.saveSelectedCategory(ExamCategory.PER)
+            appSettings.saveSelectedCategory(testCategory)
+            appSettings.setSelectedSubject(testSubject)
         }
 
         viewmodel = ExamBySubjectViewModel(examRepo, appSettings, admobManager, testDispatcher, coroutineScope)
@@ -58,7 +59,7 @@ class ExamBySubjectViewModelTest {
     fun `test question numbers list is set`() = runTest(testDispatcher) {
         loadQuestions()
         val expectedNumbers = examRepo.getTestQuestionsNumbers()
-        val actual = viewmodel.questionsNumbers.map { it.questionNumber }
+        val actual = viewmodel.state.value.questionsNumbers.map { it.questionNumber }
 
         assertEquals(expectedNumbers, actual)
     }
@@ -66,7 +67,7 @@ class ExamBySubjectViewModelTest {
     @Test
     fun `test current question is set`() = runTest(testDispatcher) {
         loadQuestions()
-        val actualQuestion = viewmodel.currentQuestion.value
+        val actualQuestion = viewmodel.state.value.currentQuestion
         val expectedQuestion = examRepo.getTestQuestions().first()
 
         assertEquals(expectedQuestion.id, actualQuestion.id)
@@ -78,7 +79,7 @@ class ExamBySubjectViewModelTest {
         viewmodel.proceedToTheNextQuestion()
         advanceUntilIdle()
 
-        val actualQuestion = viewmodel.currentQuestion.value
+        val actualQuestion = viewmodel.state.value.currentQuestion
         val expectedQuestion = examRepo.getTestQuestions().last()
 
         assertEquals(expectedQuestion.id, actualQuestion.id)
@@ -87,12 +88,12 @@ class ExamBySubjectViewModelTest {
     @Test
     fun `test current question equals the last question when the last question is answered`() = runTest(testDispatcher) {
         loadQuestions()
-        viewmodel.questionsNumbers.forEach {
+        viewmodel.state.value.questionsNumbers.forEach { _ ->
             viewmodel.proceedToTheNextQuestion()
             advanceUntilIdle()
         }
 
-        val actualQuestion = viewmodel.currentQuestion.value
+        val actualQuestion = viewmodel.state.value.currentQuestion
         val expectedQuestion = examRepo.getTestQuestions().last()
 
         assertEquals(expectedQuestion.id, actualQuestion.id)
@@ -102,19 +103,19 @@ class ExamBySubjectViewModelTest {
     fun `test selected option is correct`() = runTest(testDispatcher) {
         loadQuestions()
         advanceUntilIdle()
-        viewmodel.currentQuestion.value.options.first().selected = true
+        viewmodel.state.value.currentQuestion.options.first().selected = true
 
         assertTrue(viewmodel.isSelectedOptionCorrect())
-        assertFalse(viewmodel.currentQuestion.value.options.last().selected)
+        assertFalse(viewmodel.state.value.currentQuestion.options.last().selected)
     }
 
     @Test
     fun `test selected option is incorrect`() = runTest(testDispatcher) {
         loadQuestions()
-        viewmodel.currentQuestion.value.options.last().selected = true
+        viewmodel.state.value.currentQuestion.options.last().selected = true
 
         assertFalse(viewmodel.isSelectedOptionCorrect())
-        assertFalse(viewmodel.currentQuestion.value.options.first().selected)
+        assertFalse(viewmodel.state.value.currentQuestion.options.first().selected)
     }
 
     @Test
@@ -123,7 +124,7 @@ class ExamBySubjectViewModelTest {
         viewmodel.proceedToTheNextQuestion()
         advanceUntilIdle()
 
-        assertEquals("2", viewmodel.currentQuestion.value.id)
+        assertEquals("2", viewmodel.state.value.currentQuestion.id)
     }
 
     @Test
@@ -132,13 +133,13 @@ class ExamBySubjectViewModelTest {
         viewmodel.proceedToTheNextQuestion()
         advanceUntilIdle()
 
-        assertTrue(viewmodel.isLastQuestion())
+        assertTrue(viewmodel.state.value.isLastQuestion())
     }
 
     @Test
     fun `is last question returns false for non-last question`() = runTest(testDispatcher) {
         loadQuestions()
-        assertFalse(viewmodel.isLastQuestion())
+        assertFalse(viewmodel.state.value.isLastQuestion())
     }
 
     @Test
@@ -154,20 +155,16 @@ class ExamBySubjectViewModelTest {
     @Test
     fun `test category is set`() = runTest(testDispatcher) {
         loadQuestions()
-        assertNotEquals(ExamCategory.UNDEFINED, viewmodel.selectedCategory)
+        assertNotEquals(ExamCategory.UNDEFINED, viewmodel.state.value.selectedCategory)
     }
 
     private suspend fun loadQuestions() {
-        viewmodel.isLoading.test {
-            val emission1 = awaitItem()
-            assertFalse(emission1)
+        viewmodel.state.test {
+            val state1 = awaitItem()
+            assertTrue(state1.isLoading)
 
-            viewmodel.start(mode = ExamSubMode.ALL_QUESTIONS.name, subject = testSubject.title)
-            val emission2 = awaitItem()
-            assertTrue(emission2)
-
-            val emission3 = awaitItem()
-            assertFalse(emission3)
+            val state2 = awaitItem()
+            assertFalse(state2.isLoading)
         }
     }
 }

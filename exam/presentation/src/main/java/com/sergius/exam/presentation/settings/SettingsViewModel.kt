@@ -46,13 +46,13 @@ class SettingsViewModel(
             }
         }
         .stateIn(
-            scope = viewModelScope,
+            scope = coroutineScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = SettingsState(isLoading = true)
         )
 
     fun syncQuestions() {
-        viewModelScope.launch {
+        coroutineScope.launch {
             incrementAppEngagement()
             incrementAdOpportunity()
             examRepository.syncQuestions()
@@ -60,7 +60,7 @@ class SettingsViewModel(
     }
 
     fun resetProgress() {
-        viewModelScope.launch {
+        coroutineScope.launch {
             incrementAppEngagement()
             incrementAdOpportunity()
             examRepository.resetProgress()
@@ -76,10 +76,14 @@ class SettingsViewModel(
     }
 
     fun selectCategory(value: String) {
-        viewModelScope.launch {
+        coroutineScope.launch {
             incrementAppEngagement()
             incrementAdOpportunity()
-            appSettings.saveSelectedCategory(ExamCategory.valueOf(value))
+            val examCategory = ExamCategory.valueOf(value)
+            appSettings.saveSelectedCategory(examCategory)
+            _state.update {
+                it.copy(selectedCategory = examCategory)
+            }
         }
     }
 

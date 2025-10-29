@@ -51,14 +51,16 @@ class ExamResultViewModelTest {
     fun `test updates exam result`() = runTest(testDispatcher) {
         val initialExamResultUi = ExamResultUi(category = ExamCategory.UNDEFINED)
         val expectedExamResult = examRepo.getExamResult("1").toExamResultUi()
+        appSettings.setSelectedExamResultId("1")
 
-        viewmodel.examResult.test {
+        viewmodel.state.test {
             val item = awaitItem()
-            Assertions.assertEquals(item, initialExamResultUi)
-            viewmodel.updateExamResult("1")
-            val item2 = awaitItem()
+            Assertions.assertTrue(item.isLoading)
+            Assertions.assertEquals(item.examResult, initialExamResultUi)
 
-            ExamResultUiSubject.assertThat(item2)
+            val item2 = awaitItem()
+            Assertions.assertFalse(item2.isLoading)
+            ExamResultUiSubject.assertThat(item2.examResult)
                 .isValid(expectedExamResult.isValid())
                 .hasId(expectedExamResult.id!!)
                 .hasCategory(expectedExamResult.category)

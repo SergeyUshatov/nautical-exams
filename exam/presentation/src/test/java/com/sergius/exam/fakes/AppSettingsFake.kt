@@ -2,6 +2,8 @@ package com.sergius.exam.fakes
 
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.exam.ExamCategory
+import com.sergius.core.domain.exam.ExamSubMode
+import com.sergius.core.domain.exam.ExamSubject
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
@@ -13,6 +15,11 @@ class AppSettingsFake: AppSettings {
     private var currentUserId: String? = null
     private var adCooldownPeriod: Long = 0
     private var lastAdShownTime: Long = 0
+    private var examResultId: String = ""
+    private var selectedSubject: ExamSubject = ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE
+    private var selectedSubMode: ExamSubMode = ExamSubMode.ALL_QUESTIONS
+    private var engagementScore: Int = 0
+    private var adOpportunity: Int = 0
 
     override suspend fun getSelectedCategory(): ExamCategory {
         return selectedCategory
@@ -59,27 +66,27 @@ class AppSettingsFake: AppSettings {
     }
 
     override suspend fun resetAppEngagementScore() {
-        TODO("Not yet implemented")
+        engagementScore = 0
     }
 
     override suspend fun getAppEngagementScore(): Int {
-        TODO("Not yet implemented")
+        return engagementScore
     }
 
     override suspend fun incrementAppEngagementScore() {
-        TODO("Not yet implemented")
+        engagementScore++
     }
 
     override suspend fun resetAdOpportunityCount() {
-        TODO("Not yet implemented")
+        adOpportunity = 0
     }
 
     override suspend fun getAdOpportunityCount(): Int {
-        TODO("Not yet implemented")
+        return adOpportunity
     }
 
     override suspend fun incrementAdOpportunityCount() {
-        TODO("Not yet implemented")
+        adOpportunity++
     }
 
     override suspend fun saveAdOpportunityThreshold(adOpportunityThreshold: Int) {
@@ -88,5 +95,29 @@ class AppSettingsFake: AppSettings {
 
     override suspend fun getAdOpportunityThreshold(): Int {
         TODO("Not yet implemented")
+    }
+
+    override suspend fun setSelectedSubject(subject: ExamSubject) {
+        selectedSubject = subject
+    }
+
+    override suspend fun getSelectedSubject(): ExamSubject {
+        return selectedSubject
+    }
+
+    override suspend fun setSelectedSubMode(mode: ExamSubMode) {
+        selectedSubMode = mode
+    }
+
+    override suspend fun getSelectedSubMode(): ExamSubMode {
+        return selectedSubMode
+    }
+
+    override suspend fun setSelectedExamResultId(examId: String) {
+        examResultId = examId
+    }
+
+    override suspend fun getSelectedExamResultId(): String {
+        return examResultId
     }
 }

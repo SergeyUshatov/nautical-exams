@@ -1,6 +1,5 @@
 package com.sergius.exam.presentation.exam_result
 
-import androidx.compose.animation.scaleOut
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamCategorySubjects
 import com.sergius.core.domain.exam.ExamMaxMistakes
