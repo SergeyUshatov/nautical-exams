@@ -1,6 +1,5 @@
 package com.sergius.exam.presentation.exam_by_subject
 
-import androidx.lifecycle.viewModelScope
 import com.sergius.admob.data.IInterstitialAdManager
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
@@ -25,6 +24,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 class ExamBySubjectViewModel(
     examRepository: ExamRepository,
@@ -80,7 +81,7 @@ class ExamBySubjectViewModel(
             }
         }
         .stateIn(
-            scope = viewModelScope,
+            scope = coroutineScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = ExamBySubjectState(isLoading = true)
         )

@@ -18,7 +18,9 @@ import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.EmptyResult
 import com.sergius.core.domain.util.ResultState
+import com.sergius.exam.domain.ExamHistoryUI
 import com.sergius.exam.generators.generateQuestions
+import java.util.UUID
 
 class ExamRepositoryFake : ExamRepository {
     var statistics: List<SubjectWithStatistics> = defaultStats()
@@ -74,6 +76,8 @@ class ExamRepositoryFake : ExamRepository {
 
     private val examResults = mutableListOf(examResult1)
 
+    private val history: MutableList<ExamHistory> = mutableListOf()
+
     override suspend fun syncQuestions(): EmptyResult<DataError> {
         testListOfQuestion.clear()
         testListOfQuestion.addAll(generateQuestions())
@@ -95,9 +99,9 @@ class ExamRepositoryFake : ExamRepository {
         }
 
         return subjects.flatMap {
-                getExamQuestionsBySubject(it)
-                    .take(it.questionsAmount)
-            }
+            getExamQuestionsBySubject(it)
+                .take(it.questionsAmount)
+        }
     }
 
     override suspend fun getExamQuestionsBySubject(subject: ExamSubject): List<Question> {
@@ -141,8 +145,15 @@ class ExamRepositoryFake : ExamRepository {
         if (examResults.any { it.id == examResult.id }) {
             examResults.removeIf { it.id == examResult.id }
         }
-        examResults.add(examResult)
-        return examResult.id!!
+
+        val examRes = if (examResult.id == null) {
+            examResult.copy(id = UUID.randomUUID().toString())
+        } else {
+            examResult
+        }
+
+        examResults.add(examRes)
+        return examRes.id!!
     }
 
     override suspend fun getExamResult(examResultId: ExamResultId): ExamResult {
@@ -150,10 +161,14 @@ class ExamRepositoryFake : ExamRepository {
     }
 
     override suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory> {
-        TODO("Not yet implemented")
+        return history
     }
 
     override suspend fun resetProgress() {
         TODO("Not yet implemented")
+    }
+
+    fun addExamHistory(elementHistory: ExamHistory) {
+        history.add(elementHistory)
     }
 }

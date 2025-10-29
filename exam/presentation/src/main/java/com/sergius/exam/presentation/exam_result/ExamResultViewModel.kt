@@ -1,6 +1,5 @@
 package com.sergius.exam.presentation.exam_result
 
-import androidx.lifecycle.viewModelScope
 import com.sergius.admob.data.IInterstitialAdManager
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
@@ -42,7 +41,7 @@ class ExamResultViewModel(
             }
         }
         .stateIn(
-            scope = viewModelScope,
+            scope = coroutineScope,
             started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000),
             initialValue = ExamResultState(isLoading = true)
         )
