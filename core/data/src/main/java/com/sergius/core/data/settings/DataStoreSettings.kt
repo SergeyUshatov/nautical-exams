@@ -216,7 +216,7 @@ class DataStoreSettings(
         return withContext(dispatcher) {
             val subject = dataStore.data
                 .map { preferences ->
-                    preferences[SELECTED_SUBJECT] ?: ""
+                    preferences[SELECTED_SUBJECT] ?: ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE.name
                 }.first()
             Timber.i("Retrieved subject: $subject")
             ExamSubject.valueOfTitle(subject)
@@ -234,7 +234,7 @@ class DataStoreSettings(
         return withContext(dispatcher) {
             val mode = dataStore.data
                 .map { preferences ->
-                    preferences[SELECTED_SUB_MODE] ?: ""
+                    preferences[SELECTED_SUB_MODE] ?: ExamSubMode.ALL_QUESTIONS.name
                 }.first()
             Timber.i("Retrieved sub mode: $mode")
             ExamSubMode.valueOf(mode)
@@ -259,7 +259,26 @@ class DataStoreSettings(
         }
     }
 
+    override suspend fun setQuestionsAmountRemote(count: Int) {
+        dataStore.edit { preferences ->
+            preferences[QUESTIONS_AMOUNT_REMOTE] = count
+        }
+        Timber.i("Set amount of questions remote: $count")
+    }
+
+    override suspend fun getQuestionsAmountRemote(): Int {
+        return withContext(dispatcher) {
+            val countToSync = dataStore.data
+                .map { preferences ->
+                    preferences[QUESTIONS_AMOUNT_REMOTE] ?: Int.MAX_VALUE
+                }.first()
+            Timber.i("Loaded property amount of questions remote: $countToSync")
+            countToSync
+        }
+    }
+
     companion object {
+        private val QUESTIONS_AMOUNT_REMOTE = intPreferencesKey("questions_amount_remote")
         private val ACTIVE_EXAM_CATEGORY = stringPreferencesKey("active_exam_category")
         private val ACTIVE_USER = stringPreferencesKey("active_user")
         private val SELECTED_SUBJECT = stringPreferencesKey("selected_subject")

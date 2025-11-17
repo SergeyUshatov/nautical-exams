@@ -8,25 +8,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergius.core.presentation.designsystem.AnchorIcon
 import com.sergius.core.presentation.designsystem.ContinueWithGoogleDark
-import com.sergius.core.presentation.designsystem.ContinueWithGoogleLight
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import org.koin.androidx.compose.koinViewModel
@@ -36,8 +30,8 @@ fun SignInScreenRoot(
     viewModel: SignInViewModel = koinViewModel(),
     onSignInSuccessful: () -> Unit,
 ) {
-    val isLoggedIn = viewModel.loggedIn.collectAsStateWithLifecycle()
-    if (isLoggedIn.value) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    if (state.isLoggedIn) {
         onSignInSuccessful()
     }
     val clientId = stringResource(id = R.string.default_web_client_id)

@@ -41,4 +41,7 @@ interface AppSettings {
 
     suspend fun setSelectedExamResultId(examId: String)
     suspend fun getSelectedExamResultId(): String
+
+    suspend fun setQuestionsAmountRemote(count: Int)
+    suspend fun getQuestionsAmountRemote(): Int
 }

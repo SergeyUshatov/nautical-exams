@@ -3,6 +3,7 @@ package com.sergius.firestore.data
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.toObjects
 import com.sergius.core.data.BuildConfig
+import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.exam.Exam
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamGroupBy
@@ -12,11 +13,15 @@ import com.sergius.core.domain.util.ResultState
 import com.sergius.firestore.domain.FirestoreQuestion
 import com.sergius.firestore.domain.mapper.toQuestion
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.time.Month
 
 class FirestoreExamDataSource(
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val appSettings: AppSettings,
+    private val applicationScope: CoroutineScope
 ) : RemoteExamDataSource {
 
     init {
@@ -32,6 +37,9 @@ class FirestoreExamDataSource(
             .addOnSuccessListener { result ->
                 val objects = result.toObjects<FirestoreQuestion>()
                 if (objects.isNotEmpty()) {
+                    applicationScope.launch {
+                        appSettings.setQuestionsAmountRemote(objects.size)
+                    }
 
                     val list = objects.groupBy {
                         ExamGroupBy(
@@ -57,7 +65,7 @@ class FirestoreExamDataSource(
                 }
             }
             .addOnFailureListener {
-                Timber.Forest.e(it, "Error getting documents")
+                Timber.e(it, "Error getting documents")
             }
         deferred.await()
         return exams

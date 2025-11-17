@@ -11,7 +11,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SignInViewModel(
@@ -22,11 +26,21 @@ class SignInViewModel(
     private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
 ) : ViewModel() {
 
-    private val _loggedIn = MutableStateFlow(authRepository.isLoggedIn())
-    val loggedIn = _loggedIn.asStateFlow()
+    private val _state = MutableStateFlow(AuthState())
+    val state = _state
+        .onStart {
+            val isLoggedIn = authRepository.isLoggedIn()
+            _state.update {
+                it.copy(isLoggedIn = isLoggedIn)
+            }
+        }.stateIn(
+            scope = coroutineScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = AuthState(isLoggedIn = false)
+        )
 
     fun signInWithGoogle(clientId: String, context: Context) {
-        if (_loggedIn.value) {
+        if (_state.value.isLoggedIn) {
             return
         }
         authRepository.signInWithGoogle(
@@ -38,7 +52,10 @@ class SignInViewModel(
                     appSettings.saveCurrentUserId(userId)
                     examRepo.syncQuestions()
                 }
-                _loggedIn.value = authRepository.isLoggedIn()
+                val isLoggedIn = authRepository.isLoggedIn()
+                _state.update {
+                    it.copy(isLoggedIn = isLoggedIn)
+                }
             }
         )
     }

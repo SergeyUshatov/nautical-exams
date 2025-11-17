@@ -15,12 +15,17 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 class ExamsBySubjectOverviewViewModel(
     examRepository: ExamRepository,
@@ -35,70 +40,83 @@ class ExamsBySubjectOverviewViewModel(
     dispatcher = dispatcher,
     coroutineScope = coroutineScope
 ) {
+    private val _syncedQuestionsState = flow {
+        val timeout = TimeSource.Monotonic.markNow().plus(60.seconds)
+        while (
+            examRepository.getQuestionsAmount() < appSettings.getQuestionsAmountRemote() ||
+            timeout.hasPassedNow()
+        ) {
+            emit(examRepository.getQuestionsAmount())
+            delay(1000.milliseconds)
+        }
+
+        emit(examRepository.getQuestionsAmount())
+    }
+
     private val _state = MutableStateFlow(ExamBySubjectOverviewState())
-    val state = _state
-        .onStart {
-            var selectedCategory = appSettings.getSelectedCategory()
-            val userId = appSettings.getCurrentUserId()
+    val state = combine(
+        _state,
+        _syncedQuestionsState
+    ) { uiState, questionsAmountLocal ->
+        var selectedCategory = appSettings.getSelectedCategory()
+        val userId = appSettings.getCurrentUserId()
 
-            val statistics = when (selectedCategory) {
-                ExamCategory.PNB -> {
-                    (examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PNB, userId)
-                            + examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId))
-                        .distinct()
-                        .filter {
-                            ExamCategorySubjects.PNB.subjects
-                                .map { it.title }
-                                .contains(it.subject.title)
-                        }
-                }
-
-                ExamCategory.PER_REDUCED -> {
-                    examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
-                        .toMutableList()
-                        .filter {
-                            ExamCategorySubjects.PER_REDUCED.subjects
-                                .map { it.title }
-                                .contains(it.subject.title)
-                        }
-                }
-
-                else -> {
-                    examRepository.getQuestionSubjectsWithStatistics(selectedCategory, userId)
-                }
-            }
-
-            val subMode = appSettings.getSelectedSubMode()
-            val subModes = ExamSubMode.entries.map {
-                ExamSubModeUi(
-                    mode = it,
-                    selected = it == subMode,
-                    onClick = {
-                        setCurrentSubMode(it)
+        val statistics = when (selectedCategory) {
+            ExamCategory.PNB -> {
+                (examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PNB, userId)
+                        + examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId))
+                    .distinct()
+                    .filter {
+                        ExamCategorySubjects.PNB.subjects
+                            .map { it.title }
+                            .contains(it.subject.title)
                     }
-                )
             }
 
-            _state.update {
-                it.copy(
-                    categoryUi = ExamCategoryUi(category = selectedCategory),
-                    subModes = subModes,
-                    subjectsStats = statistics
-                        .map {
-                            ExamSubjectStatisticsUi(
-                                subjectWithStats = it,
-                                onClick = {
-                                    coroutineScope.launch {
-                                        appSettings.setSelectedSubject(it.subject)
-                                    }
-                                }
-                            )
-                        }
-                        .sortedBy { it.subjectWithStats.subject.order },
-                    isLoading = false
-                )
+            ExamCategory.PER_REDUCED -> {
+                examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
+                    .toMutableList()
+                    .filter {
+                        ExamCategorySubjects.PER_REDUCED.subjects
+                            .map { it.title }
+                            .contains(it.subject.title)
+                    }
+            }
+
+            else -> {
+                examRepository.getQuestionSubjectsWithStatistics(selectedCategory, userId)
             }
         }
+
+        val subMode = appSettings.getSelectedSubMode()
+        val subModes = ExamSubMode.entries.map {
+            ExamSubModeUi(
+                mode = it,
+                selected = it == subMode,
+                onClick = {
+                    setCurrentSubMode(it)
+                }
+            )
+        }
+
+        uiState.copy(
+            categoryUi = ExamCategoryUi(category = selectedCategory),
+            subModes = subModes,
+            subjectsStats = statistics
+                .map {
+                    ExamSubjectStatisticsUi(
+                        subjectWithStats = it,
+                        onClick = {
+                            coroutineScope.launch {
+                                appSettings.setSelectedSubject(it.subject)
+                            }
+                        }
+                    )
+                }
+                .sortedBy { it.subjectWithStats.subject.order },
+            isLoading = questionsAmountLocal == 0
+        )
+    }
         .stateIn(
             coroutineScope,
             SharingStarted.WhileSubscribed(5_000),

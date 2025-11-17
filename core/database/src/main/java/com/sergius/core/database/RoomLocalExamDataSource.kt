@@ -64,7 +64,7 @@ class RoomLocalExamDataSource(
                 examDao.upsertExam(examEntity)
                 examEntities.add(examEntity.id)
                 exam.questions.forEach { question ->
-                    var questionEntity = question.toQuestionEntity().copy(examId = examEntity.id)
+                    val questionEntity = question.toQuestionEntity().copy(examId = examEntity.id)
                     questionsDao.upsertQuestion(questionEntity)
                     val optionEntities = question.options.map {
                         it.toQuestionOptionEntity().copy(questionId = questionEntity.id)
@@ -154,5 +154,9 @@ class RoomLocalExamDataSource(
     override suspend fun resetProgress() {
         answerDao.deleteAnswers()
         examResultDao.deleteExams()
+    }
+
+    override suspend fun countQuestions(): Int {
+        return questionsDao.count()
     }
 }

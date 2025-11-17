@@ -31,8 +31,8 @@ class SimulateExamOverviewViewModelTest {
     private val testDispatcher: TestDispatcher = StandardTestDispatcher()
     private val coroutineScope = CloseableCoroutineScope(SupervisorJob() + testDispatcher)
 
-    private var examRepo: ExamRepository = ExamRepositoryFake()
-    private var appSettings: AppSettings = AppSettingsFake()
+    private val examRepo: ExamRepository = ExamRepositoryFake()
+    private val appSettings: AppSettings = AppSettingsFake()
     private val adMobManager: IInterstitialAdManager = AdMobManagerFake()
 
     private lateinit var viewmodel: SimulateExamOverviewViewModel

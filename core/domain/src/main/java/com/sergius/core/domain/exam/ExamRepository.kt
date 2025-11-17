@@ -20,4 +20,5 @@ interface ExamRepository {
 
     suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory>
     suspend fun resetProgress()
+    suspend fun getQuestionsAmount(): Int
 }

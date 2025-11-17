@@ -26,4 +26,5 @@ interface LocalExamDataSource {
 
     suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory>
     suspend fun resetProgress()
+    suspend fun countQuestions(): Int
 }
