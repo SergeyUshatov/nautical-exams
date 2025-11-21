@@ -35,4 +35,7 @@ interface QuestionDao {
             "WHERE e.category = :category) " +
             "Group By q.subject")
     fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubjectEntity>
+
+    @Query("Select count(*) AS count FROM QuestionEntity")
+    fun count(): Int
 }

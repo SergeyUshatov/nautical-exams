@@ -24,7 +24,6 @@ import kotlin.collections.flatten
 
 class OfflineFirstExamRepository(
     private val localExamDataSource: LocalExamDataSource,
-//    private val remoteExamDataSource: RemoteExamDataSource,
     private val firestore: RemoteExamDataSource,
     private val applicationScope: CoroutineScope
 ) : ExamRepository {
@@ -72,7 +71,7 @@ class OfflineFirstExamRepository(
     }
 
     override suspend fun getExamQuestionsBySubject(subject: ExamSubject): List<Question> {
-        return return applicationScope.async {
+        return applicationScope.async {
             localExamDataSource.getQuestionsBySubject(subject, subject.questionsAmount)
         }.await()
     }
@@ -168,6 +167,12 @@ class OfflineFirstExamRepository(
     override suspend fun resetProgress() {
         applicationScope.async {
             localExamDataSource.resetProgress()
+        }.await()
+    }
+
+    override suspend fun getQuestionsAmount(): Int {
+        return applicationScope.async {
+            localExamDataSource.countQuestions()
         }.await()
     }
 }
