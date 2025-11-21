@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -30,12 +32,6 @@ import com.sergius.exam.presentation.getBackgroundColor
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
-private fun getScrollStep(questionsNumbers: List<QuestionNumberUiDto>, maxScrollValue: Int): Int {
-    return if (questionsNumbers.isNotEmpty()) {
-        maxScrollValue / questionsNumbers.size
-    } else 0
-}
-
 @Composable
 fun ExamContent(
     subject: String,
@@ -47,27 +43,23 @@ fun ExamContent(
 ) {
     var mutableQuestionNumber by remember { mutableIntStateOf(question.questionNumber) }
     var isCorrectOptionSelected by remember { mutableStateOf(false) }
-    var answered = remember { mutableStateOf(false) }
+    var answered by remember { mutableStateOf(false) }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
+        modifier = modifier.fillMaxSize()
     ) {
         StopExamButton(
-            onClick = { onAction(ExamAction.OnCompleteExamClick) }
-        )
+            onClick = { onAction(ExamAction.OnCompleteExamClick) })
 
         ExamTitle(title = subject)
         Spacer(modifier = Modifier.padding(vertical = 4.dp))
 
         val scope = rememberCoroutineScope()
-        val questionNumbersScrollState = rememberScrollState()
-        val scrollStep = getScrollStep(questionsNumbers, questionNumbersScrollState.maxValue)
-        var mutableScrollAmount by remember { mutableIntStateOf(scrollStep) }
+        val lazyListState = rememberLazyListState()
         QuestionNumbersRow(
             questionsNumbers = questionsNumbers,
             question = question,
-            scrollState = questionNumbersScrollState,
+            state = lazyListState,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.padding(vertical = 16.dp))
@@ -82,8 +74,7 @@ fun ExamContent(
             if (question.questionNumber > 0) {
                 Spacer(modifier = Modifier.padding(vertical = 8.dp))
                 QuestionTextBox(
-                    text = question.question!!,
-                    modifier = Modifier.fillMaxWidth()
+                    text = question.question!!, modifier = Modifier.fillMaxWidth()
                 )
 
                 Spacer(modifier = Modifier.padding(vertical = 8.dp))
@@ -94,7 +85,7 @@ fun ExamContent(
                         Timber.i("Question Changed mutableQuestionNumber = $mutableQuestionNumber, questionNumber = ${question.questionNumber}")
                         if (isQuestionChanged) {
                             Timber.i("Question Changed")
-                            answered.value = false
+                            answered = false
                         }
                         isQuestionChanged
                     },
@@ -102,9 +93,7 @@ fun ExamContent(
                     textColor = { option -> option.getAnsweredTextColor(answered) },
                     onOptionClick = { option ->
                         mutableQuestionNumber = question.questionNumber
-                        questionsNumbers
-                            .find { it.questionNumber == question.questionNumber }
-                            ?.let { qn ->
+                        questionsNumbers.find { it.questionNumber == question.questionNumber }?.let { qn ->
                                 qn.answered = true
                                 qn.isCorrect = option.isCorrect
                             }
@@ -114,20 +103,18 @@ fun ExamContent(
                         onAction(ExamAction.OnQuestionOptionClick)
 
                         scope.launch {
-                            mutableScrollAmount += scrollStep
-                            questionNumbersScrollState.animateScrollTo(
-                                mutableScrollAmount
-                            )
+                            val nextActiveItem =
+                                questionsNumbers.find { x -> x.questionNumber == question.questionNumber }?.questionNumber ?: 0
+                            scrollToActiveItem(lazyListState, nextActiveItem + 1)
                         }
-                        answered.value = question.answered
-                    }
-                )
+                        answered = question.answered
+                    })
             }
         }
 
         val buttonText = getButtonText(isLastQuestion)
-        val correctlyAnswered = answered.value && !isCorrectOptionSelected
-        val lastQuestionAnswered = answered.value && isLastQuestion
+        val correctlyAnswered = answered && !isCorrectOptionSelected
+        val lastQuestionAnswered = answered && isLastQuestion
         val clickAction = {
             if (isLastQuestion) {
                 onAction(ExamAction.OnCompleteExamClick)
@@ -143,10 +130,24 @@ fun ExamContent(
             lastQuestionAnswered = lastQuestionAnswered,
             text = buttonText,
             onClick = clickAction,
-            modifier = Modifier
-                .padding(horizontal = 8.dp)
+            modifier = Modifier.padding(horizontal = 8.dp)
         )
     }
+}
+
+private suspend fun scrollToActiveItem(state: LazyListState, activeIndex: Int) {
+    var activeItemInfo = state.layoutInfo.visibleItemsInfo.find { it.index == activeIndex }
+    if (activeItemInfo == null) {
+        state.animateScrollToItem(activeIndex, 0)
+        activeItemInfo = state.layoutInfo.visibleItemsInfo.find { it.index == activeIndex }
+    }
+
+    if (activeItemInfo == null) return
+
+    val viewportWidth = state.layoutInfo.viewportSize.width
+    val itemWidth = activeItemInfo.size
+    val centeredOffset = (viewportWidth / 2) - (itemWidth / 2)
+    state.animateScrollToItem(activeIndex, -centeredOffset)
 }
 
 @Composable
@@ -155,17 +156,11 @@ private fun getButtonText(isLastQuestion: Boolean): String =
 
 @Composable
 fun ExamActionButton(
-    text: String,
-    correctlyAnswered: Boolean,
-    lastQuestionAnswered: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit = {}
+    text: String, correctlyAnswered: Boolean, lastQuestionAnswered: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit = {}
 ) {
     if (correctlyAnswered || lastQuestionAnswered) {
         NextQuestionButton(
-            modifier = modifier,
-            text = text,
-            onClick = onClick
+            modifier = modifier, text = text, onClick = onClick
         )
     }
 }
