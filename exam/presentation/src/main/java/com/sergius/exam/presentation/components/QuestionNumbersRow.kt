@@ -1,10 +1,10 @@
 package com.sergius.exam.presentation.components
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -24,22 +24,22 @@ import com.sergius.exam.presentation.questionNumberBorderColor
 fun QuestionNumbersRow(
     questionsNumbers: List<QuestionNumberUiDto>,
     question: QuestionUiDto,
-    scrollState: ScrollState,
+    state: LazyListState,
     modifier: Modifier = Modifier,
     description: String = stringResource(R.string.question_numbers)) {
-    Row(
+    LazyRow(
+        state = state,
         modifier = modifier
-            .horizontalScroll(scrollState)
             .padding(horizontal = 8.dp)
             .semantics {
                 contentDescription = description
             }
     ) {
-        questionsNumbers.forEach {
+        itemsIndexed(questionsNumbers) {_, item ->
             val itemDescription = stringResource(R.string.question_number)
             QuestionNumberBox(
-                questionNumber = it.questionNumber,
-                textColor = if (it.answered) {
+                questionNumber = item.questionNumber,
+                textColor = if (item.answered) {
                     MaterialTheme.colorScheme.onPrimary
                 } else {
                     MaterialTheme.colorScheme.secondary
@@ -47,13 +47,13 @@ fun QuestionNumbersRow(
                 modifier = Modifier
                     .padding(horizontal = 4.dp)
                     .background(
-                        color = it.questionNumberBackgroundColor(),
+                        color = item.questionNumberBackgroundColor(),
                         shape = RoundedCornerShape(8.dp)
                     )
                     .semantics {
                         contentDescription = itemDescription
                     },
-                borderColor = it.questionNumberBorderColor(question)
+                borderColor = item.questionNumberBorderColor(question)
             )
         }
     }
