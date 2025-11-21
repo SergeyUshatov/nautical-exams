@@ -43,8 +43,8 @@ class ExamsBySubjectOverviewViewModel(
     private val _syncedQuestionsState = flow {
         val timeout = TimeSource.Monotonic.markNow().plus(60.seconds)
         while (
-            examRepository.getQuestionsAmount() < appSettings.getQuestionsAmountRemote() ||
-            timeout.hasPassedNow()
+            examRepository.getQuestionsAmount() < (appSettings.getQuestionsAmountRemote() ?: Int.MAX_VALUE) &&
+            timeout.hasNotPassedNow()
         ) {
             emit(examRepository.getQuestionsAmount())
             delay(1000.milliseconds)
@@ -58,7 +58,7 @@ class ExamsBySubjectOverviewViewModel(
         _state,
         _syncedQuestionsState
     ) { uiState, questionsAmountLocal ->
-        var selectedCategory = appSettings.getSelectedCategory()
+        val selectedCategory = appSettings.getSelectedCategory()
         val userId = appSettings.getCurrentUserId()
 
         val statistics = when (selectedCategory) {

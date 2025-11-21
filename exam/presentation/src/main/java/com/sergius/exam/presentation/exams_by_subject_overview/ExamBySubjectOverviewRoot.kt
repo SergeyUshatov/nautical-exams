@@ -126,7 +126,7 @@ fun ExamBySubjectOverview(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Wait a bit",
+                            text = stringResource(R.string.wait_a_bit),
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Center
                         )

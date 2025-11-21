@@ -26,18 +26,8 @@ class SignInViewModel(
     private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(AuthState())
-    val state = _state
-        .onStart {
-            val isLoggedIn = authRepository.isLoggedIn()
-            _state.update {
-                it.copy(isLoggedIn = isLoggedIn)
-            }
-        }.stateIn(
-            scope = coroutineScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = AuthState(isLoggedIn = false)
-        )
+    private val _state = MutableStateFlow(AuthState(isLoggedIn = authRepository.isLoggedIn()))
+    val state = _state.asStateFlow()
 
     fun signInWithGoogle(clientId: String, context: Context) {
         if (_state.value.isLoggedIn) {

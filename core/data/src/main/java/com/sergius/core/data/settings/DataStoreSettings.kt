@@ -266,11 +266,11 @@ class DataStoreSettings(
         Timber.i("Set amount of questions remote: $count")
     }
 
-    override suspend fun getQuestionsAmountRemote(): Int {
+    override suspend fun getQuestionsAmountRemote(): Int? {
         return withContext(dispatcher) {
             val countToSync = dataStore.data
                 .map { preferences ->
-                    preferences[QUESTIONS_AMOUNT_REMOTE] ?: Int.MAX_VALUE
+                    preferences[QUESTIONS_AMOUNT_REMOTE]
                 }.first()
             Timber.i("Loaded property amount of questions remote: $countToSync")
             countToSync
