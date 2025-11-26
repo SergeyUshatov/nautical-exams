@@ -8,7 +8,6 @@ import com.google.android.gms.ads.admanager.AdManagerAdRequest
 import com.google.android.gms.ads.admanager.AdManagerInterstitialAd
 import com.google.android.gms.ads.admanager.AdManagerInterstitialAdLoadCallback
 import com.google.android.gms.ads.identifier.AdvertisingIdClient
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.nautical.exams.admob.data.BuildConfig

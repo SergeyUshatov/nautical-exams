@@ -120,4 +120,12 @@ class AppSettingsFake: AppSettings {
     override suspend fun getSelectedExamResultId(): String {
         return examResultId
     }
+
+    override suspend fun setQuestionsAmountRemote(count: Int) {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getQuestionsAmountRemote(): Int? {
+        return 2 //ExamRepositoryFake.testListOfQuestion.size
+    }
 }

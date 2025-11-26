@@ -171,4 +171,8 @@ class ExamRepositoryFake : ExamRepository {
     fun addExamHistory(elementHistory: ExamHistory) {
         history.add(elementHistory)
     }
+
+    override suspend fun getQuestionsAmount(): Int {
+        return testListOfQuestion.size
+    }
 }
