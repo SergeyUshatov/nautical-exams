@@ -83,19 +83,17 @@ fun ExamContent(
                     onQuestionChanged = {
                         val isQuestionChanged = mutableQuestionNumber != question.questionNumber
                         Timber.i("Question Changed mutableQuestionNumber = $mutableQuestionNumber, questionNumber = ${question.questionNumber}")
-                        if (isQuestionChanged) {
-                            Timber.i("Question Changed")
-                            answered = false
-                        }
                         isQuestionChanged
                     },
                     backgroundColor = { option, showCorrectOption -> option.getBackgroundColor(showCorrectOption.value) },
                     textColor = { option -> option.getAnsweredTextColor(answered) },
                     onOptionClick = { option ->
                         mutableQuestionNumber = question.questionNumber
-                        questionsNumbers.find { it.questionNumber == question.questionNumber }?.let { qn ->
-                                qn.answered = true
-                                qn.isCorrect = option.isCorrect
+                        questionsNumbers
+                            .find { it.questionNumber == question.questionNumber }
+                            ?.let {
+                                it.answered = true
+                                it.isCorrect = option.isCorrect
                             }
 
                         question.answered = true
@@ -103,9 +101,9 @@ fun ExamContent(
                         onAction(ExamAction.OnQuestionOptionClick)
 
                         scope.launch {
-                            val nextActiveItem =
-                                questionsNumbers.find { x -> x.questionNumber == question.questionNumber }?.questionNumber ?: 0
-                            scrollToActiveItem(lazyListState, nextActiveItem + 1)
+                            if (question.questionNumber < questionsNumbers.size) {
+                                scrollToActiveItem(lazyListState, question.questionNumber)
+                            }
                         }
                         answered = question.answered
                     })
@@ -115,21 +113,20 @@ fun ExamContent(
         val buttonText = getButtonText(isLastQuestion)
         val correctlyAnswered = answered && !isCorrectOptionSelected
         val lastQuestionAnswered = answered && isLastQuestion
-        val clickAction = {
-            if (isLastQuestion) {
-                onAction(ExamAction.OnCompleteExamClick)
-                Timber.i("Finishing Exam")
-            } else {
-                onAction(ExamAction.OnNextQuestionClick)
-            }
-        }
 
         Spacer(modifier = Modifier.padding(vertical = 4.dp))
         ExamActionButton(
             correctlyAnswered = correctlyAnswered,
             lastQuestionAnswered = lastQuestionAnswered,
             text = buttonText,
-            onClick = clickAction,
+            onClick = {
+                if (isLastQuestion) {
+                    onAction(ExamAction.OnCompleteExamClick)
+                    Timber.i("Finishing Exam")
+                } else {
+                    onAction(ExamAction.OnNextQuestionClick)
+                }
+            },
             modifier = Modifier.padding(horizontal = 8.dp)
         )
     }
