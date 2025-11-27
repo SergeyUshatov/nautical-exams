@@ -4,7 +4,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import timber.log.Timber
 import java.util.LinkedList
 
-class InterstitialAdsCache(val maxSize: Int, private val expirationTimeMillis: Long = 600000L) {
+class InterstitialAdsCache(val maxSize: Int = 4, private val expirationTimeMillis: Long = 600000L) {
     private val cache = LinkedList<Pair<InterstitialAd, Long>>()
 
     val threshold: Int = maxSize / 2
