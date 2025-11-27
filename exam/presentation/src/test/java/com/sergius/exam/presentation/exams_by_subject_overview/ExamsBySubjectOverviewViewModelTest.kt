@@ -14,6 +14,7 @@ import com.sergius.exam.fakes.ExamRepositoryFake
 import com.sergius.exam.truth.extension.ExamSubjectStatisticsUiSubject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher

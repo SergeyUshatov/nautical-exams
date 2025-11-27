@@ -125,18 +125,17 @@ class ExamsBySubjectOverviewViewModel(
 
     private fun setCurrentSubMode(mode: ExamSubMode) {
         coroutineScope.launch(dispatcher) {
-            _state.update {
-                it.copy(
-                    subModes = it.subModes.map {
-                        if (it.mode == mode) {
-                            it.copy(selected = true)
-                        } else {
-                            it.copy(selected = false)
-                        }
-                    }
-                )
+            val subModes = _state.value.subModes.map {
+                if (it.mode == mode) {
+                    it.copy(selected = true)
+                } else {
+                    it.copy(selected = false)
+                }
             }
             appSettings.setSelectedSubMode(mode)
+            _state.update {
+                it.copy(subModes = subModes)
+            }
         }
     }
 }
