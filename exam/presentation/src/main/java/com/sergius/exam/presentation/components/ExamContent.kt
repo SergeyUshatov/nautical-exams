@@ -83,6 +83,9 @@ fun ExamContent(
                     onQuestionChanged = {
                         val isQuestionChanged = mutableQuestionNumber != question.questionNumber
                         Timber.i("Question Changed mutableQuestionNumber = $mutableQuestionNumber, questionNumber = ${question.questionNumber}")
+                        if (isQuestionChanged) {
+                            answered = false
+                        }
                         isQuestionChanged
                     },
                     backgroundColor = { option, showCorrectOption -> option.getBackgroundColor(showCorrectOption.value) },
