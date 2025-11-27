@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.sergius.nautical.exams.admob.presentation"
+    namespace = "com.sergius.admob.presentation"
 }
 
 dependencies {

@@ -14,7 +14,7 @@ kotlin = "2.2.21"
 kotlin_serialization = "1.9.0"
 coroutines = "1.10.2"
 coreKtx = "1.17.0"
-ksp = "2.2.10-2.0.2"
+ksp = "2.3.3"
 
 #testing
 awaitility = "4.3.0"
@@ -169,7 +169,8 @@ firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashly
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 google-gms-ads = { group = "com.google.android.gms", name = "play-services-ads", version.ref = "google_ads" }
 
-android-billing-client = { group = "com.android.billingclient", name = "billing", version.ref = "billing_version" }
+android-billing = { group = "com.android.billingclient", name = "billing", version.ref = "billing_version" }
+android-billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "billing_version" }
 
 androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "play_services_auth" }
 androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "androidx_credentials" }
