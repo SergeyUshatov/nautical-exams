@@ -1,7 +1,6 @@
 package com.sergius.core.presentation.designsystem
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -31,33 +30,29 @@ val ResetProgressIcon: ImageVector
     @Composable
     get() = ImageVector.vectorResource(id = R.drawable.reset_progress)
 
-val AnchorIcon: ImageVector
+val AnchoringIcon: ImageVector
     @Composable
     get() = ImageVector.vectorResource(id = R.drawable.anchor)
 
-val LightHouseIcon: ImageVector
+val BeaconingIcon: ImageVector
     @Composable
     get() = ImageVector.vectorResource(id = R.drawable.lighthouse)
 
-val CompassIcon: ImageVector
-    @Composable
-    get() = ImageVector.vectorResource(id = R.drawable.compass)
-
 val SafetyIcon: ImageVector
     @Composable
-    get() = ImageVector.vectorResource(id = R.drawable.safety_vest)
+    get() = ImageVector.vectorResource(id = R.drawable.safety)
 
-val BookIcon: ImageVector
+val NomenclatureIcon: ImageVector
     @Composable
-    get() = ImageVector.vectorResource(id = R.drawable.book)
+    get() = ImageVector.vectorResource(id = R.drawable.nomenclature)
 
 val LegislationIcon: ImageVector
     @Composable
     get() = ImageVector.vectorResource(id = R.drawable.legislation)
 
-val RipaIcon: ImageVector
+val CollisionRegulationsIcon: ImageVector
     @Composable
-    get() = ImageVector.vectorResource(id = R.drawable.ripa)
+    get() = ImageVector.vectorResource(id = R.drawable.colreg)
 
 val ManeuveringIcon: ImageVector
     @Composable

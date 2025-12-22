@@ -58,6 +58,6 @@ class SignInViewModelTest {
         viewmodel.signInWithGoogle("testClientId", context)
         advanceUntilIdle()
 
-        assertTrue(viewmodel.loggedIn.value)
+        assertTrue(viewmodel.state.value.isLoggedIn)
     }
 }

@@ -15,6 +15,14 @@ class InterstitialAdFake: InterstitialAd() {
         TODO("Not yet implemented")
     }
 
+    override fun getPlacementId(): Long {
+        TODO("Not yet implemented")
+    }
+
+    override fun setPlacementId(p0: Long) {
+        TODO("Not yet implemented")
+    }
+
     override fun getResponseInfo(): ResponseInfo {
         TODO("Not yet implemented")
     }

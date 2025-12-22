@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.sergius.core.presentation.designsystem.AnchorIcon
+import com.sergius.core.presentation.designsystem.AnchoringIcon
 import com.sergius.core.presentation.designsystem.ContinueWithGoogleDark
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
@@ -60,7 +60,7 @@ fun SignInScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Icon(
-                imageVector = AnchorIcon,
+                imageVector = AnchoringIcon,
                 contentDescription = stringResource(R.string.login),
                 modifier = Modifier.size(80.dp)
             )
