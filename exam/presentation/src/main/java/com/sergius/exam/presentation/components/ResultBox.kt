@@ -83,7 +83,7 @@ fun ResultBox(
 }
 
 @Composable
-fun MistakesBySubject(
+private fun MistakesBySubject(
     mistakes: Map<ExamSubject, Int>,
     modifier: Modifier = Modifier
 ) {
@@ -102,7 +102,7 @@ fun MistakesBySubject(
 }
 
 @Composable
-fun MistakeBySubject(
+private fun MistakeBySubject(
     subject: ExamSubject,
     mistakes: Int,
     modifier: Modifier = Modifier
@@ -132,7 +132,7 @@ fun MistakeBySubject(
 }
 
 @Composable
-fun ExamStatus(
+private fun ExamStatus(
     status: ExamStatus,
     modifier: Modifier = Modifier
 ) {
@@ -149,7 +149,7 @@ fun ExamStatus(
 }
 
 @Composable
-fun CorrectAnswers(
+private fun CorrectAnswers(
     correctAnswers: Int,
     totalQuestions: Int,
     modifier: Modifier = Modifier
@@ -179,7 +179,7 @@ fun CorrectAnswers(
 }
 
 @Composable
-fun IncorrectAnswers(
+private fun IncorrectAnswers(
     incorrectAnswers: Int,
     totalQuestions: Int,
     modifier: Modifier = Modifier

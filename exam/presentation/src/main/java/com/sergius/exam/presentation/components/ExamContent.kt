@@ -155,7 +155,7 @@ private fun getButtonText(isLastQuestion: Boolean): String =
     if (isLastQuestion) stringResource(R.string.finish_exam) else stringResource(R.string.next_question)
 
 @Composable
-fun ExamActionButton(
+private fun ExamActionButton(
     text: String, correctlyAnswered: Boolean, lastQuestionAnswered: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit = {}
 ) {
     if (correctlyAnswered || lastQuestionAnswered) {

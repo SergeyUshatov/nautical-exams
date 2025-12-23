@@ -78,7 +78,7 @@ fun ResultsHistory(
 }
 
 @Composable
-fun HistoryItemSummary(
+private fun HistoryItemSummary(
     correctAnswers: Int,
     totalQuestions: Int,
     date: String,
@@ -112,7 +112,7 @@ fun HistoryItemSummary(
 }
 
 @Composable
-fun ExamHistoryItemStatus(
+private fun ExamHistoryItemStatus(
     status: ExamStatus,
     modifier: Modifier = Modifier
 ) {

@@ -100,7 +100,7 @@ fun ExamAnswers(
 }
 
 @Composable
-fun QuestionBox(
+private fun QuestionBox(
     answer: AnswerResultUi,
     modifier: Modifier = Modifier
 ) {
@@ -114,7 +114,7 @@ fun QuestionBox(
 }
 
 @Composable
-fun OptionBox(
+private fun OptionBox(
     answer: AnswerResultUi,
     option: QuestionOptionUiDto,
     modifier: Modifier = Modifier

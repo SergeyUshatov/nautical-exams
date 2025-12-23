@@ -35,10 +35,10 @@ import com.sergius.exam.presentation.model.getSubjectImage
 import com.sergius.exam.presentation.model.textValue
 
 @Composable
-fun calculateMinProgressValue(totalQuestions: Int) = if (totalQuestions > 100) 0.18f else 0.15f
+private fun calculateMinProgressValue(totalQuestions: Int) = if (totalQuestions > 100) 0.18f else 0.15f
 
 @Composable
-fun defineCorrectProgressShape(unansweredQuestions: Int, incorrectAnswers: Int) =
+private fun defineCorrectProgressShape(unansweredQuestions: Int, incorrectAnswers: Int) =
     if (unansweredQuestions > 0 || incorrectAnswers > 0) {
         RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp)
     } else {
@@ -52,7 +52,7 @@ fun calculateCorrectProgress(completionPercentage: Int, minProgressValue: Float)
 }
 
 @Composable
-fun CorrectAnswersProgress(
+private fun CorrectAnswersProgress(
     correctAnswers: Int,
     incorrectAnswers: Int,
     unansweredQuestions: Int,
@@ -73,12 +73,12 @@ fun CorrectAnswersProgress(
 }
 
 @Composable
-fun calculateUnansweredProgress(unansweredPercentage: Float, minProgressValue: Float) =
+private fun calculateUnansweredProgress(unansweredPercentage: Float, minProgressValue: Float) =
     if (unansweredPercentage > minProgressValue) unansweredPercentage else minProgressValue
 
 
 @Composable
-fun UnansweredAnswersProgress(
+private fun UnansweredAnswersProgress(
     correctAnswers: Int,
     unansweredQuestions: Int,
     incorrectAnswers: Int,
@@ -105,11 +105,11 @@ fun UnansweredAnswersProgress(
 }
 
 @Composable
-fun calculateIncorrectProgress(incorrectAnswersPercentage: Float, minProgressValue: Float) =
+private fun calculateIncorrectProgress(incorrectAnswersPercentage: Float, minProgressValue: Float) =
     if (incorrectAnswersPercentage > minProgressValue) incorrectAnswersPercentage else minProgressValue
 
 @Composable
-fun IncorrectAnswersProgress(
+private fun IncorrectAnswersProgress(
     correctAnswers: Int,
     unansweredQuestions: Int,
     incorrectAnswers: Int,
@@ -221,7 +221,7 @@ fun SubjectStatisticsOutlinedCard(
 
 @Preview
 @Composable
-fun SubjectStatisticsOutlinedCardPreview() {
+private fun SubjectStatisticsOutlinedCardPreview() {
     val statistics = SubjectWithStatistics(
         id = "1",
         subject = ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE,
