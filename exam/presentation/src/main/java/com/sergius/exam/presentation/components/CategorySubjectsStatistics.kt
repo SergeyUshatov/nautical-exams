@@ -38,7 +38,7 @@ fun CategorySubjectsStatistics(
                 subjectWithStats = subjectWithStats,
                 onClick = {
                     it.onClick()
-                    onAction(ExamBySubjectOverviewAction.onSubjectClick)
+                    onAction(ExamBySubjectOverviewAction.OnSubjectClick)
                 },
                 modifier = Modifier
                     .padding(vertical = 8.dp)
