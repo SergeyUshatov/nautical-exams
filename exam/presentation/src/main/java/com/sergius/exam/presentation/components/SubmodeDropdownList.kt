@@ -29,6 +29,8 @@ fun SubModeDropdownList(
             text = it.textValue(),
             onClick = {
                 selectedMode = it
+                selectedMode.onClick()
+                showDropdown = !showDropdown
             }
         )
     }
@@ -47,19 +49,12 @@ fun SubModeDropdownList(
                     items = itemsList,
                     showDropdown = showDropdown,
                     onDismissRequest = { showDropdown = false },
-                    onItemClick = { _ ->
-                        showDropdown = !showDropdown
-                        selectedMode.onClick()
-                    },
                     selectedIndex = modes.indexOf(selectedMode),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
     )
-
-
-
 }
 
 @Composable
