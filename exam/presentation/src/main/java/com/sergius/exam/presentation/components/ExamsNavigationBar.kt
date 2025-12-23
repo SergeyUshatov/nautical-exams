@@ -18,6 +18,7 @@ import com.sergius.core.presentation.designsystem.ExamBySubjectOutlinedIcon
 import com.sergius.core.presentation.designsystem.ExamSimulationFilledIcon
 import com.sergius.core.presentation.designsystem.ExamSimulationOutlinedIcon
 import com.sergius.exam.presentation.R
+import com.sergius.exam.presentation.model.BottomNavigationItemUI
 
 @Composable
 fun ExamsNavigationBar(
@@ -25,21 +26,21 @@ fun ExamsNavigationBar(
     onAction: (BottomNavigationAction) -> Unit
 ) {
     val bottomItems = listOf(
-        BottomNavigationItem(
+        BottomNavigationItemUI(
             stringResource(R.string.test_by_subject),
             ExamBySubjectFilledIcon,
             ExamBySubjectOutlinedIcon,
             false,
             onClick = { onAction(BottomNavigationAction.onExamBySubjectClick) }
         ),
-        BottomNavigationItem(
+        BottomNavigationItemUI(
             stringResource(R.string.simulate_exam),
             ExamSimulationFilledIcon,
             ExamSimulationOutlinedIcon,
             false,
             onClick = { onAction(BottomNavigationAction.onSimulateExamClick) }
         ),
-        BottomNavigationItem(
+        BottomNavigationItemUI(
             stringResource(R.string.settings),
             Icons.Filled.Settings,
             Icons.Outlined.Settings,

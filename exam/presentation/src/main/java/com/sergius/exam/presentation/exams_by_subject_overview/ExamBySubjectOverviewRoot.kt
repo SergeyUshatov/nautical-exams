@@ -38,9 +38,9 @@ import com.sergius.exam.domain.ExamSubjectStatisticsUi
 import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.components.CategorySubjectsStatistics
 import com.sergius.exam.presentation.components.CategoryTitle
-import com.sergius.exam.presentation.components.ExamSubModes
 import com.sergius.exam.presentation.components.ExamsNavigationBar
 import com.sergius.exam.presentation.components.SelectSubjectText
+import com.sergius.exam.presentation.components.SubModeDropdownList
 import org.koin.androidx.compose.koinViewModel
 
 @RequiresPermission(Manifest.permission.INTERNET)
@@ -66,7 +66,7 @@ fun ExamBySubjectOverviewRoot(
         subModes = state.subModes,
         onAction = { action ->
             when (action) {
-                ExamBySubjectOverviewAction.onSubjectClick -> {
+                ExamBySubjectOverviewAction.OnSubjectClick -> {
                     viewModel.incrementAppEngagement()
                     viewModel.incrementAdOpportunity()
                     viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
@@ -113,9 +113,8 @@ fun ExamBySubjectOverview(
                     modifier = Modifier.padding(horizontal = horizontalPadding)
                 )
 
-                ExamSubModes(
-                    subModes = subModes,
-                    onAction = onAction,
+                SubModeDropdownList(
+                    modes = subModes,
                     modifier = Modifier.padding(horizontal = horizontalPadding)
                 )
 

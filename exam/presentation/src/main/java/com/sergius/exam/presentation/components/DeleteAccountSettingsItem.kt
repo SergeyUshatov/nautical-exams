@@ -42,7 +42,7 @@ fun DeleteAccountSettingsItem(
 }
 
 @Composable
-fun DeleteAccountDialog(
+private fun DeleteAccountDialog(
     onDismissRequest: () -> Unit,
     onConfirmation: () -> Unit
 ) {

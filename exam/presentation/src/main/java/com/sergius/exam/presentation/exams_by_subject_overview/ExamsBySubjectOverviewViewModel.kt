@@ -119,7 +119,7 @@ class ExamsBySubjectOverviewViewModel(
     }
         .stateIn(
             coroutineScope,
-            SharingStarted.WhileSubscribed(5_000),
+            SharingStarted.WhileSubscribed(2_000),
             ExamBySubjectOverviewState(isLoading = true)
         )
 
