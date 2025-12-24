@@ -103,7 +103,7 @@ fun ExamBySubjectRoot(
 }
 
 @Composable
-fun ExamBySubject(
+private fun ExamBySubject(
     subject: String,
     questionsNumbers: List<QuestionNumberUiDto>,
     question: QuestionUiDto,
@@ -137,7 +137,7 @@ fun ExamBySubject(
 
 @Preview(showBackground = true)
 @Composable
-fun ExamRunPreview() {
+private fun ExamRunPreview() {
     val questionNumbers = (1..10).map {
         when (it) {
             1 -> QuestionNumberUiDto(answered = true, isCorrect = true, questionNumber = it)

@@ -96,7 +96,7 @@ fun SimulateExamRoot(
 }
 
 @Composable
-fun SimulateExam(
+private fun SimulateExam(
     subject: String,
     questionsNumbers: List<QuestionNumberUiDto>,
     question: QuestionUiDto,
@@ -130,7 +130,7 @@ fun SimulateExam(
 
 @Preview
 @Composable
-fun SimulateExamPreview() {
+private fun SimulateExamPreview() {
     val questionNumbers = (1..10).map {
         when (it) {
             1 -> QuestionNumberUiDto(answered = true, isCorrect = true, questionNumber = it)

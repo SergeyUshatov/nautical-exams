@@ -1,4 +1,4 @@
-package com.sergius.exam.presentation
+package com.sergius.exam.presentation.components.ext
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
