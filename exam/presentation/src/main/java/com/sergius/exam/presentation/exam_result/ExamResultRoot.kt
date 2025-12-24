@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -34,11 +31,9 @@ import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.domain.answeredQuestions
 import com.sergius.exam.domain.isValid
 import com.sergius.exam.presentation.R
+import com.sergius.exam.presentation.components.AnsweredQuestions
 import com.sergius.exam.presentation.components.CategoryTitle
 import com.sergius.exam.presentation.components.ClickableText
-import com.sergius.exam.presentation.components.ExamAnswers
-import com.sergius.exam.presentation.components.ResultBox
-import com.sergius.exam.presentation.components.ShowHideAnswers
 import org.koin.androidx.compose.koinViewModel
 import kotlin.random.Random
 
@@ -66,12 +61,11 @@ fun ExamResultRoot(
 }
 
 @Composable
-fun ExamResult(
+private fun ExamResult(
     examResult: ExamResultUi,
     onAction: (ExamResultAction) -> Unit
 ) {
     NauticalExamsScaffold { innerPadding ->
-        var shouldShowDetails by remember { mutableStateOf(true) }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -112,24 +106,10 @@ fun ExamResult(
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp)
                     ) {
-                        ResultBox(examResult = examResult)
-
-                        Spacer(modifier = Modifier.padding(vertical = 1.dp))
-                        ShowHideAnswers(
-                            shouldShowDetails = shouldShowDetails,
+                        AnsweredQuestions(
+                            answeredQuestions = examResult.answeredQuestions(),
                             modifier = Modifier
-                                .fillMaxWidth(),
-                            onClick = {
-                                shouldShowDetails = !shouldShowDetails
-                            },
                         )
-
-                        if (shouldShowDetails) {
-                            ExamAnswers(
-                                answeredQuestions = examResult.answeredQuestions(),
-                                modifier = Modifier
-                            )
-                        }
                     }
                 }
             }
@@ -137,7 +117,6 @@ fun ExamResult(
             Spacer(modifier = Modifier.padding(vertical = 4.dp))
             AdManagerBannerContainer(adUnitId = stringResource(R.string.banner_test_ad_id))
         }
-
     }
 }
 
@@ -166,7 +145,7 @@ private fun ExamResultPreview() {
                     answerOption = AnswerOption.B,
                     optionText = optionText,
                     isCorrect = false,
-                    selected = true
+                    selected = false
                 ),
                 QuestionOptionUiDto(
                     id = "1",
@@ -190,6 +169,37 @@ private fun ExamResultPreview() {
         examResultId = "1",
     )
 
+    val questionUi2 = AnswerResultUi(
+        id = "2",
+        questionId = "2",
+        questionNumber = 2,
+        question = QuestionUiDto(
+            id = "2",
+            question = "question 2",
+            answered = true,
+            options = listOf(
+                QuestionOptionUiDto(
+                    id = "1",
+                    answerOption = AnswerOption.A,
+                    optionText = optionText,
+                    isCorrect = true,
+                    selected = false
+                ),
+                QuestionOptionUiDto(
+                    id = "1",
+                    answerOption = AnswerOption.B,
+                    optionText = optionText,
+                    isCorrect = false,
+                    selected = true
+                )
+            ),
+        ),
+        selectedOption = AnswerOption.B,
+        correctOption = AnswerOption.A,
+        isCorrect = false,
+        examResultId = "1",
+    )
+
     val examResult = ExamResultUi(
         id = "1",
         createdAt = "12-12-2023 12:12:12",
@@ -200,7 +210,7 @@ private fun ExamResultPreview() {
         totalQuestions = 45,
         correctBySubject = ExamSubject.entries.take(5).associate { it to Random.nextInt(0, it.questionsAmount) },
         status = ExamStatus.Passed,
-        answers = listOf(questionUi)
+        answers = listOf(questionUi, questionUi2)
     )
 
     NauticalExamsTheme {

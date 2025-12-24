@@ -27,8 +27,8 @@ import com.sergius.exam.domain.QuestionNumberUiDto
 import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.actions.ExamAction
-import com.sergius.exam.presentation.getAnsweredTextColor
-import com.sergius.exam.presentation.getBackgroundColor
+import com.sergius.exam.presentation.components.ext.getAnsweredTextColor
+import com.sergius.exam.presentation.components.ext.getBackgroundColor
 import kotlinx.coroutines.launch
 import timber.log.Timber
 

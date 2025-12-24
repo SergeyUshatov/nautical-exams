@@ -80,7 +80,7 @@ fun ExamBySubjectOverviewRoot(
 }
 
 @Composable
-fun ExamBySubjectOverview(
+private fun ExamBySubjectOverview(
     bottomBar: @Composable () -> Unit,
     subjectsWithStats: List<ExamSubjectStatisticsUi>,
     category: ExamCategoryUi,

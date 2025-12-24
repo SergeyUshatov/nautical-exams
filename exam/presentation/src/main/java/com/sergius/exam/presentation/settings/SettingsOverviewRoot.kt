@@ -105,7 +105,7 @@ fun SettingOverviewRoot(
 }
 
 @Composable
-fun SettingOverview(
+private fun SettingOverview(
     selectedCategory: ExamCategory,
     appVersion: String,
     bottomBar: @Composable () -> Unit,
@@ -152,7 +152,7 @@ fun SettingOverview(
 
 @Preview
 @Composable
-fun SettingOverviewPreview() {
+private fun SettingOverviewPreview() {
     val selectedItemIndex = remember { mutableIntStateOf(3) }
     val bottomBar: @Composable () -> Unit = {
         ExamsNavigationBar(

@@ -40,7 +40,7 @@ fun DocumentScreenRoot(
 }
 
 @Composable
-fun DocumentScreen(
+private fun DocumentScreen(
     documentText: String,
     onAction: (DocumentScreenAction) -> Unit,
 ) {
@@ -73,7 +73,7 @@ fun DocumentScreen(
 
 @Preview
 @Composable
-fun DocumentScreenPreview() {
+private fun DocumentScreenPreview() {
     NauticalExamsTheme {
         DocumentScreen(
             documentText = "AAAAA",

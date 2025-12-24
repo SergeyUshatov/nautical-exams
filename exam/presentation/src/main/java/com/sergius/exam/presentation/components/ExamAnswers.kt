@@ -26,7 +26,7 @@ import com.sergius.core.presentation.designsystem.NauticalExamsSelectedIncorrect
 import com.sergius.exam.domain.AnswerResultUi
 import com.sergius.exam.domain.QuestionOptionUiDto
 import com.sergius.exam.presentation.R
-import com.sergius.exam.presentation.getResultBorderColor
+import com.sergius.exam.presentation.components.ext.getResultBorderColor
 
 @Composable
 fun ExamAnswers(
@@ -114,7 +114,7 @@ private fun QuestionBox(
 }
 
 @Composable
-private fun OptionBox(
+fun OptionBox(
     answer: AnswerResultUi,
     option: QuestionOptionUiDto,
     modifier: Modifier = Modifier

@@ -74,7 +74,7 @@ fun SimulateExamOverviewRoot(
     )
 }
 
-@Composable
+private @Composable
 fun SimulateExamOverview(
     bottomBar: @Composable () -> Unit,
     category: ExamCategoryUi,
@@ -110,7 +110,7 @@ fun SimulateExamOverview(
 
 @Preview
 @Composable
-fun SimulateExamPreview() {
+private fun SimulateExamPreview() {
     val category = ExamCategoryUi(
         category = ExamCategory.PER,
     )

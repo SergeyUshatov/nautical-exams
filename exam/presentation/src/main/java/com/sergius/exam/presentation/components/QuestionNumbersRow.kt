@@ -17,8 +17,8 @@ import com.sergius.core.presentation.designsystem.components.QuestionNumberBox
 import com.sergius.exam.domain.QuestionNumberUiDto
 import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.R
-import com.sergius.exam.presentation.questionNumberBackgroundColor
-import com.sergius.exam.presentation.questionNumberBorderColor
+import com.sergius.exam.presentation.components.ext.questionNumberBackgroundColor
+import com.sergius.exam.presentation.components.ext.questionNumberBorderColor
 
 @Composable
 fun QuestionNumbersRow(
