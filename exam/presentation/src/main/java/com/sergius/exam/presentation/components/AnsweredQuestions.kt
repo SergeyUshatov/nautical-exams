@@ -159,7 +159,7 @@ private fun RowScope.QuestionText(
     shouldShowOptions: Boolean
 ) {
     Text(
-        text = "${answer.questionNumber}. ${answer.question?.question!!}",
+        text = "${answer.questionNumber}. ${answer.question?.question}",
         modifier = Modifier
             .weight(0.9f)
             .padding(8.dp),
@@ -168,16 +168,16 @@ private fun RowScope.QuestionText(
 }
 
 @Composable
-private fun getCardContainerColor(shouldShowOptions: Boolean, answer: AnswerResultUi): Color = if (
-    !shouldShowOptions &&
-    answer.correctOption == answer.selectedOption
-) {
-    NauticalExamsSelectedCorrectResult
-} else if (!shouldShowOptions) {
-    NauticalExamsSelectedIncorrectResult
-} else {
-    Color.Unspecified
-}
+private fun getCardContainerColor(shouldShowOptions: Boolean, answer: AnswerResultUi): Color =
+    if (shouldShowOptions) {
+        Color.Unspecified
+    } else {
+        if (answer.correctOption == answer.selectedOption) {
+            NauticalExamsSelectedCorrectResult
+        } else {
+            NauticalExamsSelectedIncorrectResult
+        }
+    }
 
 @Composable
 private fun getCollapsedCardContentColor(shouldShowOptions: Boolean): Color = if (shouldShowOptions) {
