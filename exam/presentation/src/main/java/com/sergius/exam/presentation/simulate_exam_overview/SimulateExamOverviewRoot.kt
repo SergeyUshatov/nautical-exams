@@ -74,8 +74,8 @@ fun SimulateExamOverviewRoot(
     )
 }
 
-private @Composable
-fun SimulateExamOverview(
+@Composable
+private fun SimulateExamOverview(
     bottomBar: @Composable () -> Unit,
     category: ExamCategoryUi,
     historyResults: List<ExamHistoryUI> = emptyList(),
