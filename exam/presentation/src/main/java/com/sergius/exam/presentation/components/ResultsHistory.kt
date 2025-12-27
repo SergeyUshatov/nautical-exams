@@ -24,6 +24,7 @@ import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrectRe
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedIncorrectResult
 import com.sergius.exam.domain.ExamHistoryUI
 import com.sergius.exam.presentation.R
+import com.sergius.exam.presentation.components.ext.textValue
 import com.sergius.exam.presentation.simulate_exam_overview.SimulateExamOverviewAction
 
 @Composable
@@ -62,14 +63,14 @@ fun ResultsHistory(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(8.dp)
-                            .weight(0.75f)
+                            .weight(2f)
                     )
 
                     ExamHistoryItemStatus(
                         status = it.status,
                         modifier = Modifier
                             .padding(end = 8.dp)
-                            .weight(0.25f)
+                            .weight(1f)
                     )
                 }
             }
@@ -122,7 +123,7 @@ private fun ExamHistoryItemStatus(
             .semantics {
                 contentDescription = description
             },
-        text = status.name,
+        text = status.textValue(),
         textAlign = TextAlign.Center,
         color = if (status == ExamStatus.Passed) {
             NauticalExamsSelectedCorrectResult

@@ -85,12 +85,7 @@ private fun ExamResult(
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ClickableText(
-                        modifier = Modifier
-                            .padding(top = 20.dp, start = 20.dp),
-                        text = stringResource(R.string.go_back),
-                        onClick = { onAction(ExamResultAction.OnBackClick) }
-                    )
+                    GoBackText(onAction)
                 }
 
                 if (examResult.isValid()) {
@@ -118,6 +113,16 @@ private fun ExamResult(
             AdManagerBannerContainer(adUnitId = stringResource(R.string.banner_test_ad_id))
         }
     }
+}
+
+@Composable
+private fun GoBackText(onAction: (ExamResultAction) -> Unit) {
+    ClickableText(
+        modifier = Modifier
+            .padding(top = 20.dp, start = 20.dp),
+        text = stringResource(R.string.go_back),
+        onClick = { onAction(ExamResultAction.OnBackClick) }
+    )
 }
 
 @Preview
