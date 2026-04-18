@@ -8,4 +8,5 @@ interface SettingOverviewAction {
     data object OnPrivacyPolicyClick : SettingOverviewAction
     data object OnTermsAndConditionsClick : SettingOverviewAction
     data object OnDeleteAccount : SettingOverviewAction
+    data object OnSubscribeClick : SettingOverviewAction
 }

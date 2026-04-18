@@ -15,5 +15,8 @@ dependencies {
     implementation(libs.bundles.koin)
     implementation(libs.timber)
 
+    api(libs.android.billing)
+    api(libs.android.billing.ktx)
+
     testImplementation(projects.common.test)
 }

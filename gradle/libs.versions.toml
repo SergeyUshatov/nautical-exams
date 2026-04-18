@@ -1,7 +1,7 @@
 [versions]
 # Project versions
 projectApplicationId = "com.sergius.nautical.exams"
-projectVersionCode = "1"
+projectVersionCode = "4"
 projectVersionName = "1.0.0"
 projectMinSdkVersion = "26"
 projectTargetSdkVersion = "36"

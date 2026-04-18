@@ -18,6 +18,7 @@ import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOver
 import com.sergius.exam.presentation.settings.SettingOverviewRoot
 import com.sergius.exam.presentation.simulate_exam.SimulateExamRoot
 import com.sergius.exam.presentation.simulate_exam_overview.SimulateExamOverviewRoot
+import com.sergius.exam.presentation.store.SubscribeScreenRoot
 import com.sergius.nautical.exams.getBottomBar
 
 @Composable
@@ -109,6 +110,11 @@ fun NavigationRoot(
                     NavEntry(key = key) {
                         SettingOverviewRoot(
                             bottomBar = bottomBar,
+                            onSubscribeClick = {
+                                backStack.clear()
+                                backStack.add(SubscribeNavKey)
+                                selectedItemIndex.intValue = 0
+                            },
                             onSignOutClick = {
                                 backStack.clear()
                                 backStack.add(AuthorizeNavKey)
@@ -139,6 +145,12 @@ fun NavigationRoot(
                                 backStack.removeAll { it == key }
                             }
                         )
+                    }
+                }
+
+                is SubscribeNavKey -> {
+                    NavEntry(key = key) {
+                        SubscribeScreenRoot()
                     }
                 }
 

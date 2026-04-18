@@ -97,6 +97,11 @@ private fun BuildType.configureDebugBuildType(apiKey: String) {
 }
 
 private fun BuildType.configureReleaseBuildType(props: Map<String, Any>) {
+    buildConfigField("Boolean", "USE_EMULATOR", "false")
+    buildConfigField("String", "AUTH_EMULATOR_HOST", "\"http://localhost\"")
+    buildConfigField("Integer", "AUTH_EMULATOR_PORT", "8081")
+    buildConfigField("String", "FIRESTORE_EMULATOR_HOST", "\"http://localhost\"")
+    buildConfigField("Integer", "FIRESTORE_EMULATOR_PORT", "8082")
     buildConfigField("Long", "AD_COOLDOWN_PERIOD", "${props["adCooldownPeriod"]}L")
     buildConfigField("Integer", "APP_MIN_ENGAGEMENT_SCORE", "${props["appMinEngagementScore"]}")
     buildConfigField("Integer", "AD_OPPORTUNITY_THRESHOLD", "${props["adOpportunityThreshold"]}")
@@ -108,6 +113,10 @@ private fun BuildType.configureReleaseBuildType(
 ) {
     buildConfigField("String", "API_KEY", "\"$apiKey\"")
     buildConfigField("String", "BASE_URL", "\"http://192.168.5.45:8080\"")
+
+    ndk {
+        debugSymbolLevel = "FULL"
+    }
 
     isMinifyEnabled = true
     proguardFiles(
