@@ -17,15 +17,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// Define your product IDs here. Ideally, these would come from a remote config.
-private val PRODUCT_IDS = listOf("pro_1_month", "pro_3_months")
-
 class StoreViewModel(
     private val billingClient: BillingClientWrapper,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher),
 ) : ViewModel() {
-//    val purchaseState: SharedFlow<PurchaseState> = billingClient.purchaseState
 
     private val _state = MutableStateFlow(StoreState())
     val state = _state
@@ -39,12 +35,36 @@ class StoreViewModel(
             initialValue = StoreState(subscriptionsDataState = SubscriptionsDataState.Loading)
         )
 
-    fun queryProducts() {
+    private val _isPremiumUser = MutableStateFlow(false)
+    val isPremiumUser = _isPremiumUser
+        .onStart {
+            queryActivePurchases()
+        }
+        .stateIn(
+            scope = coroutineScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = false
+        )
+
+    fun queryActivePurchases() {
+        val productIds = SubscriptionEnum.subscriptionIds()
         coroutineScope.launch {
-            val products = billingClient.queryProducts(productIds = PRODUCT_IDS)
+            val isPremium = billingClient.queryActivePurchases()
+                .any { purchase ->
+                    purchase.products.any { productId -> productId in productIds }
+                }
+            _isPremiumUser.update {
+                isPremium
+            }
+        }
+    }
+
+    fun queryProducts() {
+        val productIds = SubscriptionEnum.subscriptionIds()
+        coroutineScope.launch {
+            val products = billingClient.queryProducts(productIds = productIds)
             _state.update {
                 it.copy(
-                    products = products,
                     subscriptionsDataState = if (products.isEmpty()) {
                         SubscriptionsDataState.Error(message = "No products found")
                     } else {
@@ -55,13 +75,9 @@ class StoreViewModel(
         }
     }
 
-    fun buyProduct(activity: Activity, product: ProductInfo) {
-        billingClient.launchPurchaseFlow(activity = activity, productInfo = product)
-    }
-
-    fun subscribe(activity: Activity, string: String) {
+    fun subscribe(activity: Activity, product: ProductInfo) {
         coroutineScope.launch {
-
+            billingClient.launchPurchaseFlow(activity = activity, productInfo = product)
         }
     }
 }

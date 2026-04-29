@@ -7,7 +7,7 @@ val billingDataModule = module {
     single {
         BillingClientWrapper(
             context = get(),
-            externalScope = get()
+            coroutineScope = get()
         )
     }
 }

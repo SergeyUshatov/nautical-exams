@@ -71,4 +71,6 @@
     <string name="failed">Reprobado</string>
     <string name="passed">Aprobado</string>
     <string name="not_started">No iniciado</string>
+    <string name="you_are_a_premium_user">You are a premium user.\nThank you for your support!</string>
+    <string name="you_are_not_a_premium_user">You are not a premium user.\nSubscribe to access all features.</string>
 </resources>
