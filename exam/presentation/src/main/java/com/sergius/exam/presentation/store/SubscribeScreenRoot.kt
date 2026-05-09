@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -51,11 +54,13 @@ import com.sergius.core.presentation.designsystem.SubscribeIcon
 import com.sergius.core.presentation.designsystem.TickIcon
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.presentation.R
+import com.sergius.exam.presentation.components.ExamsNavigationBar
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun SubscribeScreenRoot(
     viewModel: StoreViewModel = koinViewModel(),
+    bottomBar: @Composable () -> Unit,
 ) {
     val activity = LocalActivity.current as Activity
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -65,11 +70,13 @@ fun SubscribeScreenRoot(
 
             if (state.isPremiumUser) {
                 SubscribedScreen(
+                    bottomBar = bottomBar,
                     purchaseStartTime = state.purchaseStartTime,
                     purchaseEndTime = state.purchaseEndTime,
                 )
             } else {
                 SubscribeScreen(
+                    bottomBar = bottomBar,
                     products = dataState.products,
                     onAction = { action ->
                         when (action) {
@@ -84,6 +91,7 @@ fun SubscribeScreenRoot(
 
         is SubscriptionsDataState.Error -> {
             SubscribeScreenError(
+                bottomBar = bottomBar,
                 message = dataState.message,
                 onAction = { action ->
                     when (action) {
@@ -96,6 +104,24 @@ fun SubscribeScreenRoot(
         }
 
         else -> {
+            LoadingScreen(bottomBar = bottomBar)
+        }
+    }
+}
+
+@Composable
+private fun LoadingScreen(
+    bottomBar: @Composable () -> Unit
+) {
+    NauticalExamsScaffold(
+        bottomBar = bottomBar
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
             CircularProgressIndicator()
         }
     }
@@ -104,10 +130,11 @@ fun SubscribeScreenRoot(
 @Composable
 private fun SubscribedScreen(
     purchaseStartTime: String?,
-    purchaseEndTime: String?
+    purchaseEndTime: String?,
+    bottomBar: @Composable () -> Unit,
 ) {
     NauticalExamsScaffold(
-        bottomBar = {}
+        bottomBar = bottomBar
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -199,9 +226,10 @@ private fun SubscriptionDetailRow(
 private fun SubscribeScreen(
     products: List<ProductInfo>,
     onAction: (SubscribeScreenAction) -> Unit,
+    bottomBar: @Composable () -> Unit,
 ) {
     NauticalExamsScaffold(
-        bottomBar = {}
+        bottomBar = bottomBar
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -445,10 +473,11 @@ private fun SubscribeCardContent(productInfo: ProductInfo) {
 private fun SubscribeScreenError(
     message: String,
     onAction: (SubscribeScreenAction) -> Unit,
+    bottomBar: @Composable () -> Unit,
 ) {
     NauticalExamsScaffold(
         modifier = Modifier,
-        bottomBar = {}
+        bottomBar = bottomBar
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -478,6 +507,12 @@ private fun SubscribeScreenError(
 @Preview
 @Composable
 fun SubscribeScreenPreview() {
+    val selectedItemIndex = remember { mutableIntStateOf(3) }
+    val bottomBar: @Composable () -> Unit = {
+        ExamsNavigationBar(
+            selectedItemIndex = selectedItemIndex, onAction = { })
+    }
+
     val products = listOf(
         ProductInfo(
             id = "1",
@@ -500,6 +535,7 @@ fun SubscribeScreenPreview() {
         SubscribeScreen(
             products = products,
             onAction = { },
+            bottomBar = bottomBar,
         )
     }
 }
@@ -507,10 +543,17 @@ fun SubscribeScreenPreview() {
 @Preview
 @Composable
 fun SubscribedScreenPreview() {
+    val selectedItemIndex = remember { mutableIntStateOf(3) }
+    val bottomBar: @Composable () -> Unit = {
+        ExamsNavigationBar(
+            selectedItemIndex = selectedItemIndex, onAction = { })
+    }
+
     NauticalExamsTheme {
         SubscribedScreen(
             purchaseStartTime = "01.01.2026",
             purchaseEndTime = "31.03.2026",
+            bottomBar = bottomBar,
         )
     }
 }
@@ -518,10 +561,31 @@ fun SubscribedScreenPreview() {
 @Preview
 @Composable
 fun SubscribeScreenErrorPreview() {
+    val selectedItemIndex = remember { mutableIntStateOf(3) }
+    val bottomBar: @Composable () -> Unit = {
+        ExamsNavigationBar(
+            selectedItemIndex = selectedItemIndex, onAction = { })
+    }
+
     NauticalExamsTheme {
         SubscribeScreenError(
             message = "Failed to load subscriptions.",
-            onAction = { }
+            onAction = { },
+            bottomBar = bottomBar,
         )
+    }
+}
+
+@Preview
+@Composable
+fun LoadingScreenPreview() {
+    val selectedItemIndex = remember { mutableIntStateOf(3) }
+    val bottomBar: @Composable () -> Unit = {
+        ExamsNavigationBar(
+            selectedItemIndex = selectedItemIndex, onAction = { })
+    }
+
+    NauticalExamsTheme {
+        LoadingScreen(bottomBar = bottomBar)
     }
 }

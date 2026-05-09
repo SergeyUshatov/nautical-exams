@@ -150,7 +150,9 @@ fun NavigationRoot(
 
                 is SubscribeNavKey -> {
                     NavEntry(key = key) {
-                        SubscribeScreenRoot()
+                        SubscribeScreenRoot(
+                            bottomBar = bottomBar
+                        )
                     }
                 }
 
