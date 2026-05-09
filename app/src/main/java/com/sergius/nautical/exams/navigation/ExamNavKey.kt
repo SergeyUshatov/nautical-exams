@@ -25,4 +25,8 @@ data object ExamResultNavKey: NavKey
 data object SettingsOverviewNavKey: NavKey
 
 @Serializable
+data object SubscribeNavKey: NavKey {
+}
+
+@Serializable
 data class DocumentScreenNavKey(val documentType: String): NavKey

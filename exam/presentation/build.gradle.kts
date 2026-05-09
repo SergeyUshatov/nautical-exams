@@ -16,10 +16,14 @@ dependencies {
     implementation(projects.admob.data)
     implementation(projects.admob.domain)
     implementation(projects.admob.presentation)
+    implementation(projects.billing.data)
+    implementation(projects.billing.domain)
+    implementation(projects.billing.presentation)
 
     implementation(libs.coil.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.timber)
+    implementation(libs.kotlinx.datetime)
 
     testImplementation(projects.common.test)
 

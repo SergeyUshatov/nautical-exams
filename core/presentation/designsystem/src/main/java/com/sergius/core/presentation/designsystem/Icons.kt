@@ -98,9 +98,9 @@ val KeyboardArrowUpIcon: ImageVector
     @Composable
     get() = ImageVector.vectorResource(id = R.drawable.keyboard_arrow_up)
 
-val LogoIcon: ImageVector
+val SubscribeIcon: ImageVector
     @Composable
-    get() = ImageVector.vectorResource(id = R.drawable.logo)
+    get() = ImageVector.vectorResource(id = R.drawable.ic_subscribe)
 
 val LogoutIcon: ImageVector
     @Composable
@@ -121,3 +121,7 @@ val ContinueWithGoogleDark: ImageVector
 val ContinueWithGoogleLight: ImageVector
     @Composable
     get() = ImageVector.vectorResource(id = R.drawable.continue_google_light)
+
+val TickIcon: ImageVector
+    @Composable
+    get() = ImageVector.vectorResource(id = R.drawable.tick)

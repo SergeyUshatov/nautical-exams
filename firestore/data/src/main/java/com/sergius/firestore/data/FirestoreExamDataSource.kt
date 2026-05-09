@@ -25,7 +25,7 @@ class FirestoreExamDataSource(
 ) : RemoteExamDataSource {
 
     init {
-        if (BuildConfig.USE_EMULATOR) {
+        if (BuildConfig.DEBUG && BuildConfig.USE_EMULATOR) {
             firestore.useEmulator(BuildConfig.FIRESTORE_EMULATOR_HOST, BuildConfig.FIRESTORE_EMULATOR_PORT)
         }
     }

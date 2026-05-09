@@ -65,6 +65,10 @@ dependencies {
     implementation(projects.auth.domain)
     implementation(projects.auth.data)
 
+    implementation(projects.billing.data)
+    implementation(projects.billing.domain)
+    implementation(projects.billing.presentation)
+
     implementation(projects.exam.presentation)
     implementation(projects.exam.domain)
     implementation(projects.exam.data)

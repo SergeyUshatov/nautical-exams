@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicBoolean
@@ -146,14 +147,17 @@ class InterstitialAdManager(
 
     override fun preLoadInterstitialAds(context: Context, interstitialAdId: String) {
         Timber.i("PreLoading interstitial to cache, ads in cache: ${adsCache.size()}")
-        try {
-            if (adsCache.shouldPreLoadInterstitialAds()) {
-                repeat(adsCache.maxSize - adsCache.size()) {
-                    loadInterstitialAd(context = context, interstitialAdId = interstitialAdId)
+        coroutineScope.launch(dispatcher) {
+            try {
+                if (adsCache.shouldPreLoadInterstitialAds()) {
+                    repeat(adsCache.maxSize - adsCache.size()) {
+                        loadInterstitialAd(context = context, interstitialAdId = interstitialAdId)
+                        delay(2000)
+                    }
                 }
+            } catch (e: Exception) {
+                Timber.e(e, "Error occurred while pre loading interstitial ad.")
             }
-        } catch (e: Exception) {
-            Timber.e(e, "Error occurred while pre loading interstitial ad.")
         }
     }
 

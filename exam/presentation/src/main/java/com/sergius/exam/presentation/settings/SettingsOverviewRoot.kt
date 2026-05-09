@@ -33,6 +33,7 @@ import com.sergius.exam.presentation.components.ExamsNavigationBar
 import com.sergius.exam.presentation.components.PrivacyPolicySettingsItem
 import com.sergius.exam.presentation.components.ResetProgressSettingsItem
 import com.sergius.exam.presentation.components.SignOutSettingsItem
+import com.sergius.exam.presentation.components.SubscribeSettingsItem
 import com.sergius.exam.presentation.components.SyncQuestionSettingsItem
 import com.sergius.exam.presentation.components.TermsAndConditionsSettingsItem
 import org.koin.androidx.compose.koinViewModel
@@ -41,6 +42,7 @@ import org.koin.androidx.compose.koinViewModel
 fun SettingOverviewRoot(
     viewmodel: SettingsViewModel = koinViewModel(),
     bottomBar: @Composable () -> Unit,
+    onSubscribeClick: () -> Unit,
     onSignOutClick: () -> Unit,
     onDeleteAccountClick: () -> Unit,
     onPrivacyPolicyClick: (String) -> Unit,
@@ -61,6 +63,9 @@ fun SettingOverviewRoot(
         bottomBar = bottomBar,
         onAction = { action ->
             when (action) {
+                SettingOverviewAction.OnSubscribeClick -> {
+                    onSubscribeClick()
+                }
                 SettingOverviewAction.OnSyncQuestionsClick -> {
                     viewmodel.syncQuestions()
                 }
@@ -130,6 +135,7 @@ private fun SettingOverview(
                 horizontalAlignment = Alignment.Start,
                 verticalArrangement = Arrangement.Top
             ) {
+                SubscribeSettingsItem(onClick = { onAction(SettingOverviewAction.OnSubscribeClick) })
                 SyncQuestionSettingsItem(onClick = { onAction(SettingOverviewAction.OnSyncQuestionsClick) })
                 ResetProgressSettingsItem(onClick = { onAction(SettingOverviewAction.OnResetProgress) })
                 CategoryDropdownListSettingsItem(

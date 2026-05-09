@@ -74,4 +74,12 @@
     <string name="failed">Failed</string>
     <string name="passed">Passed</string>
     <string name="not_started">Not started</string>
+    <string name="subscribe_to_premium">Subscribe to Premium</string>
+    <string name="you_are_a_premium_user">You are a premium user.\nThank you for your support!</string>
+    <string name="you_are_not_a_premium_user">You are not a premium user.\nSubscribe to access all features.</string>
+    <string name="subscription_benefits">Subscription benefits</string>
+    <string name="purchase_date">Purchase date</string>
+    <string name="subscription_ends">Subscription ends</string>
+    <string name="subscription_details">Subscription details</string>
+    <string name="unknown">Unknown</string>
 </resources>

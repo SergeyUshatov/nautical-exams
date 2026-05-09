@@ -22,3 +22,41 @@
 
 -keepattributes SourceFile,LineNumberTable        # Keep file names and line numbers.
 -keep public class * extends java.lang.Exception  # Optional: Keep custom exceptions.
+
+-dontwarn com.sergius.admob.data.IInterstitialAdManager
+-dontwarn com.sergius.admob.data.di.AdmobDataModuleKt
+-dontwarn com.sergius.auth.data.di.AuthModuleKt
+-dontwarn com.sergius.auth.presentation.SignInScreenRootKt
+-dontwarn com.sergius.auth.presentation.SignInViewModel
+-dontwarn com.sergius.auth.presentation.di.FireBaseAuthModuleKt
+-dontwarn com.sergius.core.data.di.CoreDataModuleKt
+-dontwarn com.sergius.core.database.di.DatabaseModuleKt
+-dontwarn com.sergius.core.presentation.designsystem.ThemeKt
+-dontwarn com.sergius.exam.presentation.components.BottomNavigationAction$onExamBySubjectClick
+-dontwarn com.sergius.exam.presentation.components.BottomNavigationAction$onSettingsClick
+-dontwarn com.sergius.exam.presentation.components.BottomNavigationAction$onSimulateExamClick
+-dontwarn com.sergius.exam.presentation.components.BottomNavigationAction
+-dontwarn com.sergius.exam.presentation.components.ExamsNavigationBarKt
+-dontwarn com.sergius.exam.presentation.document.DocumentScreenRootKt
+-dontwarn com.sergius.exam.presentation.document.DocumentViewModel
+-dontwarn com.sergius.exam.presentation.document.di.DocumentModuleKt
+-dontwarn com.sergius.exam.presentation.exam_by_subject.ExamBySubjectRootKt
+-dontwarn com.sergius.exam.presentation.exam_by_subject.ExamBySubjectViewModel
+-dontwarn com.sergius.exam.presentation.exam_by_subject.di.ExamBySubjectModuleKt
+-dontwarn com.sergius.exam.presentation.exam_result.ExamResultRootKt
+-dontwarn com.sergius.exam.presentation.exam_result.ExamResultViewModel
+-dontwarn com.sergius.exam.presentation.exam_result.di.ExamResultModuleKt
+-dontwarn com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOverviewRootKt
+-dontwarn com.sergius.exam.presentation.exams_by_subject_overview.ExamsBySubjectOverviewViewModel
+-dontwarn com.sergius.exam.presentation.exams_by_subject_overview.di.ExamsBySubjectOverviewModuleKt
+-dontwarn com.sergius.exam.presentation.settings.SettingsOverviewRootKt
+-dontwarn com.sergius.exam.presentation.settings.SettingsViewModel
+-dontwarn com.sergius.exam.presentation.settings.di.SettingsModuleKt
+-dontwarn com.sergius.exam.presentation.simulate_exam.SimulateExamRootKt
+-dontwarn com.sergius.exam.presentation.simulate_exam.SimulateExamViewModel
+-dontwarn com.sergius.exam.presentation.simulate_exam.di.SimulateExamModuleKt
+-dontwarn com.sergius.exam.presentation.simulate_exam_overview.SimulateExamOverviewRootKt
+-dontwarn com.sergius.exam.presentation.simulate_exam_overview.SimulateExamOverviewViewModel
+-dontwarn com.sergius.exam.presentation.simulate_exam_overview.di.SimulateExamOverviewModuleKt
+-dontwarn com.sergius.firestore.data.di.FirestoreModuleKt
+-dontwarn com.sergius.billing.presentation.di.BillingModuleKt
