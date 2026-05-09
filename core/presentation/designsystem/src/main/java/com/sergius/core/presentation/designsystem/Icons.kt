@@ -121,3 +121,7 @@ val ContinueWithGoogleDark: ImageVector
 val ContinueWithGoogleLight: ImageVector
     @Composable
     get() = ImageVector.vectorResource(id = R.drawable.continue_google_light)
+
+val TickIcon: ImageVector
+    @Composable
+    get() = ImageVector.vectorResource(id = R.drawable.tick)

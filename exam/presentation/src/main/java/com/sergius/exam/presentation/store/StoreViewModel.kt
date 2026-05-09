@@ -16,6 +16,17 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.format
+import kotlinx.datetime.format.DateTimeComponents
+import kotlinx.datetime.format.char
+import kotlinx.datetime.format.optional
+import kotlinx.datetime.plus
+import kotlin.time.Instant
+
 
 class StoreViewModel(
     private val billingClient: BillingClientWrapper,
@@ -27,35 +38,55 @@ class StoreViewModel(
     val state = _state
         .onStart {
             billingClient.startConnection()
+            queryActivePurchases()
             queryProducts()
         }
         .stateIn(
             scope = coroutineScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = StoreState(subscriptionsDataState = SubscriptionsDataState.Loading)
+            initialValue = StoreState(
+                subscriptionsDataState = SubscriptionsDataState.Loading,
+                isPremiumUser = false,
+            )
         )
 
-    private val _isPremiumUser = MutableStateFlow(false)
-    val isPremiumUser = _isPremiumUser
-        .onStart {
-            queryActivePurchases()
-        }
-        .stateIn(
-            scope = coroutineScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = false
-        )
-
-    fun queryActivePurchases() {
+    private fun queryActivePurchases() {
         val productIds = SubscriptionEnum.subscriptionIds()
         coroutineScope.launch {
-            val isPremium = billingClient.queryActivePurchases()
-                .any { purchase ->
+            billingClient.queryActivePurchases()
+                .find { purchase ->
                     purchase.products.any { productId -> productId in productIds }
+                }?.let { purchase ->
+                    val subscriptionStartDate = Instant.fromEpochMilliseconds(purchase.purchaseTime)
+                    val productId = purchase.products.first()
+                    val timeZone = TimeZone.currentSystemDefault()
+                    val subscriptionEndTime = when (productId) {
+                        SubscriptionEnum.PRO_1_MONTH.id -> {
+                            subscriptionStartDate.plus(1, DateTimeUnit.MONTH, timeZone)
+                        }
+
+                        SubscriptionEnum.PRO_3_MONTHS.id -> {
+                            subscriptionStartDate.plus(3, DateTimeUnit.MONTH, timeZone)
+                        }
+
+                        else -> {
+                            subscriptionStartDate
+                        }
+                    }
+
+                    val customFormat = DateTimeComponents.Format {
+                        date(LocalDate.Formats.ISO)
+                    }
+                    val purchaseStartTime = subscriptionStartDate.format(customFormat)
+                    val purchaseEndTime = subscriptionEndTime.format(customFormat)
+                    _state.update {
+                        it.copy(
+                            isPremiumUser = true,
+                            purchaseStartTime = purchaseStartTime,
+                            purchaseEndTime = purchaseEndTime,
+                        )
+                    }
                 }
-            _isPremiumUser.update {
-                isPremium
-            }
         }
     }
 
