@@ -57,6 +57,7 @@ fun NavigationRoot(
                                 backStack.add(ExamBySubjectNavKey)
                             },
                         )
+                        selectedItemIndex.intValue = 0
                     }
                 }
 
@@ -81,6 +82,7 @@ fun NavigationRoot(
                                 backStack.add(ExamResultNavKey)
                             }
                         )
+                        selectedItemIndex.intValue = 1
                     }
                 }
 
@@ -113,7 +115,6 @@ fun NavigationRoot(
                             onSubscribeClick = {
                                 backStack.clear()
                                 backStack.add(SubscribeNavKey)
-                                selectedItemIndex.intValue = 0
                             },
                             onSignOutClick = {
                                 backStack.clear()
@@ -134,6 +135,7 @@ fun NavigationRoot(
                                 backStack.add(DocumentScreenNavKey(documentType = documentType))
                             },
                         )
+                        selectedItemIndex.intValue = 2
                     }
                 }
 

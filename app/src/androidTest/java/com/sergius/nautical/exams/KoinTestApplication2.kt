@@ -2,7 +2,6 @@ package com.sergius.nautical.exams
 
 import android.app.Application
 import androidx.test.platform.app.InstrumentationRegistry
-import com.sergius.admob.data.di.admobDataModule
 import com.sergius.auth.data.di.authModule
 import com.sergius.auth.presentation.di.signInModule
 import com.sergius.core.data.di.coreDataModule

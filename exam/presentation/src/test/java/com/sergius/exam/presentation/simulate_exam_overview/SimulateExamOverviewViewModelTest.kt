@@ -1,7 +1,7 @@
 package com.sergius.exam.presentation.simulate_exam_overview
 
 import app.cash.turbine.test
-import com.sergius.admob.data.IInterstitialAdManager
+import com.sergius.admob.data.IAdManager
 import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
@@ -33,7 +33,7 @@ class SimulateExamOverviewViewModelTest {
 
     private val examRepo: ExamRepository = ExamRepositoryFake()
     private val appSettings: AppSettings = AppSettingsFake()
-    private val adMobManager: IInterstitialAdManager = AdMobManagerFake()
+    private val adMobManager: IAdManager = AdMobManagerFake()
 
     private lateinit var viewmodel: SimulateExamOverviewViewModel
     private val testCategory = ExamCategory.PER

@@ -1,7 +1,7 @@
 package com.sergius.nautical.exams
 
 import android.app.Application
-import com.sergius.admob.data.di.admobDataModule
+import com.sergius.admob.data.di.rewardedAdmobDataModule
 import com.sergius.auth.data.di.authModule
 import com.sergius.auth.presentation.di.signInModule
 import com.sergius.billing.data.di.billingDataModule
@@ -58,7 +58,7 @@ class NauticalExamsApp: Application() {
                 billingDataModule,
                 billingModule,
                 storeModule,
-                admobDataModule
+                rewardedAdmobDataModule
             )
         }
     }

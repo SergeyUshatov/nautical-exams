@@ -3,6 +3,7 @@ package com.sergius.exam.presentation.settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -61,6 +62,7 @@ fun SettingOverviewRoot(
         selectedCategory = selectedCategory,
         appVersion = viewmodel.getAppVersion(context),
         bottomBar = bottomBar,
+        showAds = !state.isPremiumUser,
         onAction = { action ->
             when (action) {
                 SettingOverviewAction.OnSubscribeClick -> {
@@ -113,6 +115,7 @@ fun SettingOverviewRoot(
 private fun SettingOverview(
     selectedCategory: ExamCategory,
     appVersion: String,
+    showAds: Boolean,
     bottomBar: @Composable () -> Unit,
     onAction: (SettingOverviewAction) -> Unit,
 ) {
@@ -126,33 +129,48 @@ private fun SettingOverview(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .verticalScroll(rememberScrollState())
-                    .weight(1f),
-                horizontalAlignment = Alignment.Start,
-                verticalArrangement = Arrangement.Top
-            ) {
-                SubscribeSettingsItem(onClick = { onAction(SettingOverviewAction.OnSubscribeClick) })
-                SyncQuestionSettingsItem(onClick = { onAction(SettingOverviewAction.OnSyncQuestionsClick) })
-                ResetProgressSettingsItem(onClick = { onAction(SettingOverviewAction.OnResetProgress) })
-                CategoryDropdownListSettingsItem(
-                    initialValue = selectedCategory,
-                    onItemSelected = { value -> onAction(SettingOverviewAction.OnCategorySelected(value)) })
-                TermsAndConditionsSettingsItem(onClick = { onAction(SettingOverviewAction.OnTermsAndConditionsClick) })
-                PrivacyPolicySettingsItem(onClick = { onAction(SettingOverviewAction.OnPrivacyPolicyClick) })
-                AboutSettingsItem(version = appVersion)
-                DeleteAccountSettingsItem(onClick = {
-                    onAction(SettingOverviewAction.OnDeleteAccount)
-                })
-                SignOutSettingsItem(onClick = { onAction(SettingOverviewAction.OnSignOut) })
-            }
+            ScreenContent(
+                onAction = onAction,
+                selectedCategory = selectedCategory,
+                appVersion = appVersion
+            )
 
-            Spacer(modifier = Modifier.padding(vertical = 4.dp))
-            AdManagerBannerContainer(adUnitId = stringResource(R.string.banner_test_ad_id))
+            if (showAds) {
+                Spacer(modifier = Modifier.padding(vertical = 4.dp))
+                AdManagerBannerContainer(adUnitId = stringResource(R.string.banner_test_ad_id))
+            }
         }
+    }
+}
+
+@Composable
+private fun ColumnScope.ScreenContent(
+    onAction: (SettingOverviewAction) -> Unit,
+    selectedCategory: ExamCategory,
+    appVersion: String
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .verticalScroll(rememberScrollState())
+            .weight(1f),
+        horizontalAlignment = Alignment.Start,
+        verticalArrangement = Arrangement.Top
+    ) {
+        SubscribeSettingsItem(onClick = { onAction(SettingOverviewAction.OnSubscribeClick) })
+        SyncQuestionSettingsItem(onClick = { onAction(SettingOverviewAction.OnSyncQuestionsClick) })
+        ResetProgressSettingsItem(onClick = { onAction(SettingOverviewAction.OnResetProgress) })
+        CategoryDropdownListSettingsItem(
+            initialValue = selectedCategory,
+            onItemSelected = { value -> onAction(SettingOverviewAction.OnCategorySelected(value)) })
+        TermsAndConditionsSettingsItem(onClick = { onAction(SettingOverviewAction.OnTermsAndConditionsClick) })
+        PrivacyPolicySettingsItem(onClick = { onAction(SettingOverviewAction.OnPrivacyPolicyClick) })
+        AboutSettingsItem(version = appVersion)
+        DeleteAccountSettingsItem(onClick = {
+            onAction(SettingOverviewAction.OnDeleteAccount)
+        })
+        SignOutSettingsItem(onClick = { onAction(SettingOverviewAction.OnSignOut) })
     }
 }
 
@@ -167,6 +185,6 @@ private fun SettingOverviewPreview() {
 
     NauticalExamsTheme {
         SettingOverview(
-            selectedCategory = ExamCategory.PER, bottomBar = bottomBar, appVersion = "1.0.0-test", onAction = {})
+            selectedCategory = ExamCategory.PER, bottomBar = bottomBar, appVersion = "1.0.0-test", onAction = {}, showAds = false)
     }
 }

@@ -1,7 +1,7 @@
 package com.sergius.exam.presentation.simulate_exam
 
 import androidx.lifecycle.viewModelScope
-import com.sergius.admob.data.IInterstitialAdManager
+import com.sergius.admob.data.IAdManager
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamRepository
@@ -28,7 +28,7 @@ import timber.log.Timber
 class SimulateExamViewModel(
     examRepository: ExamRepository,
     appSettings: AppSettings,
-    adMobManager: IInterstitialAdManager,
+    adMobManager: IAdManager,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
     coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher),
 ) : ExamViewModel(
@@ -43,6 +43,7 @@ class SimulateExamViewModel(
         .onStart {
             val userId = appSettings.getCurrentUserId()
             val category = appSettings.getSelectedCategory()
+            val isPremiumUser = appSettings.isPremiumUser()
             val preQuestions = examRepository.getExamQuestionsByCategory(category)
             val questions = preQuestions.map {
                 it.toQuestionUiDto()
@@ -75,6 +76,7 @@ class SimulateExamViewModel(
                     questionsNumbers = questions.map { it.toQuestionNumberUiDto() },
                     currentQuestion = questions.first(),
                     answers = upsertedAnswers,
+                    isPremiumUser = isPremiumUser,
                     isLoading = false
                 )
             }

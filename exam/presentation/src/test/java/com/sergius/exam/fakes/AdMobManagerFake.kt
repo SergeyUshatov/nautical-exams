@@ -1,22 +1,22 @@
 package com.sergius.exam.fakes
 
 import android.content.Context
-import com.sergius.admob.data.IInterstitialAdManager
+import com.sergius.admob.data.IAdManager
 
-class AdMobManagerFake: IInterstitialAdManager {
-    override fun preLoadInterstitialAds(context: Context, interstitialAdId: String) {
+class AdMobManagerFake: IAdManager {
+    override fun preLoadAds(context: Context, adId: String) {
         TODO("Not yet implemented")
     }
 
-    override suspend fun shouldShowInterstitialAd(): Boolean {
+    override suspend fun shouldShowAd(): Boolean {
         TODO("Not yet implemented")
     }
 
-    override fun showInterstitialAd(context: Context, interstitialAdId: String) {
+    override fun showAd(context: Context, adId: String) {
         TODO("Not yet implemented")
     }
 
-    override fun initilize(context: Context, interstitialAdId: String) {
+    override fun initialize(context: Context, adId: String) {
         TODO("Not yet implemented")
     }
 }

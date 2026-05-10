@@ -1,23 +1,23 @@
 package com.sergius.nautical.exams
 
 import android.content.Context
-import com.sergius.admob.data.IInterstitialAdManager
+import com.sergius.admob.data.IAdManager
 
-class InterstitialAdManagerFake: IInterstitialAdManager {
+class InterstitialAdManagerFake: IAdManager {
 
-    override fun preLoadInterstitialAds(context: Context, interstitialAdId: String) {
+    override fun preLoadAds(context: Context, adId: String) {
         // doNothing()
     }
 
-    override suspend fun shouldShowInterstitialAd(): Boolean {
+    override suspend fun shouldShowAd(): Boolean {
         return false
     }
 
-    override fun showInterstitialAd(context: Context, interstitialAdId: String) {
+    override fun showAd(context: Context, adId: String) {
         // doNothing()
     }
 
-    override fun initilize(context: Context, interstitialAdId: String) {
+    override fun initialize(context: Context, adId: String) {
         // doNothing()
     }
 }

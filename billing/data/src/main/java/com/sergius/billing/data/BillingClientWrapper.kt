@@ -23,6 +23,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -37,14 +39,17 @@ class BillingClientWrapper(
     private val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
 ) : PurchasesUpdatedListener, BillingClientStateListener {
     private val _purchaseState = MutableSharedFlow<PurchaseState>()
+    val purchaseState = _purchaseState.asSharedFlow()
+
     private val _activePurchases = MutableStateFlow<List<Purchase>>(emptyList())
+    val activePurchases = _activePurchases.asStateFlow()
 
     private val pendingPurchasesParams = PendingPurchasesParams.newBuilder()
         .enablePrepaidPlans()
         .enableOneTimeProducts()
         .build()
 
-    private val billingClient = BillingClient.newBuilder(context)
+    private val billingClient = BillingClient.newBuilder(context.applicationContext)
         .setListener(this)
         .enablePendingPurchases(pendingPurchasesParams)
         .enableAutoServiceReconnection()
@@ -116,7 +121,7 @@ class BillingClientWrapper(
         }
 
         val productDetailsParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
-            .setProductDetails(productInfo.originalProductDetails!!)
+            .setProductDetails(productInfo.originalProductDetails ?: return)
 
 
         productInfo.offerToken?.let { token ->
@@ -190,7 +195,6 @@ class BillingClientWrapper(
 
     override fun onBillingServiceDisconnected() {
         Timber.w("%s - BillingClient connection lost. Retrying...", TAG)
-        startConnection()
     }
 
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: List<Purchase?>?) {
@@ -198,14 +202,21 @@ class BillingClientWrapper(
             when (billingResult.responseCode) {
                 BillingClient.BillingResponseCode.OK -> {
                     purchases?.forEach { purchase ->
-                        if (purchase?.purchaseState == Purchase.PurchaseState.PURCHASED) {
-                            Timber.i("%s - Purchased: ${billingResult.debugMessage}; Response code: ${billingResult.responseCode}", TAG)
-                            processPurchase(purchase)
-                        }
+                        purchase?.also {
+                            if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
+                                Timber.i("%s - Purchased: ${billingResult.debugMessage}; Response code: ${billingResult.responseCode}", TAG)
+                                processPurchase(purchase)
+                            }
 
-                        if (purchase?.purchaseState == Purchase.PurchaseState.PENDING) {
-                            Timber.w("%s - Purchase pending: ${billingResult.debugMessage}; Response code: ${billingResult.responseCode}", TAG)
-                            _purchaseState.emit(PurchaseState.Pending)
+                            if (purchase.purchaseState == Purchase.PurchaseState.PENDING) {
+                                Timber.w(
+                                    "%s - Purchase pending: ${billingResult.debugMessage}; Response code: ${billingResult.responseCode}",
+                                    TAG
+                                )
+                                _purchaseState.emit(PurchaseState.Pending)
+                            }
+                        }?: {
+                            Timber.e("%s - Received null purchase in onPurchasesUpdated with OK response code.", TAG)
                         }
                     }
                     purchases?.let {

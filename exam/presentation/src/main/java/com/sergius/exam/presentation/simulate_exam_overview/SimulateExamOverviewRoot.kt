@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,6 +29,7 @@ import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamHistoryUI
 import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.components.ExamsNavigationBar
+import com.sergius.exam.presentation.components.LoadingScreen
 import com.sergius.exam.presentation.components.SimulateExamOverviewContent
 import org.koin.androidx.compose.koinViewModel
 
@@ -42,42 +42,41 @@ fun SimulateExamOverviewRoot(
     onOpenResultClick: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val historyResults = if (state.isLoading) {
-        CircularProgressIndicator()
-        emptyList()
+    if (state.isLoading) {
+        LoadingScreen(bottomBar = bottomBar)
     } else {
-        state.history
+        val context = LocalActivity.current as Activity
+        val adId = stringResource(R.string.rewarded_test_ad_id)
+        SimulateExamOverview(
+            bottomBar = bottomBar,
+            category = state.examCategory,
+            historyResults = state.history,
+            showAds = !state.isPremiumUser,
+            onAction = { action ->
+                when (action) {
+                    SimulateExamOverviewAction.OnStartClick -> {
+                        viewModel.incrementAppEngagement()
+                        viewModel.incrementAdOpportunity()
+                        viewModel.loadAndShowAd(context = context, adId = adId)
+                        onStartClick()
+                    }
+
+                    SimulateExamOverviewAction.OnOpenResultClick -> {
+                        onOpenResultClick()
+                    }
+
+                    else -> Unit
+                }
+            },
+        )
     }
-
-    val context = LocalActivity.current as Activity
-    val interstitialAdId = stringResource(R.string.interstitial_test_ad_id)
-    SimulateExamOverview(
-        bottomBar = bottomBar,
-        category = state.examCategory,
-        historyResults = historyResults,
-        onAction = { action ->
-            when (action) {
-                SimulateExamOverviewAction.OnStartClick -> {
-                    viewModel.incrementAppEngagement()
-                    viewModel.incrementAdOpportunity()
-                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
-                    onStartClick()
-                }
-
-                SimulateExamOverviewAction.OnOpenResultClick ->{
-                    onOpenResultClick()
-                }
-
-                else -> Unit
-            }
-        },
-    )
 }
 
 @Composable
 private fun SimulateExamOverview(
     bottomBar: @Composable () -> Unit,
     category: ExamCategoryUi,
+    showAds: Boolean,
     historyResults: List<ExamHistoryUI> = emptyList(),
     onAction: (SimulateExamOverviewAction) -> Unit,
 ) {
@@ -102,8 +101,10 @@ private fun SimulateExamOverview(
                     .weight(1f)
             )
 
-            Spacer(modifier = Modifier.padding(vertical = 4.dp))
-            AdManagerBannerContainer(adUnitId = stringResource(R.string.banner_test_ad_id))
+            if (showAds) {
+                Spacer(modifier = Modifier.padding(vertical = 4.dp))
+                AdManagerBannerContainer(adUnitId = stringResource(R.string.banner_test_ad_id))
+            }
         }
     }
 }
@@ -115,7 +116,7 @@ private fun SimulateExamPreview() {
         category = ExamCategory.PER,
     )
 
-    var selectedItemIndex = remember { mutableIntStateOf(1) }
+    val selectedItemIndex = remember { mutableIntStateOf(1) }
     val bottomBar: @Composable () -> Unit = {
         ExamsNavigationBar(
             selectedItemIndex = selectedItemIndex,
@@ -147,6 +148,7 @@ private fun SimulateExamPreview() {
             bottomBar = bottomBar,
             category = category,
             historyResults = historyResults,
+            showAds = false,
             onAction = {},
         )
     }

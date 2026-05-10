@@ -1,7 +1,7 @@
 package com.sergius.exam.presentation.exam_result
 
 import app.cash.turbine.test
-import com.sergius.admob.data.IInterstitialAdManager
+import com.sergius.admob.data.IAdManager
 import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
@@ -29,7 +29,7 @@ import org.junit.jupiter.api.extension.ExtendWith
 class ExamResultViewModelTest {
 
     private val appSettings: AppSettings = AppSettingsFake()
-    private val adMobManager: IInterstitialAdManager = AdMobManagerFake()
+    private val adMobManager: IAdManager = AdMobManagerFake()
     private val testDispatcher: TestDispatcher = StandardTestDispatcher()
     private val coroutineScope = CloseableCoroutineScope(SupervisorJob() + testDispatcher)
 

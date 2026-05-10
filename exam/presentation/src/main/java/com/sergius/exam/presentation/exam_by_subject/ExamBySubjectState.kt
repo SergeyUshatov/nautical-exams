@@ -16,6 +16,7 @@ data class ExamBySubjectState(
     val questions: List<QuestionUiDto> = listOf(),
     val currentQuestion: QuestionUiDto = QuestionUiDto(id = "null"),
     val questionsNumbers: List<QuestionNumberUiDto> = listOf(),
+    val isPremiumUser: Boolean = false
 ) {
     fun isLastQuestion(): Boolean {
         return currentQuestion.questionNumber == questionsNumbers.size

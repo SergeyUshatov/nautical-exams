@@ -1,5 +1,6 @@
 package com.sergius.admob.data
 
+import com.sergius.admob.data.interstitial.InterstitialAdsCache
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions
@@ -62,14 +63,14 @@ class InterstitialAdsCacheTest {
 
     @Test
     fun `test shouldPreLoadInterstitialAds returns true when cache is empty`() {
-        Assertions.assertTrue(cache.shouldPreLoadInterstitialAds())
+        Assertions.assertTrue(cache.shouldPreLoadAds())
     }
 
     @Test
     fun `test shouldPreLoadInterstitialAds returns true when cache size is less than half of maxSize`() {
         cache.add(InterstitialAdFake())
 
-        Assertions.assertTrue(cache.shouldPreLoadInterstitialAds())
+        Assertions.assertTrue(cache.shouldPreLoadAds())
     }
 
     @Test
@@ -78,7 +79,7 @@ class InterstitialAdsCacheTest {
             cache.add(InterstitialAdFake())
         }
 
-        Assertions.assertFalse(cache.shouldPreLoadInterstitialAds())
+        Assertions.assertFalse(cache.shouldPreLoadAds())
     }
 
     @Test

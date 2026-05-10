@@ -1,20 +1,27 @@
-package com.sergius.admob.data
+package com.sergius.admob.data.rewarded
 
-import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.rewarded.RewardedAd
+import com.sergius.admob.data.AdCache
 import timber.log.Timber
 import java.util.LinkedList
 
-class InterstitialAdsCache(val maxSize: Int = 4, private val expirationTimeMillis: Long = 600000L) {
-    private val cache = LinkedList<Pair<InterstitialAd, Long>>()
+class RewardedAdsCache: AdCache<RewardedAd> {
+    private val maxSize: Int = 4
+    private val expirationTimeMillis: Long = 600000L
+    private val cache = LinkedList<Pair<RewardedAd, Long>>()
 
     val threshold: Int = maxSize / 2
 
-    fun size(): Int {
+    override fun size(): Int {
         evictStaleAds()
         return cache.size
     }
 
-    fun add(ad: InterstitialAd) {
+    override fun maxSize(): Int {
+        return maxSize
+    }
+
+    override fun add(ad: RewardedAd) {
         evictStaleAds()
         if (cache.size < maxSize) {
             cache.add(Pair(ad, System.currentTimeMillis()))
@@ -24,7 +31,7 @@ class InterstitialAdsCache(val maxSize: Int = 4, private val expirationTimeMilli
         }
     }
 
-    fun getAndRemove(): InterstitialAd? {
+    override fun getAndRemove(): RewardedAd? {
         evictStaleAds()
         return if (cache.isNotEmpty()) {
             val first = cache.removeFirst().first
@@ -36,17 +43,17 @@ class InterstitialAdsCache(val maxSize: Int = 4, private val expirationTimeMilli
         }
     }
 
-    fun isEmpty(): Boolean {
+    override fun isEmpty(): Boolean {
         evictStaleAds()
         return cache.isEmpty()
     }
 
-    fun shouldPreLoadInterstitialAds(): Boolean {
+    override fun shouldPreLoadAds(): Boolean {
         evictStaleAds()
         return isEmpty() || size() < threshold
     }
 
-    private fun evictStaleAds() {
+    override fun evictStaleAds() {
         val currentTime = System.currentTimeMillis()
         val iterator = cache.iterator()
         while (iterator.hasNext()) {

@@ -44,4 +44,16 @@ interface AppSettings {
 
     suspend fun setQuestionsAmountRemote(count: Int)
     suspend fun getQuestionsAmountRemote(): Int?
+
+    suspend fun isPremiumUser(): Boolean
+    suspend fun setPremiumUser(isPremium: Boolean)
+
+    suspend fun getPremiumPurchaseDate(): Long?
+    suspend fun setPremiumPurchaseDate(purchaseDate: Long?)
+
+    suspend fun getSubscriptionEndDate(): Long?
+    suspend fun setSubscriptionEndDate(endDate: Long?)
+
+    suspend fun setIsFreemium(isFreemium: Boolean)
+    suspend fun getIsFreemium(): Boolean
 }

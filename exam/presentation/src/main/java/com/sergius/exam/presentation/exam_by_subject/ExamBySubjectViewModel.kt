@@ -1,6 +1,6 @@
 package com.sergius.exam.presentation.exam_by_subject
 
-import com.sergius.admob.data.IInterstitialAdManager
+import com.sergius.admob.data.IAdManager
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamRepository
@@ -24,13 +24,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 class ExamBySubjectViewModel(
     examRepository: ExamRepository,
     appSettings: AppSettings,
-    adMobManager: IInterstitialAdManager,
+    adMobManager: IAdManager,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
     coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
 ) : ExamViewModel(
@@ -44,6 +42,7 @@ class ExamBySubjectViewModel(
     val state = _state
         .onStart {
             val userId = appSettings.getCurrentUserId()
+            val isPremium = appSettings.isPremiumUser()
             val selectedCategory = appSettings.getSelectedCategory()
             val subject = appSettings.getSelectedSubject()
             val mode = appSettings.getSelectedSubMode()
@@ -76,6 +75,7 @@ class ExamBySubjectViewModel(
                     questions = questions,
                     questionsNumbers = questions.map { it.toQuestionNumberUiDto() },
                     currentQuestion = questions.first(),
+                    isPremiumUser = isPremium,
                     isLoading = false
                 )
             }

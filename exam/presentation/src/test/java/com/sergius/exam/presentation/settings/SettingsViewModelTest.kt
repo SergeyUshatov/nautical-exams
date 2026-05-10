@@ -1,7 +1,7 @@
 package com.sergius.exam.presentation.settings
 
 import app.cash.turbine.test
-import com.sergius.admob.data.IInterstitialAdManager
+import com.sergius.admob.data.IAdManager
 import com.sergius.auth.domain.AuthRepository
 import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.AppSettings
@@ -32,7 +32,7 @@ class SettingsViewModelTest {
     private val examRepo: ExamRepository = ExamRepositoryFake()
     private val authRepository: AuthRepository = mockk(relaxed = true)
     private val appSettings: AppSettings = AppSettingsFake()
-    private val adMobManager: IInterstitialAdManager = AdMobManagerFake()
+    private val adMobManager: IAdManager = AdMobManagerFake()
     private val testDispatcher: TestDispatcher = StandardTestDispatcher()
     private val coroutineScope = CloseableCoroutineScope(SupervisorJob() + testDispatcher)
     private lateinit var viewmodel: SettingsViewModel

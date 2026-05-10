@@ -2,6 +2,7 @@ package com.sergius.exam.presentation.exam_result
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,15 +45,16 @@ fun ExamResultRoot(
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
-    val interstitialAdId = stringResource(R.string.interstitial_test_ad_id)
+    val adId = stringResource(R.string.rewarded_test_ad_id)
     ExamResult(
         examResult = state.examResult,
+        showAds = !state.isPremiumUser,
         onAction = { action ->
             when (action) {
                 ExamResultAction.OnBackClick -> {
                     viewModel.incrementAppEngagement()
                     viewModel.incrementAdOpportunity()
-                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
+                    viewModel.loadAndShowAd(context = context, adId = adId)
                     onBackClick()
                 }
             }
@@ -63,6 +65,7 @@ fun ExamResultRoot(
 @Composable
 private fun ExamResult(
     examResult: ExamResultUi,
+    showAds: Boolean,
     onAction: (ExamResultAction) -> Unit
 ) {
     NauticalExamsScaffold { innerPadding ->
@@ -73,44 +76,54 @@ private fun ExamResult(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
+            ScreenContent(onAction, examResult)
+
+            if (showAds) {
+                Spacer(modifier = Modifier.padding(vertical = 4.dp))
+                AdManagerBannerContainer(adUnitId = stringResource(R.string.banner_test_ad_id))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.ScreenContent(
+    onAction: (ExamResultAction) -> Unit,
+    examResult: ExamResultUi
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .weight(1f),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            GoBackText(onAction)
+        }
+
+        if (examResult.isValid()) {
+            Spacer(modifier = Modifier.padding(vertical = 4.dp))
+            CategoryTitle(
+                text = examResult.category.name,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+
+            Spacer(modifier = Modifier.padding(vertical = 8.dp))
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .weight(1f),
             ) {
-                Row(
+                AnsweredQuestions(
+                    answeredQuestions = examResult.answeredQuestions(),
                     modifier = Modifier
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    GoBackText(onAction)
-                }
-
-                if (examResult.isValid()) {
-                    Spacer(modifier = Modifier.padding(vertical = 4.dp))
-                    CategoryTitle(
-                        text = examResult.category.name,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-
-                    Spacer(modifier = Modifier.padding(vertical = 8.dp))
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                    ) {
-                        AnsweredQuestions(
-                            answeredQuestions = examResult.answeredQuestions(),
-                            modifier = Modifier
-                        )
-                    }
-                }
+                )
             }
-
-            Spacer(modifier = Modifier.padding(vertical = 4.dp))
-            AdManagerBannerContainer(adUnitId = stringResource(R.string.banner_test_ad_id))
         }
     }
 }
@@ -221,6 +234,7 @@ private fun ExamResultPreview() {
     NauticalExamsTheme {
         ExamResult(
             examResult = examResult,
+            showAds = false,
             onAction = {}
         )
     }
