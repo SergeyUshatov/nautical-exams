@@ -1,4 +1,4 @@
-package com.sergius.admob.data
+package com.sergius.admob.data.interstitial
 
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
@@ -13,8 +13,8 @@ class AdManagerInterstitialAdLoadCallbackImpl(
 ): AdManagerInterstitialAdLoadCallback() {
     override fun onAdLoaded(ad: AdManagerInterstitialAd) {
         Timber.d("$TAG: Interstitial ad loaded successfully.")
-        cache.add(ad)
         ad.fullScreenContentCallback = fullScreenContentCallback
+        cache.add(ad)
     }
 
     override fun onAdFailedToLoad(error: LoadAdError) {

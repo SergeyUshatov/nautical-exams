@@ -128,4 +128,28 @@ class AppSettingsFake: AppSettings {
     override suspend fun getQuestionsAmountRemote(): Int? {
         return 2 //ExamRepositoryFake.testListOfQuestion.size
     }
+
+    override suspend fun isPremiumUser(): Boolean {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun setPremiumUser(isPremium: Boolean) {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getPremiumPurchaseDate(): Long? {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun setPremiumPurchaseDate(purchaseDate: Long?) {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getSubscriptionEndDate(): Long? {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun setSubscriptionEndDate(endDate: Long?) {
+        TODO("Not yet implemented")
+    }
 }

@@ -1,4 +1,4 @@
-package com.sergius.admob.data
+package com.sergius.admob.data.interstitial
 
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.FullScreenContentCallback

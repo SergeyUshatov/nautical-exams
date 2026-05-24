@@ -2,6 +2,7 @@ package com.sergius.admob.data
 
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.sergius.admob.data.interstitial.InterstitialFullScreenContentCallback
 import com.sergius.core.domain.AppSettings
 import io.mockk.coVerify
 import io.mockk.mockk

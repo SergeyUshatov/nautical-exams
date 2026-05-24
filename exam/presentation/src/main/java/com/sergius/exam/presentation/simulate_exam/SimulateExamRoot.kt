@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -27,6 +25,7 @@ import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.actions.ExamAction
 import com.sergius.exam.presentation.components.ExamContent
+import com.sergius.exam.presentation.components.LoadingScreen
 import com.sergius.exam.presentation.mappers.toQuestionOptionUiDto
 import org.koin.androidx.compose.koinViewModel
 
@@ -36,63 +35,50 @@ fun SimulateExamRoot(
     onCompleteExamClick: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val questionNumbers = if (state.isLoading) {
-        CircularProgressIndicator(
-            modifier = Modifier.padding(16.dp),
-            color = MaterialTheme.colorScheme.secondary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant
-        )
-        emptyList()
+    if (state.isLoading) {
+        LoadingScreen()
     } else {
-        state.questionsNumbers
-    }
-
-    val currentQuestion = if (state.isLoading) {
-        CircularProgressIndicator()
-        QuestionUiDto(id = "", userId = "")
-    } else {
-        state.currentQuestion
-    }
-
-    val context = LocalContext.current
-    val interstitialAdId = stringResource(R.string.interstitial_test_ad_id)
-    SimulateExam(
-        subject = state.selectedCategory.name,
-        questionsNumbers = questionNumbers,
-        question = currentQuestion,
-        isLastQuestion = state.isLastQuestion(),
-        onAction = { action ->
-            when (action) {
-                ExamAction.OnQuestionOptionClick -> {
-                    viewModel.incrementAppEngagement()
-                    viewModel.incrementAdOpportunity()
-                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
-                    viewModel.saveAnswer(onError = {
-                        Toast.makeText(context, "Failed to save answer", Toast.LENGTH_SHORT).show()
-                    })
-                    if (viewModel.isSelectedOptionCorrect()) {
-                        viewModel.wait {
-                            viewModel.proceedToTheNextQuestion()
+        val context = LocalContext.current
+        val adId = stringResource(R.string.rewarded_test_ad_id)
+        SimulateExam(
+            subject = state.selectedCategory.name,
+            questionsNumbers = state.questionsNumbers,
+            question = state.currentQuestion,
+            isLastQuestion = state.isLastQuestion(),
+            showAds = !state.isPremiumUser,
+            onAction = { action ->
+                when (action) {
+                    ExamAction.OnQuestionOptionClick -> {
+                        viewModel.incrementAppEngagement()
+                        viewModel.incrementAdOpportunity()
+                        viewModel.loadAndShowAd(context = context, adId = adId)
+                        viewModel.saveAnswer(onError = {
+                            Toast.makeText(context, "Failed to save answer", Toast.LENGTH_SHORT).show()
+                        })
+                        if (viewModel.isSelectedOptionCorrect()) {
+                            viewModel.wait {
+                                viewModel.proceedToTheNextQuestion()
+                            }
                         }
                     }
-                }
 
-                ExamAction.OnNextQuestionClick -> {
-                    viewModel.incrementAppEngagement()
-                    viewModel.incrementAdOpportunity()
-                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
-                    viewModel.proceedToTheNextQuestion()
-                }
+                    ExamAction.OnNextQuestionClick -> {
+                        viewModel.incrementAppEngagement()
+                        viewModel.incrementAdOpportunity()
+                        viewModel.loadAndShowAd(context = context, adId = adId)
+                        viewModel.proceedToTheNextQuestion()
+                    }
 
-                ExamAction.OnCompleteExamClick -> {
-                    viewModel.incrementAppEngagement()
-                    viewModel.incrementAdOpportunity()
-                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
-                    onCompleteExamClick()
+                    ExamAction.OnCompleteExamClick -> {
+                        viewModel.incrementAppEngagement()
+                        viewModel.incrementAdOpportunity()
+                        viewModel.loadAndShowAd(context = context, adId = adId)
+                        onCompleteExamClick()
+                    }
                 }
             }
-        }
-    )
+        )
+    }
 }
 
 @Composable
@@ -100,6 +86,7 @@ private fun SimulateExam(
     subject: String,
     questionsNumbers: List<QuestionNumberUiDto>,
     question: QuestionUiDto,
+    showAds: Boolean,
     isLastQuestion: Boolean = false,
     onAction: (ExamAction) -> Unit,
 ) {
@@ -122,8 +109,10 @@ private fun SimulateExam(
                     .weight(1f)
             )
 
-            Spacer(modifier = Modifier.padding(vertical = 4.dp))
-            AdManagerBannerContainer(adUnitId = stringResource(R.string.banner_test_ad_id))
+            if (showAds) {
+                Spacer(modifier = Modifier.padding(vertical = 4.dp))
+                AdManagerBannerContainer(adUnitId = stringResource(R.string.banner_test_ad_id))
+            }
         }
     }
 }
@@ -168,6 +157,7 @@ private fun SimulateExamPreview() {
             questionsNumbers = questionNumbers,
             question = question,
             isLastQuestion = false,
+            showAds = false,
             onAction = {}
         )
     }

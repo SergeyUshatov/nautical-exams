@@ -2,6 +2,7 @@ package com.sergius.core.data.settings
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -77,7 +78,7 @@ class DataStoreSettings(
         dataStore.edit { preferences ->
             preferences[AD_COOLDOWN_PERIOD] = adCooldownPeriod
         }
-        Timber.i("Saved interstitial ad cooldown period: $adCooldownPeriod")
+        Timber.i("Saved ad cooldown period: $adCooldownPeriod")
     }
 
     override suspend fun getAdCooldownPeriod(): Long {
@@ -86,7 +87,7 @@ class DataStoreSettings(
                 .map { preferences ->
                     preferences[AD_COOLDOWN_PERIOD] ?: BuildConfig.AD_COOLDOWN_PERIOD
                 }.first()
-            Timber.i("Loaded interstitial ad cooldown period: $adCooldownPeriod")
+            Timber.i("Loaded ad cooldown period: $adCooldownPeriod")
             adCooldownPeriod
         }
     }
@@ -97,7 +98,7 @@ class DataStoreSettings(
         dataStore.edit { preferences ->
             preferences[AD_LAST_SHOWN_TIMESTAMP] = now
         }
-        Timber.i("Saved last interstitial ad show time: $now")
+        Timber.i("Saved last ad show time: $now")
     }
 
     @OptIn(ExperimentalTime::class)
@@ -108,7 +109,7 @@ class DataStoreSettings(
                     (preferences[AD_LAST_SHOWN_TIMESTAMP] ?: 0L)
                         .let { Instant.fromEpochMilliseconds(it) }
                 }.first()
-            Timber.i("Loaded last interstitial ad show time: $lastAdShownTime")
+            Timber.i("Loaded last ad show time: $lastAdShownTime")
             lastAdShownTime
         }
     }
@@ -277,6 +278,86 @@ class DataStoreSettings(
         }
     }
 
+    override suspend fun isPremiumUser(): Boolean {
+        return withContext(dispatcher) {
+            val isPremiumUser = dataStore.data
+                .map { preferences ->
+                    preferences[IS_PREMIUM_USER] ?: false
+                }.first()
+            Timber.i("Retrieved is premium user: $isPremiumUser")
+            isPremiumUser
+        }
+    }
+
+    override suspend fun setPremiumUser(isPremium: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[IS_PREMIUM_USER] = isPremium
+        }
+        Timber.i("Set premium user: $isPremium")
+    }
+
+    override suspend fun getPremiumPurchaseDate(): Long? {
+        return withContext(dispatcher) {
+            val purchaseDate = dataStore.data
+                .map { preferences ->
+                    preferences[PURCHASE_DATE_TIME]
+                }.first()
+            Timber.i("Retrieved purchase date: $purchaseDate")
+            purchaseDate
+        }
+    }
+
+    override suspend fun setPremiumPurchaseDate(purchaseDate: Long?) {
+        dataStore.edit { preferences ->
+            if (purchaseDate == null) {
+                preferences.remove(PURCHASE_DATE_TIME)
+            } else {
+                preferences[PURCHASE_DATE_TIME] = purchaseDate
+            }
+        }
+        Timber.i("Set purchase date: $purchaseDate")
+    }
+
+    override suspend fun getSubscriptionEndDate(): Long? {
+        return withContext(dispatcher) {
+            val subscriptionEndDate = dataStore.data
+                .map { preferences ->
+                    preferences[SUBSCRIPTION_END_DATE_TIME]
+                }.first()
+            Timber.i("Retrieved subscription end date: $subscriptionEndDate")
+            subscriptionEndDate
+        }
+    }
+
+    override suspend fun setSubscriptionEndDate(endDate: Long?) {
+        dataStore.edit { preferences ->
+            if (endDate == null) {
+                preferences.remove(SUBSCRIPTION_END_DATE_TIME)
+            } else {
+                preferences[SUBSCRIPTION_END_DATE_TIME] = endDate
+            }
+        }
+        Timber.i("Set subscription end date: $endDate")
+    }
+
+    override suspend fun setIsFreemium(isFreemium: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[IS_FREEMIUM_USER] = isFreemium
+        }
+        Timber.i("Set freemium user: $isFreemium")
+    }
+
+    override suspend fun getIsFreemium(): Boolean {
+        return withContext(dispatcher) {
+            val isFreemiumUser = dataStore.data
+                .map { preferences ->
+                    preferences[IS_FREEMIUM_USER] ?: false
+                }.first()
+            Timber.i("Retrieved is freemium user: $isFreemiumUser")
+            isFreemiumUser
+        }
+    }
+
     companion object {
         private val QUESTIONS_AMOUNT_REMOTE = intPreferencesKey("questions_amount_remote")
         private val ACTIVE_EXAM_CATEGORY = stringPreferencesKey("active_exam_category")
@@ -290,5 +371,9 @@ class DataStoreSettings(
         private val AD_LAST_SHOWN_TIMESTAMP = longPreferencesKey("ad_last_shown_timestamp")
         private val AD_OPPORTUNITY_COUNT = intPreferencesKey("ad_opportunity_count")
         private val AD_OPPORTUNITY_THRESHOLD = intPreferencesKey("ad_opportunity_threshold")
+        private val IS_PREMIUM_USER = booleanPreferencesKey("is_premium_user")
+        private val IS_FREEMIUM_USER = booleanPreferencesKey("is_freemium_user")
+        private val PURCHASE_DATE_TIME = longPreferencesKey("purchase_date_time")
+        private val SUBSCRIPTION_END_DATE_TIME = longPreferencesKey("subscription_end_date_time")
     }
 }

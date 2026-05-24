@@ -1,12 +1,10 @@
 package com.sergius.exam.presentation.store
 
-import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -23,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +52,7 @@ import com.sergius.core.presentation.designsystem.TickIcon
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
 import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.components.ExamsNavigationBar
+import com.sergius.exam.presentation.components.LoadingScreen
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -62,67 +60,53 @@ fun SubscribeScreenRoot(
     viewModel: StoreViewModel = koinViewModel(),
     bottomBar: @Composable () -> Unit,
 ) {
-    val activity = LocalActivity.current as Activity
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val activity = LocalActivity.current
+    if (activity == null) {
+        LoadingScreen(bottomBar = bottomBar)
+    } else {
+        val state by viewModel.state.collectAsStateWithLifecycle()
 
-    when (val dataState = state.subscriptionsDataState) {
-        is SubscriptionsDataState.Success -> {
+        when (val dataState = state.subscriptionsDataState) {
+            is SubscriptionsDataState.Success -> {
 
-            if (state.isPremiumUser) {
-                SubscribedScreen(
+                if (state.isPremiumUser) {
+                    SubscribedScreen(
+                        bottomBar = bottomBar,
+                        purchaseStartTime = state.purchaseStartTime,
+                        purchaseEndTime = state.purchaseEndTime,
+                    )
+                } else {
+                    SubscribeScreen(
+                        bottomBar = bottomBar,
+                        products = dataState.products,
+                        onAction = { action ->
+                            when (action) {
+                                is SubscribeScreenAction.OnSubscribeClick -> {
+                                    viewModel.subscribe(activity, action.productInfo)
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+
+            is SubscriptionsDataState.Error -> {
+                SubscribeScreenError(
                     bottomBar = bottomBar,
-                    purchaseStartTime = state.purchaseStartTime,
-                    purchaseEndTime = state.purchaseEndTime,
-                )
-            } else {
-                SubscribeScreen(
-                    bottomBar = bottomBar,
-                    products = dataState.products,
+                    message = dataState.message,
                     onAction = { action ->
                         when (action) {
-                            is SubscribeScreenAction.OnSubscribeClick -> {
-                                viewModel.subscribe(activity, action.productInfo)
+                            SubscribeScreenAction.OnQuerySubscriptionsTryAgainClick -> {
+                                viewModel.queryProducts()
                             }
                         }
                     }
                 )
             }
-        }
 
-        is SubscriptionsDataState.Error -> {
-            SubscribeScreenError(
-                bottomBar = bottomBar,
-                message = dataState.message,
-                onAction = { action ->
-                    when (action) {
-                        SubscribeScreenAction.OnQuerySubscriptionsTryAgainClick -> {
-                            viewModel.queryProducts()
-                        }
-                    }
-                }
-            )
-        }
-
-        else -> {
-            LoadingScreen(bottomBar = bottomBar)
-        }
-    }
-}
-
-@Composable
-private fun LoadingScreen(
-    bottomBar: @Composable () -> Unit
-) {
-    NauticalExamsScaffold(
-        bottomBar = bottomBar
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator()
+            else -> {
+                LoadingScreen(bottomBar = bottomBar)
+            }
         }
     }
 }

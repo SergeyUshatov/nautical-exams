@@ -1,8 +1,7 @@
 package com.sergius.exam.presentation.settings
 
 import android.content.Context
-import androidx.lifecycle.viewModelScope
-import com.sergius.admob.data.IInterstitialAdManager
+import com.sergius.admob.data.IAdManager
 import com.sergius.auth.domain.AuthRepository
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
@@ -24,7 +23,7 @@ class SettingsViewModel(
     private val authRepository: AuthRepository,
     examRepository: ExamRepository,
     appSettings: AppSettings,
-    adMobManager: IInterstitialAdManager,
+    adMobManager: IAdManager,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
     coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher),
 ) : ExamViewModel(
@@ -38,9 +37,11 @@ class SettingsViewModel(
     val state = _state
         .onStart {
             val selectedCategory = appSettings.getSelectedCategory()
+            val isPremium = appSettings.isPremiumUser()
             _state.update {
                 it.copy(
                     selectedCategory = selectedCategory,
+                    isPremiumUser = isPremium,
                     isLoading = false
                 )
             }

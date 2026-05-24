@@ -1,7 +1,7 @@
 package com.sergius.exam.presentation.exams_by_subject_overview
 
 import app.cash.turbine.test
-import com.sergius.admob.data.IInterstitialAdManager
+import com.sergius.admob.data.IAdManager
 import com.sergius.common.test.MainCoroutineExtension
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
@@ -14,7 +14,6 @@ import com.sergius.exam.fakes.ExamRepositoryFake
 import com.sergius.exam.truth.extension.ExamSubjectStatisticsUiSubject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
@@ -36,7 +35,7 @@ class ExamsBySubjectOverviewViewModelTest {
 
     private var examRepo: ExamRepository = ExamRepositoryFake()
     private var appSettings: AppSettings = AppSettingsFake()
-    private var adMobManager: IInterstitialAdManager = AdMobManagerFake()
+    private var adMobManager: IAdManager = AdMobManagerFake()
 
     private lateinit var viewmodel: ExamsBySubjectOverviewViewModel
 

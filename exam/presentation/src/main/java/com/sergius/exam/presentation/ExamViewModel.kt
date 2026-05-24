@@ -2,7 +2,8 @@ package com.sergius.exam.presentation
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
-import com.sergius.admob.data.IInterstitialAdManager
+import com.google.android.gms.ads.OnUserEarnedRewardListener
+import com.sergius.admob.data.IAdManager
 import com.sergius.admob.data.nextDelay
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
@@ -18,7 +19,7 @@ import kotlin.random.Random
 abstract class ExamViewModel(
     protected val examRepository: ExamRepository,
     protected val appSettings: AppSettings,
-    protected val adMobManager: IInterstitialAdManager,
+    protected val adMobManager: IAdManager,
     protected val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     protected val coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher)
 ) : ViewModel() {
@@ -30,22 +31,28 @@ abstract class ExamViewModel(
         }
     }
 
-    fun loadAndShowInterstitialAd(context: Context, interstitialAdId: String) {
+    fun loadAndShowAd(context: Context, adId: String) {
         coroutineScope.launch(dispatcher) {
             delay(Random.nextDelay())
-            adMobManager.showInterstitialAd(context, interstitialAdId = interstitialAdId)
+            if (!appSettings.isPremiumUser()) {
+                adMobManager.showAd(context, adId = adId)
+            }
         }
     }
 
     fun incrementAppEngagement() {
         coroutineScope.launch(dispatcher) {
-            appSettings.incrementAppEngagementScore()
+            if (!appSettings.isPremiumUser()) {
+                appSettings.incrementAppEngagementScore()
+            }
         }
     }
 
     fun incrementAdOpportunity() {
         coroutineScope.launch(dispatcher) {
-            appSettings.incrementAdOpportunityCount()
+            if (!appSettings.isPremiumUser()) {
+                appSettings.incrementAdOpportunityCount()
+            }
         }
     }
 }

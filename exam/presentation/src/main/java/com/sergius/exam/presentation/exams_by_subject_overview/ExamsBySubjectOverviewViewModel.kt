@@ -1,6 +1,6 @@
 package com.sergius.exam.presentation.exams_by_subject_overview
 
-import com.sergius.admob.data.IInterstitialAdManager
+import com.sergius.admob.data.IAdManager
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamCategory
@@ -30,7 +30,7 @@ import kotlin.time.TimeSource
 class ExamsBySubjectOverviewViewModel(
     examRepository: ExamRepository,
     appSettings: AppSettings,
-    adMobManager: IInterstitialAdManager,
+    adMobManager: IAdManager,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
     coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher),
 ) : ExamViewModel(
@@ -59,6 +59,7 @@ class ExamsBySubjectOverviewViewModel(
         _syncedQuestionsState
     ) { uiState, questionsAmountLocal ->
         val selectedCategory = appSettings.getSelectedCategory()
+        val isPremium = appSettings.isPremiumUser()
         val userId = appSettings.getCurrentUserId()
 
         val statistics = when (selectedCategory) {
@@ -114,7 +115,8 @@ class ExamsBySubjectOverviewViewModel(
                     )
                 }
                 .sortedBy { it.subjectWithStats.subject.order },
-            isLoading = questionsAmountLocal == 0
+            isLoading = questionsAmountLocal == 0,
+            isPremiumUser = isPremium
         )
     }
         .stateIn(

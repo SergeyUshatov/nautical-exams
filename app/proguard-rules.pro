@@ -23,7 +23,7 @@
 -keepattributes SourceFile,LineNumberTable        # Keep file names and line numbers.
 -keep public class * extends java.lang.Exception  # Optional: Keep custom exceptions.
 
--dontwarn com.sergius.admob.data.IInterstitialAdManager
+-dontwarn com.sergius.admob.data.interstitial.IInterstitialAdManager
 -dontwarn com.sergius.admob.data.di.AdmobDataModuleKt
 -dontwarn com.sergius.auth.data.di.AuthModuleKt
 -dontwarn com.sergius.auth.presentation.SignInScreenRootKt

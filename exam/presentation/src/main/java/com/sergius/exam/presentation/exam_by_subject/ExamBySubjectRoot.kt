@@ -32,6 +32,7 @@ import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.actions.ExamAction
 import com.sergius.exam.presentation.components.ExamContent
+import com.sergius.exam.presentation.components.LoadingScreen
 import com.sergius.exam.presentation.mappers.toQuestionOptionUiDto
 import com.sergius.exam.presentation.model.textValue
 import org.koin.androidx.compose.koinViewModel
@@ -43,63 +44,50 @@ fun ExamBySubjectRoot(
     onCompleteExamClick: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val questionNumbers = if (state.isLoading) {
-        CircularProgressIndicator(
-            modifier = Modifier.padding(16.dp),
-            color = MaterialTheme.colorScheme.secondary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant
-        )
-        emptyList()
+    if (state.isLoading) {
+        LoadingScreen()
     } else {
-        state.questionsNumbers
-    }
-
-    val currentQuestion = if (state.isLoading) {
-        CircularProgressIndicator()
-        QuestionUiDto(id = "", userId = "")
-    } else {
-        state.currentQuestion
-    }
-
-    val context = LocalActivity.current as Activity
-    val interstitialAdId = stringResource(R.string.interstitial_test_ad_id)
-    ExamBySubject(
-        subject = state.subject.title,
-        questionsNumbers = questionNumbers,
-        question = currentQuestion,
-        isLastQuestion = state.isLastQuestion(),
-        onAction = { action ->
-            when (action) {
-                ExamAction.OnQuestionOptionClick -> {
-                    viewModel.incrementAppEngagement()
-                    viewModel.incrementAdOpportunity()
-                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
-                    viewModel.saveAnswer(onError = {
-                        Toast.makeText(context, "Failed to save answer", Toast.LENGTH_SHORT).show()
-                    })
-                    if (viewModel.isSelectedOptionCorrect()) {
-                        viewModel.wait {
-                            viewModel.proceedToTheNextQuestion()
+        val context = LocalActivity.current as Activity
+        val adId = stringResource(R.string.rewarded_test_ad_id)
+        ExamBySubject(
+            subject = state.subject.title,
+            questionsNumbers = state.questionsNumbers,
+            question = state.currentQuestion,
+            isLastQuestion = state.isLastQuestion(),
+            showAds = !state.isPremiumUser,
+            onAction = { action ->
+                when (action) {
+                    ExamAction.OnQuestionOptionClick -> {
+                        viewModel.incrementAppEngagement()
+                        viewModel.incrementAdOpportunity()
+                        viewModel.loadAndShowAd(context = context, adId = adId)
+                        viewModel.saveAnswer(onError = {
+                            Toast.makeText(context, "Failed to save answer", Toast.LENGTH_SHORT).show()
+                        })
+                        if (viewModel.isSelectedOptionCorrect()) {
+                            viewModel.wait {
+                                viewModel.proceedToTheNextQuestion()
+                            }
                         }
                     }
-                }
 
-                ExamAction.OnNextQuestionClick -> {
-                    viewModel.incrementAppEngagement()
-                    viewModel.incrementAdOpportunity()
-                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
-                    viewModel.proceedToTheNextQuestion()
-                }
+                    ExamAction.OnNextQuestionClick -> {
+                        viewModel.incrementAppEngagement()
+                        viewModel.incrementAdOpportunity()
+                        viewModel.loadAndShowAd(context = context, adId = adId)
+                        viewModel.proceedToTheNextQuestion()
+                    }
 
-                ExamAction.OnCompleteExamClick -> {
-                    viewModel.incrementAppEngagement()
-                    viewModel.incrementAdOpportunity()
-                    viewModel.loadAndShowInterstitialAd(context = context, interstitialAdId = interstitialAdId)
-                    onCompleteExamClick()
+                    ExamAction.OnCompleteExamClick -> {
+                        viewModel.incrementAppEngagement()
+                        viewModel.incrementAdOpportunity()
+                        viewModel.loadAndShowAd(context = context, adId = adId)
+                        onCompleteExamClick()
+                    }
                 }
             }
-        }
-    )
+        )
+    }
 }
 
 @Composable
@@ -107,6 +95,7 @@ private fun ExamBySubject(
     subject: String,
     questionsNumbers: List<QuestionNumberUiDto>,
     question: QuestionUiDto,
+    showAds: Boolean,
     isLastQuestion: Boolean = false,
     onAction: (ExamAction) -> Unit
 ) {
@@ -129,8 +118,10 @@ private fun ExamBySubject(
                     .weight(1f),
             )
 
-            Spacer(modifier = Modifier.padding(vertical = 4.dp))
-            AdManagerBannerContainer(adUnitId = stringResource(R.string.banner_test_ad_id))
+            if (showAds) {
+                Spacer(modifier = Modifier.padding(vertical = 4.dp))
+                AdManagerBannerContainer(adUnitId = stringResource(R.string.banner_test_ad_id))
+            }
         }
     }
 }
@@ -172,6 +163,7 @@ private fun ExamRunPreview() {
             subject = ExamSubject.PER_NAVIGATION_THEORY.textValue(),
             questionsNumbers = questionNumbers,
             question = question,
+            showAds = false,
             onAction = {},
         )
     }

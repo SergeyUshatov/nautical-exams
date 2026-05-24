@@ -16,5 +16,6 @@ data class ExamBySubjectOverviewState(
                 selected = false
             )
         },
-    val subjectsStats: List<ExamSubjectStatisticsUi> = listOf()
+    val subjectsStats: List<ExamSubjectStatisticsUi> = listOf(),
+    val isPremiumUser: Boolean = false
 )

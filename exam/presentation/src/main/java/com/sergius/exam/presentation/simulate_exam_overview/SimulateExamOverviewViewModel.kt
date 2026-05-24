@@ -1,7 +1,6 @@
 package com.sergius.exam.presentation.simulate_exam_overview
 
-import androidx.lifecycle.viewModelScope
-import com.sergius.admob.data.IInterstitialAdManager
+import com.sergius.admob.data.IAdManager
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
 import com.sergius.core.domain.exam.ExamRepository
@@ -22,7 +21,7 @@ import kotlinx.coroutines.launch
 class SimulateExamOverviewViewModel(
     examRepository: ExamRepository,
     appSettings: AppSettings,
-    adMobManager: IInterstitialAdManager,
+    adMobManager: IAdManager,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
     coroutineScope: CoroutineScope = CloseableCoroutineScope(SupervisorJob() + dispatcher),
 ) : ExamViewModel(
@@ -36,6 +35,7 @@ class SimulateExamOverviewViewModel(
     val state = _state
         .onStart {
             val selectedCategory = appSettings.getSelectedCategory()
+            val isPremiumUser = appSettings.isPremiumUser()
             val history = examRepository.getExamsHistory(selectedCategory)
                 .map {
                     it.toExamHistoryUI().copy(
@@ -51,6 +51,7 @@ class SimulateExamOverviewViewModel(
                 it.copy(
                     examCategory = ExamCategoryUi(selectedCategory),
                     history = history,
+                    isPremiumUser = isPremiumUser,
                     isLoading = false
                 )
             }
