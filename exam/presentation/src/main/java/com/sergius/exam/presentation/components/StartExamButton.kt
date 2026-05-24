@@ -22,7 +22,10 @@ fun StartExamButton(
             .fillMaxWidth(),
         onClick = onClick
     ) {
-        Text(text = stringResource(R.string.start), color = MaterialTheme.colorScheme.primary)
+        Text(
+            text = stringResource(R.string.start),
+            color = MaterialTheme.colorScheme.secondary
+        )
     }
 
     Spacer(modifier = Modifier.padding(vertical = 16.dp))

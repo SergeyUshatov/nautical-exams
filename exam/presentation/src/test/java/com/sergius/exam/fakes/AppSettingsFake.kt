@@ -152,4 +152,12 @@ class AppSettingsFake: AppSettings {
     override suspend fun setSubscriptionEndDate(endDate: Long?) {
         TODO("Not yet implemented")
     }
+
+    override suspend fun setIsFreemium(isFreemium: Boolean) {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getIsFreemium(): Boolean {
+        TODO("Not yet implemented")
+    }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,11 +20,16 @@ fun ResetProgressSettingsItem(onClick: () -> Unit = {}) {
         onClick = onClick,
         content = {
             Row {
-                Icon(imageVector = ResetProgressIcon, contentDescription = stringResource(R.string.reset_progress))
+                Icon(
+                    imageVector = ResetProgressIcon,
+                    contentDescription = stringResource(R.string.reset_progress),
+                    tint = MaterialTheme.colorScheme.secondary
+                )
                 Spacer(modifier = Modifier.padding(horizontal = 8.dp))
                 Text(
                     text = stringResource(R.string.reset_progress),
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.secondary
                 )
             }
         }

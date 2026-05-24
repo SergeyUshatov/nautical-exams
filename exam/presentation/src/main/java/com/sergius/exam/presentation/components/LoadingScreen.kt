@@ -7,14 +7,18 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.sergius.core.presentation.designsystem.components.NauticalExamsLayout
 import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
+import com.sergius.core.presentation.designsystem.isLandscape
 
 @Composable
 fun LoadingScreen(
-    bottomBar: @Composable () -> Unit = {}
+    isLandscape: Boolean = isLandscape(),
+    navigationBar: @Composable () -> Unit = {},
 ) {
-    NauticalExamsScaffold(
-        bottomBar = bottomBar
+    NauticalExamsLayout(
+        navigationBar = navigationBar,
+        isLandscape = isLandscape
     ) { innerPadding ->
         Box(
             modifier = Modifier

@@ -2,7 +2,7 @@ package com.sergius.exam.presentation.model
 
 import androidx.compose.ui.graphics.vector.ImageVector
 
-data class BottomNavigationItemUI(
+data class NavigationItemUI(
     val title: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,

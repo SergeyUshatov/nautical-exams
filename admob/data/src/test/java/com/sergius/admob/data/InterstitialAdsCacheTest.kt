@@ -19,7 +19,7 @@ class InterstitialAdsCacheTest {
 
     @BeforeEach
     fun setUp() {
-        cache = InterstitialAdsCache(maxSize = maxSize, expirationTimeMillis = expirationTimeMillis)
+        cache = InterstitialAdsCache()
     }
 
     @Test
