@@ -5,17 +5,16 @@ import com.sergius.convention.ExtensionType
 import com.sergius.convention.configureBuildTypes
 import com.sergius.convention.configureKotlinAndroid
 import com.sergius.convention.libs
-import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.getByType
 
 class AndroidApplicationConventionPlugin: Plugin<Project> {
     override fun apply(target: Project) {
         target.run {
             pluginManager.run {
                 apply("com.android.application")
-                apply("org.jetbrains.kotlin.android")
             }
 
-            extensions.configure<ApplicationExtension> {
+            extensions.getByType<ApplicationExtension>().apply {
                 defaultConfig {
                     applicationId = libs.findVersion("projectApplicationId").get().toString()
                     targetSdk = libs.findVersion("projectTargetSdkVersion").get().toString().toInt()

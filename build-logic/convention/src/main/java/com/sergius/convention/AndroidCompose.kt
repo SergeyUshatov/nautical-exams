@@ -1,15 +1,18 @@
 package com.sergius.convention
 
+import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
 
 internal fun Project.configureAndroidCompose(
-    commonExtension: CommonExtension<*, *, *, *, *, *>
+    commonExtension: CommonExtension
 ) {
     commonExtension.run {
-        buildFeatures {
-            compose = true
+        when (this) {
+            is ApplicationExtension -> buildFeatures { compose = true }
+            is LibraryExtension -> buildFeatures { compose = true }
         }
 
         dependencies {
