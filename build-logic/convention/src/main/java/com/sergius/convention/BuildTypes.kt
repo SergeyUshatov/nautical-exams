@@ -10,12 +10,13 @@ import org.gradle.kotlin.dsl.configure
 import kotlin.run
 
 internal fun Project.configureBuildTypes(
-    commonExtension: CommonExtension<*, *, *, *, *, *>,
+    commonExtension: CommonExtension,
     extensionType: ExtensionType
 ) {
     commonExtension.run {
-        buildFeatures {
-            buildConfig = true
+        when (this) {
+            is ApplicationExtension -> buildFeatures { buildConfig = true }
+            is LibraryExtension -> buildFeatures { buildConfig = true }
         }
 
         val apiKey = gradleLocalProperties(rootDir, providers).getProperty("API_KEY")
@@ -43,35 +44,30 @@ internal fun Project.configureBuildTypes(
 
         when (extensionType) {
             ExtensionType.APPLICATION -> {
-                extensions.configure<ApplicationExtension> {
-                    buildTypes {
-                        debug {
-                            configureDebugBuildType(apiKey)
-                            configureDebugBuildType(props)
+                (this as ApplicationExtension).buildTypes {
+                    debug {
+                        configureDebugBuildType(apiKey)
+                        configureDebugBuildType(props)
 //                            enableAndroidTestCoverage = true
-                            enableUnitTestCoverage = true
-                        }
+                        enableUnitTestCoverage = true
+                    }
 
-                        release {
-                            configureReleaseBuildType(commonExtension, apiKey)
-                        }
+                    release {
+                        configureReleaseBuildType(commonExtension, apiKey)
                     }
                 }
-
             }
 
             ExtensionType.LIBRARY -> {
-                extensions.configure<LibraryExtension> {
-                    buildTypes {
-                        debug {
-                            configureDebugBuildType(apiKey)
-                            configureDebugBuildType(props)
-                        }
+                (this as LibraryExtension).buildTypes {
+                    debug {
+                        configureDebugBuildType(apiKey)
+                        configureDebugBuildType(props)
+                    }
 
-                        release {
-                            configureReleaseBuildType(commonExtension, apiKey)
-                            configureReleaseBuildType(props)
-                        }
+                    release {
+                        configureReleaseBuildType(commonExtension, apiKey)
+                        configureReleaseBuildType(props)
                     }
                 }
             }
@@ -108,7 +104,7 @@ private fun BuildType.configureReleaseBuildType(props: Map<String, Any>) {
 }
 
 private fun BuildType.configureReleaseBuildType(
-    commonExtension: CommonExtension<*, *, *, *, *, *>,
+    commonExtension: CommonExtension,
     apiKey: String
 ) {
     buildConfigField("String", "API_KEY", "\"$apiKey\"")
@@ -119,8 +115,16 @@ private fun BuildType.configureReleaseBuildType(
     }
 
     isMinifyEnabled = true
-    proguardFiles(
-        commonExtension.getDefaultProguardFile("proguard-android-optimize.txt"),
-        "proguard-rules.pro"
-    )
+    val defaultFile = "proguard-android-optimize.txt"
+    val defaultProguardFile = when (commonExtension) {
+        is ApplicationExtension -> commonExtension.getDefaultProguardFile(defaultFile)
+        is LibraryExtension -> commonExtension.getDefaultProguardFile(defaultFile)
+        else -> null
+    }
+    val files = "proguard-rules.pro"
+    if (defaultProguardFile != null) {
+        proguardFiles(defaultProguardFile, files)
+    } else {
+        proguardFiles(files)
+    }
 }
