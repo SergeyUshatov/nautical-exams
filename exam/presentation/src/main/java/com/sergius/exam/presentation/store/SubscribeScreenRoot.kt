@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,11 +50,14 @@ import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.NauticalExamsWhite
 import com.sergius.core.presentation.designsystem.SubscribeIcon
 import com.sergius.core.presentation.designsystem.TickIcon
-import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
+import com.sergius.core.presentation.designsystem.components.NauticalExamsLayout
+import com.sergius.core.presentation.designsystem.isLandscape
 import com.sergius.exam.presentation.R
-import com.sergius.exam.presentation.components.ExamsNavigationBar
+import com.sergius.exam.presentation.components.ExamsRailNavigationBar
+import com.sergius.exam.presentation.components.ExamsScaffoldNavigationBar
 import com.sergius.exam.presentation.components.LoadingScreen
 import org.koin.androidx.compose.koinViewModel
+import kotlin.collections.List
 
 @Composable
 fun SubscribeScreenRoot(
@@ -61,8 +65,12 @@ fun SubscribeScreenRoot(
     bottomBar: @Composable () -> Unit,
 ) {
     val activity = LocalActivity.current
+    val isLandscape = isLandscape()
     if (activity == null) {
-        LoadingScreen(bottomBar = bottomBar)
+        LoadingScreen(
+            navigationBar = bottomBar,
+            isLandscape = isLandscape
+        )
     } else {
         val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -71,7 +79,8 @@ fun SubscribeScreenRoot(
 
                 if (state.isPremiumUser) {
                     SubscribedScreen(
-                        bottomBar = bottomBar,
+                        navigationBar = bottomBar,
+                        isLandscape = isLandscape,
                         purchaseStartTime = state.purchaseStartTime,
                         purchaseEndTime = state.purchaseEndTime,
                     )
@@ -79,6 +88,7 @@ fun SubscribeScreenRoot(
                     SubscribeScreen(
                         bottomBar = bottomBar,
                         products = dataState.products,
+                        isLandscape = isLandscape,
                         onAction = { action ->
                             when (action) {
                                 is SubscribeScreenAction.OnSubscribeClick -> {
@@ -92,8 +102,9 @@ fun SubscribeScreenRoot(
 
             is SubscriptionsDataState.Error -> {
                 SubscribeScreenError(
-                    bottomBar = bottomBar,
+                    navigationBar = bottomBar,
                     message = dataState.message,
+                    isLandscape = isLandscape,
                     onAction = { action ->
                         when (action) {
                             SubscribeScreenAction.OnQuerySubscriptionsTryAgainClick -> {
@@ -105,7 +116,10 @@ fun SubscribeScreenRoot(
             }
 
             else -> {
-                LoadingScreen(bottomBar = bottomBar)
+                LoadingScreen(
+                    navigationBar = bottomBar,
+                    isLandscape = isLandscape
+                )
             }
         }
     }
@@ -115,10 +129,12 @@ fun SubscribeScreenRoot(
 private fun SubscribedScreen(
     purchaseStartTime: String?,
     purchaseEndTime: String?,
-    bottomBar: @Composable () -> Unit,
+    isLandscape: Boolean,
+    navigationBar: @Composable () -> Unit,
 ) {
-    NauticalExamsScaffold(
-        bottomBar = bottomBar
+    NauticalExamsLayout(
+        navigationBar = navigationBar,
+        isLandscape = isLandscape
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -126,49 +142,122 @@ private fun SubscribedScreen(
                 .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = stringResource(R.string.you_are_a_premium_user),
-                style = MaterialTheme.typography.headlineMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxWidth(),
-            )
-
-            Text(
-                text = stringResource(R.string.subscription_details),
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth(),
-            )
-
-            Spacer(Modifier.height(8.dp))
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth()
-                    .border(
-                        width = 1.dp,
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                NauticalExamsGoldDark,
-                                NauticalExamsGoldLight,
-                                NauticalExamsGoldMid
-                            )
-                        ),
-                        shape = RoundedCornerShape(16.dp)
-                    ),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.Start
-            ) {
-                SubscriptionDetailRow(itemKey = stringResource(R.string.purchase_date), value = purchaseStartTime)
-                SubscriptionDetailsHorizontalDivider()
-                SubscriptionDetailRow(itemKey = stringResource(R.string.subscription_ends), value = purchaseEndTime)
+            if (isLandscape) {
+                AlreadySubscribedContentLandscape(
+                    purchaseStartTime = purchaseStartTime,
+                    purchaseEndTime = purchaseEndTime
+                )
+            } else {
+                AlreadySubscribedContentPortrait(
+                    purchaseStartTime = purchaseStartTime,
+                    purchaseEndTime = purchaseEndTime
+                )
             }
         }
     }
+}
+
+@Composable
+fun AlreadySubscribedContentLandscape(
+    purchaseStartTime: String?,
+    purchaseEndTime: String?
+) {
+    Row(
+        modifier = Modifier
+            .padding(16.dp)
+            .fillMaxSize(),
+        horizontalArrangement = Arrangement.Start,
+        verticalAlignment = Alignment.Top
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.Top
+        ) {
+            AlreadySubscribedContentPortrait(
+                purchaseStartTime = purchaseStartTime,
+                purchaseEndTime = purchaseEndTime
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top
+        ) {
+
+        }
+    }
+}
+
+@Composable
+private fun AlreadySubscribedContentPortrait(
+    purchaseStartTime: String?,
+    purchaseEndTime: String?
+) {
+    AlreadyPremiumUserText()
+    SubscriptionDetailsText()
+
+    Spacer(Modifier.height(8.dp))
+    SubscriptionDetails(
+        purchaseStartTime = purchaseStartTime,
+        purchaseEndTime = purchaseEndTime
+    )
+}
+
+@Composable
+private fun SubscriptionDetails(purchaseStartTime: String?, purchaseEndTime: String?) {
+    Column(
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth()
+            .border(
+                width = 1.dp,
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        NauticalExamsGoldDark,
+                        NauticalExamsGoldLight,
+                        NauticalExamsGoldMid
+                    )
+                ),
+                shape = RoundedCornerShape(16.dp)
+            ),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.Start
+    ) {
+        SubscriptionDetailRow(itemKey = stringResource(R.string.purchase_date), value = purchaseStartTime)
+        SubscriptionDetailsHorizontalDivider()
+        SubscriptionDetailRow(itemKey = stringResource(R.string.subscription_ends), value = purchaseEndTime)
+    }
+}
+
+@Composable
+private fun SubscriptionDetailsText() {
+    Text(
+        text = stringResource(R.string.subscription_details),
+        style = MaterialTheme.typography.headlineSmall,
+        color = MaterialTheme.colorScheme.secondary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun AlreadyPremiumUserText() {
+    Text(
+        text = stringResource(R.string.you_are_a_premium_user),
+        style = MaterialTheme.typography.headlineMedium,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .padding(16.dp)
+            .fillMaxWidth(),
+    )
 }
 
 @Composable
@@ -187,6 +276,7 @@ private fun SubscriptionDetailRow(
         Text(
             text = itemKey,
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.secondary,
             textAlign = TextAlign.Start,
             modifier = Modifier
                 .padding(start = 16.dp)
@@ -198,6 +288,7 @@ private fun SubscriptionDetailRow(
         Text(
             text = value ?: stringResource(R.string.unknown),
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.secondary,
             textAlign = TextAlign.End,
             modifier = Modifier
                 .padding(end = 16.dp)
@@ -209,11 +300,13 @@ private fun SubscriptionDetailRow(
 @Composable
 private fun SubscribeScreen(
     products: List<ProductInfo>,
+    isLandscape: Boolean,
     onAction: (SubscribeScreenAction) -> Unit,
     bottomBar: @Composable () -> Unit,
 ) {
-    NauticalExamsScaffold(
-        bottomBar = bottomBar
+    NauticalExamsLayout(
+        navigationBar = bottomBar,
+        isLandscape = isLandscape
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -221,73 +314,162 @@ private fun SubscribeScreen(
                 .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = stringResource(R.string.you_are_not_a_premium_user),
-                style = MaterialTheme.typography.headlineMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .padding(
-                        horizontal = 16.dp,
-                        vertical = 16.dp
-                    )
-                    .fillMaxWidth(),
-            )
-
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.subscription_benefits),
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth(),
-            )
-
-            Spacer(Modifier.height(8.dp))
-            LazyColumn(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth()
-                    .border(
-                        width = 1.dp,
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                NauticalExamsGoldDark,
-                                NauticalExamsGoldLight,
-                                NauticalExamsGoldMid
-                            )
-                        ),
-                        shape = RoundedCornerShape(16.dp)
-                    ),
-                verticalArrangement = Arrangement.Top,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                val benefits = SubscriptionBenefit.benefits()
-                items(benefits) { benefit ->
-                    SubscriptionBenefit(benefit)
-                    if (benefit != benefits.last()) {
-                        SubscriptionDetailsHorizontalDivider()
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.Top
-            ) {
-                items(products, key = { it.id }) { productInfo ->
-                    SubscriptionCard(
-                        productInfo = productInfo,
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        onAction = { onAction(SubscribeScreenAction.OnSubscribeClick(productInfo)) },
-                    )
-                }
+            if (isLandscape) {
+                SubscribeContentLandscape(
+                    products = products,
+                    onAction = onAction
+                )
+            } else {
+                SubscribeContentPortrait(
+                    products = products,
+                    onAction = onAction
+                )
             }
         }
     }
+}
+
+@Composable
+fun SubscribeContentLandscape(
+    products: List<ProductInfo>,
+    onAction: (SubscribeScreenAction) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .padding(16.dp)
+            .fillMaxSize(),
+        horizontalArrangement = Arrangement.Start,
+        verticalAlignment = Alignment.Top
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top
+        ) {
+            NotYetSubscribedText()
+
+            Spacer(Modifier.height(16.dp))
+            SubscriptionBenefitsText()
+
+            Spacer(Modifier.height(8.dp))
+            BenefitsColumn()
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top
+        ) {
+            SubscriptionProducts(
+                products = products,
+                onAction = onAction
+            )
+        }
+    }
+}
+
+@Composable
+private fun SubscribeContentPortrait(
+    products: List<ProductInfo>,
+    onAction: (SubscribeScreenAction) -> Unit
+) {
+    NotYetSubscribedText()
+
+    Spacer(Modifier.height(16.dp))
+    SubscriptionBenefitsText()
+
+    Spacer(Modifier.height(8.dp))
+    BenefitsColumn()
+
+    Spacer(Modifier.height(16.dp))
+    SubscriptionProducts(
+        products = products,
+        onAction = onAction
+    )
+}
+
+@Composable
+private fun SubscriptionProducts(
+    products: List<ProductInfo>,
+    onAction: (SubscribeScreenAction) -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.Top
+    ) {
+        items(products, key = { it.id }) { productInfo ->
+            SubscriptionCard(
+                productInfo = productInfo,
+                modifier = Modifier
+                    .fillMaxWidth(),
+                onAction = { onAction(SubscribeScreenAction.OnSubscribeClick(productInfo)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun BenefitsColumn() {
+    LazyColumn(
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth()
+            .border(
+                width = 1.dp,
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        NauticalExamsGoldDark,
+                        NauticalExamsGoldLight,
+                        NauticalExamsGoldMid
+                    )
+                ),
+                shape = RoundedCornerShape(16.dp)
+            ),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        val benefits = SubscriptionBenefit.benefits()
+        items(benefits) { benefit ->
+            SubscriptionBenefit(benefit)
+            if (benefit != benefits.last()) {
+                SubscriptionDetailsHorizontalDivider()
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubscriptionBenefitsText() {
+    Text(
+        text = stringResource(R.string.subscription_benefits),
+        style = MaterialTheme.typography.headlineSmall,
+        textAlign = TextAlign.Center,
+        color = MaterialTheme.colorScheme.secondary,
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun NotYetSubscribedText() {
+    Text(
+        text = stringResource(R.string.you_are_not_a_premium_user),
+        style = MaterialTheme.typography.headlineMedium,
+        textAlign = TextAlign.Center,
+        color = MaterialTheme.colorScheme.secondary,
+        modifier = Modifier
+            .padding(
+                horizontal = 16.dp,
+                vertical = 16.dp
+            )
+            .fillMaxWidth(),
+    )
 }
 
 @Composable
@@ -313,6 +495,7 @@ private fun SubscriptionBenefit(description: String) {
         Text(
             text = description,
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier
                 .padding(horizontal = 8.dp, vertical = 4.dp)
                 .weight(3f),
@@ -456,12 +639,14 @@ private fun SubscribeCardContent(productInfo: ProductInfo) {
 @Composable
 private fun SubscribeScreenError(
     message: String,
+    isLandscape: Boolean,
     onAction: (SubscribeScreenAction) -> Unit,
-    bottomBar: @Composable () -> Unit,
+    navigationBar: @Composable () -> Unit,
 ) {
-    NauticalExamsScaffold(
+    NauticalExamsLayout(
         modifier = Modifier,
-        bottomBar = bottomBar
+        isLandscape = isLandscape,
+        navigationBar = navigationBar
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -488,12 +673,55 @@ private fun SubscribeScreenError(
     }
 }
 
+@Preview(
+    showBackground = true,
+    name = "Tablet Landscape",
+    device = Devices.PIXEL_TABLET
+)
+@Composable
+fun SubscribeScreenLandscapePreview() {
+    val selectedItemIndex = remember { mutableIntStateOf(3) }
+    val navigationBar: @Composable () -> Unit = {
+        ExamsRailNavigationBar(
+            selectedItemIndex = selectedItemIndex,
+            onAction = { }
+        )
+    }
+
+    val products = listOf(
+        ProductInfo(
+            id = "1",
+            name = "Pro 1 month",
+            title = "this is the title",
+            description = "Access to all features for 1 month",
+            price = "$35.99",
+            offerToken = "token"
+        ),
+        ProductInfo(
+            id = "2",
+            name = "Pro 3 month",
+            title = "this is the title",
+            description = "Access to all features for 3 month",
+            price = "$85.99",
+            offerToken = "token"
+        )
+    )
+    NauticalExamsTheme {
+        SubscribeScreen(
+            products = products,
+            onAction = { },
+            isLandscape = true,
+            bottomBar = navigationBar,
+        )
+    }
+}
+
 @Preview
 @Composable
 fun SubscribeScreenPreview() {
     val selectedItemIndex = remember { mutableIntStateOf(3) }
     val bottomBar: @Composable () -> Unit = {
-        ExamsNavigationBar(
+        ExamsScaffoldNavigationBar(
             selectedItemIndex = selectedItemIndex, onAction = { })
     }
 
@@ -519,7 +747,33 @@ fun SubscribeScreenPreview() {
         SubscribeScreen(
             products = products,
             onAction = { },
+            isLandscape = false,
             bottomBar = bottomBar,
+        )
+    }
+}
+
+@Preview(
+    showBackground = true,
+    name = "Tablet Landscape",
+    device = Devices.PIXEL_TABLET
+)
+@Composable
+fun SubscribedScreenLandscapePreview() {
+    val selectedItemIndex = remember { mutableIntStateOf(3) }
+    val navigationBar: @Composable () -> Unit = {
+        ExamsRailNavigationBar(
+            selectedItemIndex = selectedItemIndex,
+            onAction = { }
+        )
+    }
+
+    NauticalExamsTheme {
+        SubscribedScreen(
+            purchaseStartTime = "01.01.2026",
+            purchaseEndTime = "31.03.2026",
+            isLandscape = true,
+            navigationBar = navigationBar,
         )
     }
 }
@@ -528,8 +782,8 @@ fun SubscribeScreenPreview() {
 @Composable
 fun SubscribedScreenPreview() {
     val selectedItemIndex = remember { mutableIntStateOf(3) }
-    val bottomBar: @Composable () -> Unit = {
-        ExamsNavigationBar(
+    val navigationBar: @Composable () -> Unit = {
+        ExamsScaffoldNavigationBar(
             selectedItemIndex = selectedItemIndex, onAction = { })
     }
 
@@ -537,7 +791,33 @@ fun SubscribedScreenPreview() {
         SubscribedScreen(
             purchaseStartTime = "01.01.2026",
             purchaseEndTime = "31.03.2026",
-            bottomBar = bottomBar,
+            isLandscape = false,
+            navigationBar = navigationBar,
+        )
+    }
+}
+
+@Preview(
+    showBackground = true,
+    name = "Tablet Landscape",
+    device = Devices.PIXEL_TABLET
+)
+@Composable
+fun SubscribeScreenErrorLandscapePreview() {
+    val selectedItemIndex = remember { mutableIntStateOf(3) }
+    val navigationBar: @Composable () -> Unit = {
+        ExamsRailNavigationBar(
+            selectedItemIndex = selectedItemIndex,
+            onAction = { }
+        )
+    }
+
+    NauticalExamsTheme {
+        SubscribeScreenError(
+            message = "Failed to load subscriptions.",
+            onAction = { },
+            isLandscape = true,
+            navigationBar = navigationBar,
         )
     }
 }
@@ -547,7 +827,7 @@ fun SubscribedScreenPreview() {
 fun SubscribeScreenErrorPreview() {
     val selectedItemIndex = remember { mutableIntStateOf(3) }
     val bottomBar: @Composable () -> Unit = {
-        ExamsNavigationBar(
+        ExamsScaffoldNavigationBar(
             selectedItemIndex = selectedItemIndex, onAction = { })
     }
 
@@ -555,21 +835,52 @@ fun SubscribeScreenErrorPreview() {
         SubscribeScreenError(
             message = "Failed to load subscriptions.",
             onAction = { },
-            bottomBar = bottomBar,
+            isLandscape = false,
+            navigationBar = bottomBar,
         )
     }
 }
 
-@Preview
+@Preview(
+    showBackground = true,
+    name = "Tablet Landscape",
+    device = Devices.PIXEL_TABLET
+)
+@Composable
+fun LoadingScreenLandscapePreview() {
+    val selectedItemIndex = remember { mutableIntStateOf(3) }
+    val navigationBar: @Composable () -> Unit = {
+        ExamsRailNavigationBar(
+            selectedItemIndex = selectedItemIndex,
+            onAction = { }
+        )
+    }
+
+    NauticalExamsTheme {
+        LoadingScreen(
+            navigationBar = navigationBar,
+            isLandscape = true
+        )
+    }
+}
+
+@Preview(
+    showBackground = true,
+    name = "Phone Portrait",
+    device = Devices.PIXEL_9_PRO
+)
 @Composable
 fun LoadingScreenPreview() {
     val selectedItemIndex = remember { mutableIntStateOf(3) }
     val bottomBar: @Composable () -> Unit = {
-        ExamsNavigationBar(
+        ExamsScaffoldNavigationBar(
             selectedItemIndex = selectedItemIndex, onAction = { })
     }
 
     NauticalExamsTheme {
-        LoadingScreen(bottomBar = bottomBar)
+        LoadingScreen(
+            navigationBar = bottomBar,
+            isLandscape = false
+        )
     }
 }

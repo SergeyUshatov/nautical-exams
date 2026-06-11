@@ -14,8 +14,9 @@ class AndroidApplicationJacocoConventionPlugin: Plugin<Project> {
             val androidExtension = extensions.getByType<ApplicationExtension>()
 
             androidExtension.buildTypes.configureEach {
-                enableAndroidTestCoverage = true
-                enableUnitTestCoverage = true
+                val isDebug = name == "debug"
+                enableAndroidTestCoverage = isDebug
+                enableUnitTestCoverage = isDebug
             }
 
             configureJacoco(extensions.getByType<ApplicationAndroidComponentsExtension>())

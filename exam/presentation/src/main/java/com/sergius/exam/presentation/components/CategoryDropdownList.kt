@@ -36,7 +36,11 @@ fun CategoryDropdownListSettingsItem(
         onClick = { showDropdown = true },
         content = {
             Column {
-                Text(text = stringResource(R.string.selected_category), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = stringResource(R.string.selected_category),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.secondary
+                )
                 DropdownList(
                     items = itemList,
                     showDropdown = showDropdown,

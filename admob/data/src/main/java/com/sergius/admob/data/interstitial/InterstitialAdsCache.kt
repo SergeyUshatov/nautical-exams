@@ -6,7 +6,7 @@ import timber.log.Timber
 import java.util.LinkedList
 
 class InterstitialAdsCache: AdCache<InterstitialAd> {
-    private val maxSize: Int = 4
+    val maxSize: Int = 4
     private val expirationTimeMillis: Long = 600000L
     private val cache = LinkedList<Pair<InterstitialAd, Long>>()
 

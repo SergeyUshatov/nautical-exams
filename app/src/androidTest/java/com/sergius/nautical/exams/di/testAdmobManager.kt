@@ -18,6 +18,6 @@ val testAdmobDataModule = module {
     singleOf(::InterstitialFullScreenContentCallback).bind<FullScreenContentCallback>()
 
     single {
-        InterstitialAdsCache(maxSize = 4, expirationTimeMillis = 10000L)
+        InterstitialAdsCache()
     }
 }

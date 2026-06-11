@@ -12,12 +12,12 @@ import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 fun NauticalExamsScaffold(
     modifier: Modifier = Modifier,
     withGradient: Boolean = true,
-    bottomBar: @Composable () -> Unit = {},
+    navigationBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
     Scaffold(
-        bottomBar = bottomBar,
+        bottomBar = navigationBar,
         floatingActionButton = floatingActionButton,
         floatingActionButtonPosition = FabPosition.Center,
         modifier = modifier

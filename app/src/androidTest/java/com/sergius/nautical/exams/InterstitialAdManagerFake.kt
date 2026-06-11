@@ -1,6 +1,7 @@
 package com.sergius.nautical.exams
 
 import android.content.Context
+import com.google.android.gms.ads.OnUserEarnedRewardListener
 import com.sergius.admob.data.IAdManager
 
 class InterstitialAdManagerFake: IAdManager {
@@ -19,5 +20,13 @@ class InterstitialAdManagerFake: IAdManager {
 
     override fun initialize(context: Context, adId: String) {
         // doNothing()
+    }
+
+    override fun clearListener() {
+        TODO("Not yet implemented")
+    }
+
+    override fun setListener(listener: OnUserEarnedRewardListener) {
+        TODO("Not yet implemented")
     }
 }

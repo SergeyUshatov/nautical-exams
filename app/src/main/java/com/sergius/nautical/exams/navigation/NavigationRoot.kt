@@ -11,6 +11,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.sergius.auth.presentation.SignInScreenRoot
+import com.sergius.core.presentation.designsystem.isLandscape
+
 import com.sergius.exam.presentation.document.DocumentScreenRoot
 import com.sergius.exam.presentation.exam_by_subject.ExamBySubjectRoot
 import com.sergius.exam.presentation.exam_result.ExamResultRoot
@@ -19,7 +21,8 @@ import com.sergius.exam.presentation.settings.SettingOverviewRoot
 import com.sergius.exam.presentation.simulate_exam.SimulateExamRoot
 import com.sergius.exam.presentation.simulate_exam_overview.SimulateExamOverviewRoot
 import com.sergius.exam.presentation.store.SubscribeScreenRoot
-import com.sergius.nautical.exams.getBottomBar
+import com.sergius.nautical.exams.getNavigationBar
+import com.sergius.nautical.exams.getNavigationRail
 
 @Composable
 fun NavigationRoot(
@@ -28,7 +31,11 @@ fun NavigationRoot(
     val initialNavKey = if (isLoggedIn) ExamBySubjectOverviewNavKey else AuthorizeNavKey
     val backStack = rememberNavBackStack(initialNavKey)
     val selectedItemIndex = remember { mutableIntStateOf(0) }
-    val bottomBar = getBottomBar(backStack = backStack, selectedItemIndex = selectedItemIndex)
+    val navigationBar = if (isLandscape()) {
+        getNavigationRail(backStack = backStack, selectedItemIndex = selectedItemIndex)
+    } else {
+        getNavigationBar(backStack = backStack, selectedItemIndex = selectedItemIndex)
+    }
     val context = LocalContext.current
     NavDisplay(
         backStack = backStack,
@@ -52,7 +59,7 @@ fun NavigationRoot(
                 is ExamBySubjectOverviewNavKey -> {
                     NavEntry(key = key) {
                         ExamBySubjectOverviewRoot(
-                            bottomBar = bottomBar,
+                            navigationBar = navigationBar,
                             onSubjectClick = {
                                 backStack.add(ExamBySubjectNavKey)
                             },
@@ -72,7 +79,7 @@ fun NavigationRoot(
                 is SimulateExamOverviewNavKey -> {
                     NavEntry(key = key) {
                         SimulateExamOverviewRoot(
-                            bottomBar = bottomBar,
+                            navigationBar = navigationBar,
                             onStartClick = {
                                 backStack.removeAll { it is SimulateExamNavKey }
                                 backStack.add(SimulateExamNavKey)
@@ -100,6 +107,7 @@ fun NavigationRoot(
                 is ExamResultNavKey -> {
                     NavEntry(key = key) {
                         ExamResultRoot(
+                            navigationBar = navigationBar,
                             onBackClick = {
                                 backStack.removeAll { it is SimulateExamOverviewNavKey || it is ExamResultNavKey }
                                 backStack.add(SimulateExamOverviewNavKey)
@@ -111,7 +119,7 @@ fun NavigationRoot(
                 is SettingsOverviewNavKey -> {
                     NavEntry(key = key) {
                         SettingOverviewRoot(
-                            bottomBar = bottomBar,
+                            bottomBar = navigationBar,
                             onSubscribeClick = {
                                 backStack.clear()
                                 backStack.add(SubscribeNavKey)
@@ -153,7 +161,7 @@ fun NavigationRoot(
                 is SubscribeNavKey -> {
                     NavEntry(key = key) {
                         SubscribeScreenRoot(
-                            bottomBar = bottomBar
+                            bottomBar = navigationBar
                         )
                     }
                 }

@@ -1,5 +1,6 @@
 package com.sergius.nautical.exams
 
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
+import com.sergius.core.presentation.designsystem.ScreenType
 import com.sergius.nautical.exams.navigation.NavigationRoot
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -23,6 +25,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             NauticalExamsTheme {
+                requestedOrientation = when (ScreenType.getScreenType(this)) {
+                    ScreenType.PHONE -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                    else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                }
+
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 Surface(
                     modifier = Modifier.fillMaxSize(),

@@ -3,7 +3,7 @@ package com.sergius.exam.presentation.settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,12 +26,14 @@ import com.sergius.admob.presentation.AdManagerBannerContainer
 import com.sergius.core.domain.document.DocumentType
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
-import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
+import com.sergius.core.presentation.designsystem.components.NauticalExamsLayout
+import com.sergius.core.presentation.designsystem.isLandscape
 import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.components.AboutSettingsItem
 import com.sergius.exam.presentation.components.CategoryDropdownListSettingsItem
 import com.sergius.exam.presentation.components.DeleteAccountSettingsItem
-import com.sergius.exam.presentation.components.ExamsNavigationBar
+import com.sergius.exam.presentation.components.ExamsRailNavigationBar
+import com.sergius.exam.presentation.components.ExamsScaffoldNavigationBar
 import com.sergius.exam.presentation.components.PrivacyPolicySettingsItem
 import com.sergius.exam.presentation.components.ResetProgressSettingsItem
 import com.sergius.exam.presentation.components.SignOutSettingsItem
@@ -61,13 +64,15 @@ fun SettingOverviewRoot(
     SettingOverview(
         selectedCategory = selectedCategory,
         appVersion = viewmodel.getAppVersion(context),
-        bottomBar = bottomBar,
+        navigationBar = bottomBar,
         showAds = !state.isPremiumUser,
+        isLandscape = isLandscape(),
         onAction = { action ->
             when (action) {
                 SettingOverviewAction.OnSubscribeClick -> {
                     onSubscribeClick()
                 }
+
                 SettingOverviewAction.OnSyncQuestionsClick -> {
                     viewmodel.syncQuestions()
                 }
@@ -115,12 +120,14 @@ fun SettingOverviewRoot(
 private fun SettingOverview(
     selectedCategory: ExamCategory,
     appVersion: String,
+    isLandscape: Boolean,
     showAds: Boolean,
-    bottomBar: @Composable () -> Unit,
+    navigationBar: @Composable () -> Unit,
     onAction: (SettingOverviewAction) -> Unit,
 ) {
-    NauticalExamsScaffold(
-        bottomBar = bottomBar
+    NauticalExamsLayout(
+        navigationBar = navigationBar,
+        isLandscape = isLandscape,
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -129,11 +136,29 @@ private fun SettingOverview(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            ScreenContent(
-                onAction = onAction,
-                selectedCategory = selectedCategory,
-                appVersion = appVersion
-            )
+            if (isLandscape) {
+                ScreenContentLandscape(
+                    onAction = onAction,
+                    selectedCategory = selectedCategory,
+                    appVersion = appVersion,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .verticalScroll(rememberScrollState())
+                        .weight(1f)
+                )
+            } else {
+                ScreenContent(
+                    onAction = onAction,
+                    selectedCategory = selectedCategory,
+                    appVersion = appVersion,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .verticalScroll(rememberScrollState())
+                        .weight(1f)
+                )
+            }
 
             if (showAds) {
                 Spacer(modifier = Modifier.padding(vertical = 4.dp))
@@ -144,17 +169,58 @@ private fun SettingOverview(
 }
 
 @Composable
-private fun ColumnScope.ScreenContent(
+fun ScreenContentLandscape(
     onAction: (SettingOverviewAction) -> Unit,
     selectedCategory: ExamCategory,
-    appVersion: String
+    appVersion: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.Start,
+        verticalAlignment = Alignment.Top
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .weight(1f),
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.Top
+        ) {
+            SubscribeSettingsItem(onClick = { onAction(SettingOverviewAction.OnSubscribeClick) })
+            SyncQuestionSettingsItem(onClick = { onAction(SettingOverviewAction.OnSyncQuestionsClick) })
+            ResetProgressSettingsItem(onClick = { onAction(SettingOverviewAction.OnResetProgress) })
+            CategoryDropdownListSettingsItem(
+                initialValue = selectedCategory,
+                onItemSelected = { value -> onAction(SettingOverviewAction.OnCategorySelected(value)) })
+            TermsAndConditionsSettingsItem(onClick = { onAction(SettingOverviewAction.OnTermsAndConditionsClick) })
+            PrivacyPolicySettingsItem(onClick = { onAction(SettingOverviewAction.OnPrivacyPolicyClick) })
+            AboutSettingsItem(version = appVersion)
+            DeleteAccountSettingsItem(onClick = {
+                onAction(SettingOverviewAction.OnDeleteAccount)
+            })
+            SignOutSettingsItem(onClick = { onAction(SettingOverviewAction.OnSignOut) })
+        }
+
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .weight(1f),
+        ) {}
+    }
+}
+
+@Composable
+private fun ScreenContent(
+    onAction: (SettingOverviewAction) -> Unit,
+    selectedCategory: ExamCategory,
+    appVersion: String,
+    modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState())
-            .weight(1f),
+        modifier = modifier,
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.Top
     ) {
@@ -174,17 +240,52 @@ private fun ColumnScope.ScreenContent(
     }
 }
 
-@Preview
+@Preview(
+    name = "Tablet Landscape",
+    device = Devices.PIXEL_TABLET
+)
+@Composable
+private fun SettingOverviewLandscapePreview() {
+    val selectedItemIndex = remember { mutableIntStateOf(3) }
+    val navigationBar: @Composable () -> Unit = {
+        ExamsRailNavigationBar(
+            selectedItemIndex = selectedItemIndex,
+            onAction = { }
+        )
+    }
+
+    NauticalExamsTheme {
+        SettingOverview(
+            selectedCategory = ExamCategory.PER,
+            navigationBar = navigationBar,
+            appVersion = "1.0.0-test",
+            onAction = {},
+            isLandscape = true,
+            showAds = false
+        )
+    }
+}
+
+@Preview(
+    name = "Phone Portrait",
+    device = Devices.PIXEL_9_PRO
+)
 @Composable
 private fun SettingOverviewPreview() {
     val selectedItemIndex = remember { mutableIntStateOf(3) }
     val bottomBar: @Composable () -> Unit = {
-        ExamsNavigationBar(
+        ExamsScaffoldNavigationBar(
             selectedItemIndex = selectedItemIndex, onAction = { })
     }
 
     NauticalExamsTheme {
         SettingOverview(
-            selectedCategory = ExamCategory.PER, bottomBar = bottomBar, appVersion = "1.0.0-test", onAction = {}, showAds = false)
+            selectedCategory = ExamCategory.PER,
+            navigationBar = bottomBar,
+            appVersion = "1.0.0-test",
+            onAction = {},
+            isLandscape = false,
+            showAds = false
+        )
     }
 }

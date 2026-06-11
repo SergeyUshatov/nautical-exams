@@ -6,13 +6,11 @@ import androidx.activity.compose.LocalActivity
 import androidx.annotation.RequiresPermission
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,8 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergius.admob.presentation.AdManagerBannerContainer
@@ -33,14 +31,16 @@ import com.sergius.core.domain.exam.ExamCategorySubjects
 import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
-import com.sergius.core.presentation.designsystem.components.NauticalExamsScaffold
+import com.sergius.core.presentation.designsystem.components.NauticalExamsLayout
+import com.sergius.core.presentation.designsystem.isLandscape
 import com.sergius.exam.domain.ExamCategoryUi
 import com.sergius.exam.domain.ExamSubModeUi
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
 import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.components.CategorySubjectsStatistics
 import com.sergius.exam.presentation.components.CategoryTitle
-import com.sergius.exam.presentation.components.ExamsNavigationBar
+import com.sergius.exam.presentation.components.ExamsRailNavigationBar
+import com.sergius.exam.presentation.components.ExamsScaffoldNavigationBar
 import com.sergius.exam.presentation.components.LoadingScreen
 import com.sergius.exam.presentation.components.SelectSubjectText
 import com.sergius.exam.presentation.components.SubModeDropdownList
@@ -49,22 +49,23 @@ import org.koin.androidx.compose.koinViewModel
 @RequiresPermission(Manifest.permission.INTERNET)
 @Composable
 fun ExamBySubjectOverviewRoot(
-    bottomBar: @Composable (() -> Unit),
+    navigationBar: @Composable (() -> Unit),
     onSubjectClick: () -> Unit,
     viewModel: ExamsBySubjectOverviewViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (state.isLoading) {
-        LoadingScreen(bottomBar = bottomBar)
+        LoadingScreen(navigationBar = navigationBar)
     } else {
         val context = LocalActivity.current as Activity
         val adId = stringResource(R.string.rewarded_test_ad_id)
         ExamBySubjectOverview(
-            bottomBar = bottomBar,
+            navigationBar = navigationBar,
             subjectsWithStats = state.subjectsStats,
             category = state.categoryUi,
             subModes = state.subModes,
             showAds = !state.isPremiumUser,
+            isLandscape = isLandscape(),
             onAction = { action ->
                 when (action) {
                     ExamBySubjectOverviewAction.OnSubjectClick -> {
@@ -83,18 +84,20 @@ fun ExamBySubjectOverviewRoot(
 
 @Composable
 private fun ExamBySubjectOverview(
-    bottomBar: @Composable () -> Unit,
+    navigationBar: @Composable () -> Unit,
     subjectsWithStats: List<ExamSubjectStatisticsUi>,
     category: ExamCategoryUi,
     subModes: List<ExamSubModeUi>,
     showAds: Boolean,
+    isLandscape: Boolean,
     onAction: (ExamBySubjectOverviewAction) -> Unit,
 ) {
-    NauticalExamsScaffold(
-        bottomBar = bottomBar
+    NauticalExamsLayout(
+        modifier = Modifier,
+        isLandscape = isLandscape,
+        navigationBar = navigationBar,
     ) { innerPadding ->
         val horizontalPadding = 8.dp
-        Spacer(modifier = Modifier.padding(vertical = horizontalPadding))
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -102,7 +105,26 @@ private fun ExamBySubjectOverview(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            ScreenContent(category, horizontalPadding, subModes, subjectsWithStats, onAction)
+            Spacer(modifier = Modifier.padding(vertical = horizontalPadding))
+            if (isLandscape) {
+                ContentLandscape(
+                    category = category,
+                    subModes = subModes,
+                    subjectsWithStats = subjectsWithStats,
+                    onAction = onAction,
+                    modifier = Modifier
+                        .weight(1f)
+                )
+            } else {
+                PortraitContent(
+                    category = category,
+                    subModes = subModes,
+                    subjectsWithStats = subjectsWithStats,
+                    onAction = onAction,
+                    modifier = Modifier
+                        .weight(1f)
+                )
+            }
 
             if (showAds) {
                 Spacer(modifier = Modifier.padding(vertical = 4.dp))
@@ -113,19 +135,74 @@ private fun ExamBySubjectOverview(
 }
 
 @Composable
-private fun ColumnScope.ScreenContent(
+private fun ContentLandscape(
     category: ExamCategoryUi,
-    horizontalPadding: Dp,
     subModes: List<ExamSubModeUi>,
     subjectsWithStats: List<ExamSubjectStatisticsUi>,
+    modifier: Modifier = Modifier,
     onAction: (ExamBySubjectOverviewAction) -> Unit
 ) {
+    val horizontalPadding = 8.dp
+    Row(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(vertical = 16.dp),
+        horizontalArrangement = Arrangement.Start,
+        verticalAlignment = Alignment.Top
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .weight(1f),
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.Top
+        ) {
+            CategoryTitle(
+                text = category.category.name,
+                modifier = Modifier.padding(horizontal = horizontalPadding)
+            )
+
+            SubModeDropdownList(
+                modes = subModes,
+                modifier = Modifier.padding(horizontal = horizontalPadding)
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(3f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top
+        ) {
+            SelectSubjectText(
+                modifier = Modifier
+                    .padding(horizontal = horizontalPadding)
+            )
+
+            CategorySubjectsStatistics(
+                subjects = subjectsWithStats,
+                onAction = onAction,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalPadding)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PortraitContent(
+    category: ExamCategoryUi,
+    subModes: List<ExamSubModeUi>,
+    subjectsWithStats: List<ExamSubjectStatisticsUi>,
+    modifier: Modifier = Modifier,
+    onAction: (ExamBySubjectOverviewAction) -> Unit
+) {
+    val horizontalPadding = 8.dp
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .weight(1f)
-            .verticalScroll(rememberScrollState()),
+            .padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
@@ -141,7 +218,9 @@ private fun ColumnScope.ScreenContent(
 
         if (subjectsWithStats.isEmpty()) {
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -154,8 +233,7 @@ private fun ColumnScope.ScreenContent(
                 CircularProgressIndicator(
                     strokeWidth = 8.dp,
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(64.dp)
+                        .padding(32.dp)
                 )
             }
         } else {
@@ -163,14 +241,16 @@ private fun ColumnScope.ScreenContent(
 
             CategorySubjectsStatistics(
                 subjects = subjectsWithStats,
-                onAction = onAction,
-                modifier = Modifier.weight(1f)
+                onAction = onAction
             )
         }
     }
 }
 
-@Preview
+@Preview(
+    name = "Phone Portrait",
+    device = Devices.PIXEL_9_PRO
+)
 @Composable
 private fun RunOverviewScreenPreview() {
     val category = ExamCategoryUi(category = ExamCategory.PER)
@@ -199,7 +279,7 @@ private fun RunOverviewScreenPreview() {
 
     val selectedItemIndex = remember { mutableIntStateOf(1) }
     val bottomBar: @Composable () -> Unit = {
-        ExamsNavigationBar(
+        ExamsScaffoldNavigationBar(
             selectedItemIndex = selectedItemIndex,
             onAction = { }
         )
@@ -207,11 +287,63 @@ private fun RunOverviewScreenPreview() {
 
     NauticalExamsTheme {
         ExamBySubjectOverview(
-            bottomBar = bottomBar,
+            navigationBar = bottomBar,
             subjectsWithStats = subjects,
             category = category,
             subModes = subModes,
             showAds = false,
+            isLandscape = false,
+            onAction = {}
+        )
+    }
+}
+
+@Preview(
+    name = "Tablet Landscape",
+    device = Devices.PIXEL_TABLET
+)
+@Composable
+private fun RunOverviewScreenLandscapePreview() {
+    val category = ExamCategoryUi(category = ExamCategory.PER)
+
+    val subjects = ExamCategorySubjects.PER.subjects.map {
+        ExamSubjectStatisticsUi(
+            subjectWithStats = SubjectWithStatistics(
+                id = "1",
+                subject = it,
+                totalQuestions = 10,
+                correctAnswers = 5,
+                incorrectAnswers = 5,
+                unansweredQuestions = 5
+            ),
+            onClick = { }
+        )
+    }
+
+    val subModes = ExamSubMode.entries.map {
+        ExamSubModeUi(
+            mode = it,
+            selected = it == ExamSubMode.ALL_QUESTIONS,
+            onClick = { }
+        )
+    }
+
+    val selectedItemIndex = remember { mutableIntStateOf(1) }
+    val navigationBar: @Composable () -> Unit = {
+        ExamsRailNavigationBar(
+            selectedItemIndex = selectedItemIndex,
+            onAction = { }
+        )
+    }
+
+    NauticalExamsTheme {
+        ExamBySubjectOverview(
+            navigationBar = navigationBar,
+            subjectsWithStats = subjects,
+            category = category,
+            subModes = subModes,
+            showAds = false,
+            isLandscape = true,
             onAction = {}
         )
     }

@@ -59,7 +59,10 @@ fun DropdownList(
             Box(
                 contentAlignment = Alignment.CenterStart
             ) {
-                Text(text = items[selectedIndex].text)
+                Text(
+                    text = items[selectedIndex].text,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
             }
 
             // dropdown list

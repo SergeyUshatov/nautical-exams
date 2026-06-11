@@ -2,6 +2,7 @@ package com.sergius.core.presentation.designsystem.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -9,9 +10,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ExamTitle(title: String, modifier: Modifier = Modifier) {
+fun ExamTitle(
+    title: String,
+    modifier: Modifier = Modifier
+) {
     Text(
         text = title,
+        color = MaterialTheme.colorScheme.secondary,
         modifier = modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp, start = 8.dp, end = 8.dp),
