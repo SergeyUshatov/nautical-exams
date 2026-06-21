@@ -51,6 +51,11 @@ fun NauticalExamsNavigationRail(
                     .fillMaxHeight()
             ) {
                 navigationBar()
+            }
+            Box(modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+            ) {
                 Spacer(Modifier.width(8.dp))
                 content(PaddingValues())
             }

@@ -73,7 +73,6 @@ dependencies {
     implementation(projects.exam.presentation)
     implementation(projects.exam.domain)
     implementation(projects.exam.data)
-    implementation(projects.exam.network)
     implementation(projects.firestore.data)
     implementation(projects.admob.data)
     implementation(projects.admob.presentation)

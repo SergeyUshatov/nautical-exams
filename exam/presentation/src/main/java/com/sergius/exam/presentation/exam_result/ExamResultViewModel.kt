@@ -10,10 +10,12 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlin.time.Duration.Companion.milliseconds
 
 class ExamResultViewModel(
     examRepository: ExamRepository,
@@ -44,7 +46,7 @@ class ExamResultViewModel(
         }
         .stateIn(
             scope = coroutineScope,
-            started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000),
+            started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(),
             initialValue = ExamResultState(isLoading = true)
         )
 }
