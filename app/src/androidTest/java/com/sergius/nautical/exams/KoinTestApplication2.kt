@@ -38,7 +38,6 @@ class KoinTestApplication2 : Application() {
                 signInModule,
                 coreDataModule,
                 databaseModule,
-                networkModule,
                 examsBySubjectOverviewModule,
                 examBySubjectModule,
                 simulateExamOverviewModule,

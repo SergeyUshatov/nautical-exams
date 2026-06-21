@@ -6,7 +6,6 @@ import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.LibraryExtension
 import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
 import org.gradle.api.Project
-import org.gradle.kotlin.dsl.configure
 import kotlin.run
 
 internal fun Project.configureBuildTypes(
@@ -19,7 +18,6 @@ internal fun Project.configureBuildTypes(
             is LibraryExtension -> buildFeatures { buildConfig = true }
         }
 
-        val apiKey = gradleLocalProperties(rootDir, providers).getProperty("API_KEY")
         val baseUrl = gradleLocalProperties(rootDir, providers).getProperty("BASE_URL")
         val useEmulator = gradleLocalProperties(rootDir, providers).getProperty("USE_EMULATOR")
         val authEmulatorHost = gradleLocalProperties(rootDir, providers).getProperty("AUTH_EMULATOR_HOST")
@@ -46,14 +44,13 @@ internal fun Project.configureBuildTypes(
             ExtensionType.APPLICATION -> {
                 (this as ApplicationExtension).buildTypes {
                     debug {
-                        configureDebugBuildType(apiKey)
                         configureDebugBuildType(props)
 //                            enableAndroidTestCoverage = true
                         enableUnitTestCoverage = true
                     }
 
                     release {
-                        configureReleaseBuildType(commonExtension, apiKey)
+                        configureReleaseBuildType(commonExtension)
                     }
                 }
             }
@@ -61,12 +58,11 @@ internal fun Project.configureBuildTypes(
             ExtensionType.LIBRARY -> {
                 (this as LibraryExtension).buildTypes {
                     debug {
-                        configureDebugBuildType(apiKey)
                         configureDebugBuildType(props)
                     }
 
                     release {
-                        configureReleaseBuildType(commonExtension, apiKey)
+                        configureReleaseBuildType(commonExtension)
                         configureReleaseBuildType(props)
                     }
                 }
@@ -87,11 +83,6 @@ private fun BuildType.configureDebugBuildType(props: Map<String, Any>) {
     buildConfigField("Integer", "AD_OPPORTUNITY_THRESHOLD", "${props["adOpportunityThreshold"]}")
 }
 
-private fun BuildType.configureDebugBuildType(apiKey: String) {
-    buildConfigField("String", "API_KEY", "\"$apiKey\"")
-    buildConfigField("String", "BASE_URL", "\"http://192.168.5.45:8080\"")
-}
-
 private fun BuildType.configureReleaseBuildType(props: Map<String, Any>) {
     buildConfigField("Boolean", "USE_EMULATOR", "false")
     buildConfigField("String", "AUTH_EMULATOR_HOST", "\"http://localhost\"")
@@ -103,13 +94,7 @@ private fun BuildType.configureReleaseBuildType(props: Map<String, Any>) {
     buildConfigField("Integer", "AD_OPPORTUNITY_THRESHOLD", "${props["adOpportunityThreshold"]}")
 }
 
-private fun BuildType.configureReleaseBuildType(
-    commonExtension: CommonExtension,
-    apiKey: String
-) {
-    buildConfigField("String", "API_KEY", "\"$apiKey\"")
-    buildConfigField("String", "BASE_URL", "\"http://192.168.5.45:8080\"")
-
+private fun BuildType.configureReleaseBuildType(commonExtension: CommonExtension) {
     ndk {
         debugSymbolLevel = "FULL"
     }
