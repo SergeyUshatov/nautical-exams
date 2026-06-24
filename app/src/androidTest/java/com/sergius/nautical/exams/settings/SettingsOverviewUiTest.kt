@@ -81,8 +81,7 @@ class SettingsOverviewUiTest: UiTestBase() {
 
         val subject = ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE
         waiUntilQuestionsSynced(
-            dataSource = localDataSource,
-            subject = subject
+            dataSource = localDataSource
         )
 
         val userId = appSettings.getCurrentUserId()

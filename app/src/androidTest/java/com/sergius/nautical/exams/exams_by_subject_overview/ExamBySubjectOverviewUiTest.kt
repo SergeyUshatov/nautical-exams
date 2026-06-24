@@ -28,8 +28,7 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
                 .clickOnSettings()
 
             waiUntilQuestionsSynced(
-                dataSource = localDataSource,
-                subject = testSubject
+                dataSource = localDataSource
             )
 
             examRepo.resetProgress()

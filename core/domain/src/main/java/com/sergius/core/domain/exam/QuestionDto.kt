@@ -16,12 +16,3 @@ data class QuestionDto(
     val question: String,
     val options: List<QuestionOptionDto>
 )
-
-fun QuestionDto.toQuestion(): Question {
-    return Question(
-        id = id,
-        question = question,
-        subject = ExamSubject.entries.find { it.title == subject && it.name.contains(category) }!!,
-        options = options.map { it.toQuestionOption() }
-    )
-}

@@ -208,7 +208,7 @@ class DataStoreSettings(
 
     override suspend fun setSelectedSubject(subject: ExamSubject) {
         dataStore.edit { preferences ->
-            preferences[SELECTED_SUBJECT] = subject.title
+            preferences[SELECTED_SUBJECT] = subject.name
         }
         Timber.i("Saved selected subject: $subject")
     }
@@ -220,7 +220,7 @@ class DataStoreSettings(
                     preferences[SELECTED_SUBJECT] ?: ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE.name
                 }.first()
             Timber.i("Retrieved subject: $subject")
-            ExamSubject.valueOfTitle(subject)
+            ExamSubject.valueOf(subject)
         }
     }
 

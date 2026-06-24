@@ -35,8 +35,8 @@ fun NauticalSubject.toExamSubject(category: String): ExamSubject {
         NauticalSubject.SEGURIDAD -> ExamSubject.PNB_PER_SAFETY_AT_SEA_SEA
         NauticalSubject.SEGURIDAD_PY -> ExamSubject.PY_SAFETY_AT_SEA
         NauticalSubject.LEGISLATION -> ExamSubject.PNB_PER_LEGISLATION
-        NauticalSubject.BALIZAMIENTO -> ExamSubject.PNB_PER_REGULATIONS
-        NauticalSubject.REGLAMENTO -> ExamSubject.PNB_PER_INTERNATIONAL_REGULATIONS_PREVENTING_COLLISIONS
+        NauticalSubject.BALIZAMIENTO -> ExamSubject.PNB_PER_BEACONING
+        NauticalSubject.REGLAMENTO -> ExamSubject.PNB_PER_COLLISIONS_REGULATIONS
         NauticalSubject.MANIOBRA -> ExamSubject.PER_MANEUVERING_AND_NAVIGATION
         NauticalSubject.EMERGENCIAS -> ExamSubject.PER_EMERGENCIES_AT_SEA
         NauticalSubject.METEOROLOGIA -> ExamSubject.PER_METEOROLOGY

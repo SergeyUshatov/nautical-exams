@@ -30,9 +30,9 @@ import com.sergius.core.domain.exam.SubjectWithStatistics
 import com.sergius.core.presentation.designsystem.NauticalExamsDarkRed
 import com.sergius.core.presentation.designsystem.NauticalExamsUnanswered
 import com.sergius.core.presentation.designsystem.components.ProgressBox
+import com.sergius.core.presentation.ui.displayName
 import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.model.getSubjectImage
-import com.sergius.exam.presentation.model.textValue
 
 @Composable
 private fun calculateMinProgressValue(totalQuestions: Int) = if (totalQuestions > 100) 0.18f else 0.15f
@@ -151,7 +151,7 @@ fun SubjectStatisticsOutlinedCard(
             modifier = modifier,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val description = subjectWithStats.subject.textValue()
+            val description = subjectWithStats.subject.displayName()
             Icon(
                 imageVector = subjectWithStats.subject.getSubjectImage(),
                 contentDescription = stringResource(R.string.subject_statistics_icon),

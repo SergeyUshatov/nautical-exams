@@ -69,8 +69,8 @@ class ExamsBySubjectOverviewViewModel(
                     .distinct()
                     .filter {
                         ExamCategorySubjects.PNB.subjects
-                            .map { it.title }
-                            .contains(it.subject.title)
+                            .map { it.name }
+                            .contains(it.subject.name)
                     }
             }
 
@@ -79,8 +79,8 @@ class ExamsBySubjectOverviewViewModel(
                     .toMutableList()
                     .filter {
                         ExamCategorySubjects.PER_REDUCED.subjects
-                            .map { it.title }
-                            .contains(it.subject.title)
+                            .map { it.name }
+                            .contains(it.subject.name)
                     }
             }
 

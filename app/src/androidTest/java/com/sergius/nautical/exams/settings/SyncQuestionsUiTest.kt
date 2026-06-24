@@ -22,7 +22,7 @@ class SyncQuestionsUiTest: UiTestBase() {
     fun testSyncQuestions() = runBlocking<Unit> {
         val subject = ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE
         val listBeforeSync = localDataSource.getQuestionsBySubject(subject)
-        QuestionsSubject.Companion.assertThat(listBeforeSync).isEmpty()
+        QuestionsSubject.assertThat(listBeforeSync).isEmpty()
 
         examBySubjectScreenRobot
             .clickOnSettings()
@@ -30,11 +30,10 @@ class SyncQuestionsUiTest: UiTestBase() {
             .clickOnSyncQuestions()
         waiUntilQuestionsSynced(
             dataSource = localDataSource,
-            subject = subject,
             duration = 10
         )
 
         val listAfterSync = localDataSource.getQuestionsBySubject(subject)
-        QuestionsSubject.Companion.assertThat(listAfterSync).isNotEmpty()
+        QuestionsSubject.assertThat(listAfterSync).isNotEmpty()
     }
 }

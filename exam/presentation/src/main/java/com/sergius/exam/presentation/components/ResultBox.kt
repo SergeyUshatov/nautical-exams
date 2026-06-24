@@ -22,6 +22,7 @@ import com.sergius.core.domain.exam.ExamStatus
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedCorrectResult
 import com.sergius.core.presentation.designsystem.NauticalExamsSelectedIncorrectResult
+import com.sergius.core.presentation.ui.displayName
 import com.sergius.exam.domain.ExamResultUi
 import com.sergius.exam.presentation.R
 
@@ -110,7 +111,7 @@ private fun MistakeBySubject(
     ResultInfoField(
         modifier = modifier.fillMaxWidth(),
         fieldName = {
-            val text = stringResource(R.string.subject_mistakes_result, subject.title)
+            val text = stringResource(R.string.subject_mistakes_result, subject.displayName())
             ResultFieldName(
                 text = text,
                 modifier = Modifier

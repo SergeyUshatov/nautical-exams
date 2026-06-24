@@ -243,12 +243,12 @@ class ExamResultTest {
     companion object {
         val subjectsWithLimitedMistakes = mapOf(
             ExamCategory.PNB to listOf(
-                ExamSubject.PNB_PER_REGULATIONS,
-                ExamSubject.PNB_PER_INTERNATIONAL_REGULATIONS_PREVENTING_COLLISIONS
+                ExamSubject.PNB_PER_BEACONING,
+                ExamSubject.PNB_PER_COLLISIONS_REGULATIONS
             ),
             ExamCategory.PER to listOf(
-                ExamSubject.PNB_PER_REGULATIONS,
-                ExamSubject.PNB_PER_INTERNATIONAL_REGULATIONS_PREVENTING_COLLISIONS,
+                ExamSubject.PNB_PER_BEACONING,
+                ExamSubject.PNB_PER_COLLISIONS_REGULATIONS,
                 ExamSubject.PER_NAVIGATION_CHART
             ),
             ExamCategory.PER_REDUCED to listOf(

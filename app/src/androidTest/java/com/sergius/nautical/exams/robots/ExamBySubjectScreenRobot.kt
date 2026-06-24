@@ -19,12 +19,14 @@ import androidx.compose.ui.test.performClick
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.SubjectWithStatistics
+import com.sergius.core.presentation.ui.displayName
 import com.sergius.exam.presentation.R
 import com.sergius.nautical.exams.ExamComposeRule
 import com.sergius.nautical.exams.ext.ResourceUtil
 import com.sergius.nautical.exams.waitUntilAtLeastOneExists2
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalTestApi::class)
 class ExamBySubjectScreenRobot(
@@ -47,14 +49,14 @@ class ExamBySubjectScreenRobot(
     }
 
     fun assertAllQuestionsModeButtonIsDisplayed(): ExamBySubjectScreenRobot {
-        var allQuestions = ResourceUtil.getStringResource(R.string.all_questions)
+        val allQuestions = ResourceUtil.getStringResource(R.string.all_questions)
         composeRule.waitUntilAtLeastOneExists2(hasText(allQuestions))
         composeRule.onNodeWithText(allQuestions).assertIsDisplayed()
         return this
     }
 
     fun assertWorkOnMistakesModeDisplayed(): ExamBySubjectScreenRobot {
-        var workOnMistakes = ResourceUtil.getStringResource(R.string.work_on_mistakes)
+        val workOnMistakes = ResourceUtil.getStringResource(R.string.work_on_mistakes)
         composeRule.waitUntilAtLeastOneExists2(hasText(workOnMistakes))
         composeRule.onNodeWithText(workOnMistakes).assertIsDisplayed()
         return this
@@ -70,8 +72,10 @@ class ExamBySubjectScreenRobot(
         return this
     }
 
-    private fun getContentDescription(statistics: SubjectWithStatistics) =
-        ResourceUtil.getStringResource(R.string.card_subject_statistics, statistics.subject.title)
+    private fun getContentDescription(statistics: SubjectWithStatistics) = ResourceUtil.getStringResource(
+        R.string.card_subject_statistics,
+        statistics.subject.displayName(composeRule.activity.applicationContext)
+    )
 
     fun assertSubjectStatsDisplayed(statistics: SubjectWithStatistics): ExamBySubjectScreenRobot {
         composeRule.waitForIdle()
@@ -167,7 +171,10 @@ class ExamBySubjectScreenRobot(
     }
 
     fun assertHasStatTitle(statistics: SubjectWithStatistics): ExamBySubjectScreenRobot {
-        composeRule.onNodeWithText(statistics.subject.title).assertIsDisplayed()
+        composeRule.onNodeWithText(
+            statistics.subject.displayName(composeRule.activity.applicationContext)
+        )
+            .assertIsDisplayed()
         return this
     }
 
@@ -185,26 +192,30 @@ class ExamBySubjectScreenRobot(
 
     fun clickOnSubject(subject: ExamSubject): ExamScreenRobot {
         composeRule.waitForIdle()
+        val subjectDisplayName = subject.displayName(composeRule.activity.applicationContext)
         runBlocking {
             var isReady = false
             var timeout = 5000L
             val poll = 100L
             while (!isReady || timeout < 0) {
-                if (composeRule.onAllNodesWithText(subject.title).fetchSemanticsNodes().size > 1) {
-                    delay(poll)
+                if (composeRule.onAllNodesWithText(subjectDisplayName).fetchSemanticsNodes().size > 1) {
+                    delay(poll.milliseconds)
                     timeout -= poll
                 } else {
                     isReady = true
                 }
             }
         }
-        composeRule.onNodeWithText(text = subject.title).performClick()
+        composeRule.onNodeWithText(text = subjectDisplayName).performClick()
         return ExamScreenRobot(composeRule)
     }
 
     fun assertSubjectDisplayed(subject: ExamSubject): ExamBySubjectScreenRobot {
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(subject.title).assertIsDisplayed()
+        composeRule.onNodeWithText(
+            subject.displayName(composeRule.activity.applicationContext)
+        )
+            .assertIsDisplayed()
         return this
     }
 
