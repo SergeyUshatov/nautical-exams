@@ -20,6 +20,7 @@ import com.sergius.core.domain.util.ResultState
 import com.sergius.core.domain.util.asEmptyDataResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
 import kotlin.collections.flatten
 
 class OfflineFirstExamRepository(
@@ -174,5 +175,9 @@ class OfflineFirstExamRepository(
         return applicationScope.async {
             localExamDataSource.countQuestions()
         }.await()
+    }
+
+    override fun questionsAmountAsFlow(): Flow<Int> {
+        return localExamDataSource.countQuestionsAsFlow()
     }
 }

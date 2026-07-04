@@ -36,6 +36,7 @@ import com.sergius.core.domain.exam.QuestionAndAnswer
 import com.sergius.core.domain.exam.QuestionCountBySubject
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.ResultState
+import kotlinx.coroutines.flow.Flow
 
 class RoomLocalExamDataSource(
     private val examDao: ExamDao,
@@ -158,5 +159,9 @@ class RoomLocalExamDataSource(
 
     override suspend fun countQuestions(): Int {
         return questionsDao.count()
+    }
+
+    override fun countQuestionsAsFlow(): Flow<Int> {
+        return questionsDao.countAsFlow()
     }
 }

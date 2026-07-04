@@ -2,6 +2,7 @@ package com.sergius.core.domain.exam
 
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.ResultState
+import kotlinx.coroutines.flow.Flow
 
 typealias ExamId = String
 typealias AnswerId = String
@@ -27,4 +28,5 @@ interface LocalExamDataSource {
     suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory>
     suspend fun resetProgress()
     suspend fun countQuestions(): Int
+    fun countQuestionsAsFlow(): Flow<Int>
 }

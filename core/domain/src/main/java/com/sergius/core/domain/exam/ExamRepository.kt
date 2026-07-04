@@ -3,6 +3,7 @@ package com.sergius.core.domain.exam
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.EmptyResult
 import com.sergius.core.domain.util.ResultState
+import kotlinx.coroutines.flow.Flow
 
 interface ExamRepository {
     suspend fun syncQuestions(): EmptyResult<DataError>
@@ -21,4 +22,5 @@ interface ExamRepository {
     suspend fun getExamsHistory(category: ExamCategory): List<ExamHistory>
     suspend fun resetProgress()
     suspend fun getQuestionsAmount(): Int
+    fun questionsAmountAsFlow(): Flow<Int>
 }

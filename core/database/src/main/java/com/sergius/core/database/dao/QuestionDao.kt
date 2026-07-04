@@ -8,6 +8,7 @@ import com.sergius.core.database.entities.QuestionAndAnswerEntity
 import com.sergius.core.database.entities.QuestionCountBySubjectEntity
 import com.sergius.core.database.entities.QuestionEntity
 import com.sergius.core.domain.exam.ExamCategory
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface QuestionDao {
@@ -38,4 +39,7 @@ interface QuestionDao {
 
     @Query("Select count(*) AS count FROM QuestionEntity")
     fun count(): Int
+
+    @Query("Select count(*) AS count FROM QuestionEntity")
+    fun countAsFlow(): Flow<Int>
 }

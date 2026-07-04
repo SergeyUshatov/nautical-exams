@@ -14,19 +14,19 @@ import com.sergius.exam.presentation.ExamViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
+@OptIn(FlowPreview::class)
 class ExamsBySubjectOverviewViewModel(
     examRepository: ExamRepository,
     appSettings: AppSettings,
@@ -40,18 +40,14 @@ class ExamsBySubjectOverviewViewModel(
     dispatcher = dispatcher,
     coroutineScope = coroutineScope
 ) {
-    private val _syncedQuestionsState = flow {
-        val timeout = TimeSource.Monotonic.markNow().plus(60.seconds)
-        while (
-            examRepository.getQuestionsAmount() < (appSettings.getQuestionsAmountRemote() ?: Int.MAX_VALUE) &&
-            timeout.hasNotPassedNow()
-        ) {
-            emit(examRepository.getQuestionsAmount())
-            delay(1000.milliseconds)
-        }
-
-        emit(examRepository.getQuestionsAmount())
-    }
+    private val _syncedQuestionsState = examRepository.questionsAmountAsFlow()
+        .distinctUntilChanged()
+        .sample(1_000.milliseconds)
+        .stateIn(
+            coroutineScope,
+            SharingStarted.WhileSubscribed(5_000),
+            0
+        )
 
     private val _state = MutableStateFlow(ExamBySubjectOverviewState())
     val state = combine(
