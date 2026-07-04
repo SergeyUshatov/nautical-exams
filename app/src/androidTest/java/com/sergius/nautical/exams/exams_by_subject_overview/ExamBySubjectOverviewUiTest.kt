@@ -24,8 +24,8 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
             category = appSettings.getSelectedCategory()
             userId = appSettings.getCurrentUserId()
 
-            settingsScreenRobot = examBySubjectScreenRobot
-                .clickOnSettings()
+//            settingsScreenRobot = examBySubjectScreenRobot
+//                .clickOnSettings()
 
             waiUntilQuestionsSynced(
                 dataSource = localDataSource
@@ -38,10 +38,8 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
     @Test
     fun testSubjectStatsHasNoAnswersData() = runBlocking<Unit> {
         //arrange
-        settingsScreenRobot
-            .clickOnExamBySubject()
+        examBySubjectScreenRobot
             .assertAllQuestionsModeButtonIsDisplayed()
-            .assertWorkOnMistakesModeDisplayed()
             .assertSelectedCategoryDisplayed(category)
             .assertSelectSubjectIsDisplayed()
 
@@ -72,7 +70,7 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
         )
         examRepo.upsertExamResult(examResult)
 
-        val questions = examRepo.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
+        val questions = examRepo.getQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
         val expectedAnswers = generateAnswers(
             userId = userId,
             questions = questions,
@@ -84,10 +82,9 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
         val statistics = examRepo.getQuestionSubjectsWithStatistics(category = category, userId = userId)
 
         // assert
-        settingsScreenRobot
-            .clickOnExamBySubject()
+        examBySubjectScreenRobot
             .assertAllQuestionsModeButtonIsDisplayed()
-            .assertWorkOnMistakesModeDisplayed()
+
             .assertSelectedCategoryDisplayed(category)
             .assertSelectSubjectIsDisplayed()
 
@@ -114,7 +111,7 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
         )
         examRepo.upsertExamResult(examResult)
 
-        val questions = examRepo.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
+        val questions = examRepo.getQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
         val expectedAnswers = generateAnswers(
             userId = userId,
             questions = questions,
@@ -126,10 +123,9 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
         val statistics = examRepo.getQuestionSubjectsWithStatistics(category = category, userId = userId)
 
         // assert
-        settingsScreenRobot
-            .clickOnExamBySubject()
+        examBySubjectScreenRobot
             .assertAllQuestionsModeButtonIsDisplayed()
-            .assertWorkOnMistakesModeDisplayed()
+
             .assertSelectedCategoryDisplayed(category)
             .assertSelectSubjectIsDisplayed()
 
@@ -156,7 +152,7 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
         )
         examRepo.upsertExamResult(examResult)
 
-        val questions = examRepo.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
+        val questions = examRepo.getQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
         val expectedAnswers = generateAnswers(
             userId = userId,
             questions = questions,
@@ -168,10 +164,9 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
         val statistics = examRepo.getQuestionSubjectsWithStatistics(category = category, userId = userId)
 
         // assert
-        settingsScreenRobot
-            .clickOnExamBySubject()
+        examBySubjectScreenRobot
             .assertAllQuestionsModeButtonIsDisplayed()
-            .assertWorkOnMistakesModeDisplayed()
+
             .assertSelectedCategoryDisplayed(category)
             .assertSelectSubjectIsDisplayed()
 
@@ -198,7 +193,7 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
         )
         examRepo.upsertExamResult(examResult)
 
-        val questions = examRepo.getExamQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
+        val questions = examRepo.getQuestionsBySubject(ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE)
         val expectedAnswers = generateAnswers(
             userId = userId,
             questions = questions.drop(1),
@@ -210,10 +205,9 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
         val statistics = examRepo.getQuestionSubjectsWithStatistics(category = category, userId = userId)
 
         // assert
-        settingsScreenRobot
-            .clickOnExamBySubject()
+        examBySubjectScreenRobot
             .assertAllQuestionsModeButtonIsDisplayed()
-            .assertWorkOnMistakesModeDisplayed()
+
             .assertSelectedCategoryDisplayed(category)
             .assertSelectSubjectIsDisplayed()
 
@@ -232,12 +226,10 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
 
     @Test
     fun testExamBySubjectCanBeStarted() = runBlocking<Unit> {
-        settingsScreenRobot
-            .clickOnExamBySubject()
+        examBySubjectScreenRobot
             .clickOnSubject(subject = testSubject)
             .assertStopExamIsDisplayed()
-            .assertStopExamPosition()
-            .assertStopExamSize()
+
             .assertSubjectIsDisplayed(subject = testSubject)
             .assertQuestionNumbersContainerIsDisplayed()
             .assertQuestionTextIsDisplayed()

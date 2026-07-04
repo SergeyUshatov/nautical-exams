@@ -37,6 +37,7 @@ import com.sergius.core.domain.exam.QuestionCountBySubject
 import com.sergius.core.domain.util.DataError
 import com.sergius.core.domain.util.ResultState
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class RoomLocalExamDataSource(
     private val examDao: ExamDao,
@@ -103,6 +104,11 @@ class RoomLocalExamDataSource(
             .map { it.toQuestionAndAnswer() }
     }
 
+    override fun getQuestionsWithAnswersAsFlow(userId: String): Flow<List<QuestionAndAnswer>> {
+        return questionsDao.getQuestionsWithAnswersAsFlow(userId = userId)
+            .map { list -> list.map { it.toQuestionAndAnswer() } }
+    }
+
     override suspend fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubject> {
         return if (category == ExamCategory.PER_REDUCED) {
             questionsDao.getQuestionsCountBySubject(ExamCategory.PER)
@@ -111,6 +117,13 @@ class RoomLocalExamDataSource(
             questionsDao.getQuestionsCountBySubject(category)
         }
             .map { it.toQuestionCountBySubject() }
+    }
+
+    override fun getQuestionsCountBySubjectByFlow(category: ExamCategory): Flow<List<QuestionCountBySubject>> {
+        return questionsDao.getQuestionsCountBySubjectAsFlow(category)
+            .map { entities ->
+                entities.map { it.toQuestionCountBySubject() }
+            }
     }
 
     override fun getQuestionsBySubject(subject: ExamSubject, limit: Int): List<Question> {

@@ -3,8 +3,6 @@ package com.sergius.exam.presentation.exams_by_subject_overview
 import com.sergius.admob.data.IAdManager
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
-import com.sergius.core.domain.exam.ExamCategory
-import com.sergius.core.domain.exam.ExamCategorySubjects
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.exam.domain.ExamCategoryUi
@@ -14,6 +12,7 @@ import com.sergius.exam.presentation.ExamViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,13 +20,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(FlowPreview::class)
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class ExamsBySubjectOverviewViewModel(
     examRepository: ExamRepository,
     appSettings: AppSettings,
@@ -54,49 +54,28 @@ class ExamsBySubjectOverviewViewModel(
     private val selectedCategoryFlow = appSettings.getSelectedCategoryAsFlow()
     private val isPremiumFlow = appSettings.isPremiumUserAsFlow()
 
+    private val statisticsFlow = combine(userIdFlow, selectedCategoryFlow) { userId, category ->
+        examRepository.getQuestionSubjectsWithStatisticsAsFlow(category, userId)
+    }.flatMapLatest { innerFlow -> innerFlow }
+
     private val _state = MutableStateFlow(ExamBySubjectOverviewState())
     val state = combine(
         _state,
         _syncedQuestionsState,
-        userIdFlow,
         isPremiumFlow,
-        selectedCategoryFlow
-    ) { uiState, questionsAmountLocal, userId, isPremium, selectedCategory ->
-        val statistics = when (selectedCategory) {
-            ExamCategory.PNB -> {
-                (examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PNB, userId)
-                        + examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId))
-                    .distinct()
-                    .filter {
-                        ExamCategorySubjects.PNB.subjects
-                            .map { it.name }
-                            .contains(it.subject.name)
-                    }
-            }
-
-            ExamCategory.PER_REDUCED -> {
-                examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PER, userId)
-                    .toMutableList()
-                    .filter {
-                        ExamCategorySubjects.PER_REDUCED.subjects
-                            .map { it.name }
-                            .contains(it.subject.name)
-                    }
-            }
-
-            else -> {
-                examRepository.getQuestionSubjectsWithStatistics(selectedCategory, userId)
-            }
-        }
-
+        selectedCategoryFlow,
+        statisticsFlow
+    ) { uiState,
+        questionsAmountLocal,
+        isPremium,
+        selectedCategory,
+        statistics ->
         val subMode = appSettings.getSelectedSubMode()
         val subModes = ExamSubMode.entries.map {
             ExamSubModeUi(
                 mode = it,
                 selected = it == subMode,
-                onClick = {
-                    setCurrentSubMode(it)
-                }
+                onClick = { setCurrentSubMode(it) }
             )
         }
 

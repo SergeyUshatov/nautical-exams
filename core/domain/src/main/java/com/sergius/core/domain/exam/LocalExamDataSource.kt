@@ -15,11 +15,15 @@ interface LocalExamDataSource {
     suspend fun upsertExams(exams: List<Exam>): ResultState<List<ExamId>, DataError.Local>
 
     suspend fun getQuestionsCountBySubject(category: ExamCategory): List<QuestionCountBySubject>
+    fun getQuestionsCountBySubjectByFlow(category: ExamCategory): Flow<List<QuestionCountBySubject>>
     fun getQuestionsBySubject(subject: ExamSubject): List<Question>
     fun getQuestionsBySubject(subject: ExamSubject, limit: Int): List<Question>
 
     suspend fun upsertAnswer(answer: Answer): ResultState<AnswerId, DataError.Local>
+
     suspend fun getQuestionsWithAnswers(userId: String): List<QuestionAndAnswer>
+    fun getQuestionsWithAnswersAsFlow(userId: String): Flow<List<QuestionAndAnswer>>
+
     suspend fun upsertAnswers(answers: List<Answer>): ResultState<List<Answer>, DataError.Local>
 
     suspend fun upsertExamResult(examResult: ExamResult): ResultState<ExamResultId, DataError.Local>
