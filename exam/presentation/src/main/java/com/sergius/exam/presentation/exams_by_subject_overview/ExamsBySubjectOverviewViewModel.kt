@@ -53,6 +53,7 @@ class ExamsBySubjectOverviewViewModel(
     private val userIdFlow = appSettings.getCurrentUserIdAsFlow()
     private val selectedCategoryFlow = appSettings.getSelectedCategoryAsFlow()
     private val isPremiumFlow = appSettings.isPremiumUserAsFlow()
+    private val subModeFlow = appSettings.getSelectedSubModeAsFlow()
 
     private val statisticsFlow = combine(userIdFlow, selectedCategoryFlow) { userId, category ->
         examRepository.getQuestionSubjectsWithStatisticsAsFlow(category, userId)
@@ -64,24 +65,10 @@ class ExamsBySubjectOverviewViewModel(
         _syncedQuestionsState,
         isPremiumFlow,
         selectedCategoryFlow,
-        statisticsFlow
-    ) { uiState,
-        questionsAmountLocal,
-        isPremium,
-        selectedCategory,
-        statistics ->
-        val subMode = appSettings.getSelectedSubMode()
-        val subModes = ExamSubMode.entries.map {
-            ExamSubModeUi(
-                mode = it,
-                selected = it == subMode,
-                onClick = { setCurrentSubMode(it) }
-            )
-        }
-
+        statisticsFlow,
+    ) { uiState, questionsAmountLocal, isPremium, selectedCategory, statistics ->
         uiState.copy(
             categoryUi = ExamCategoryUi(category = selectedCategory),
-            subModes = subModes,
             subjectsStats = statistics
                 .map {
                     ExamSubjectStatisticsUi(
@@ -97,6 +84,15 @@ class ExamsBySubjectOverviewViewModel(
             isLoading = questionsAmountLocal == 0,
             isPremiumUser = isPremium
         )
+    }.combine(subModeFlow) { state, subMode ->
+        val subModes = ExamSubMode.entries.map {
+            ExamSubModeUi(
+                mode = it,
+                selected = it == subMode,
+                onClick = { setCurrentSubMode(it) }
+            )
+        }
+        state.copy(subModes = subModes)
     }
         .stateIn(
             coroutineScope,

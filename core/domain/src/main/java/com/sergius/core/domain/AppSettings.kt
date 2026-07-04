@@ -43,6 +43,7 @@ interface AppSettings {
 
     suspend fun setSelectedSubMode(mode: ExamSubMode)
     suspend fun getSelectedSubMode(): ExamSubMode
+    fun getSelectedSubModeAsFlow(): Flow<ExamSubMode>
 
     suspend fun setSelectedExamResultId(examId: String)
     suspend fun getSelectedExamResultId(): String

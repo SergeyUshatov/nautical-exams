@@ -205,12 +205,6 @@ class OfflineFirstExamRepository(
         }.await()
     }
 
-    override suspend fun getQuestionsAmount(): Int {
-        return applicationScope.async {
-            localExamDataSource.countQuestions()
-        }.await()
-    }
-
     override fun questionsAmountAsFlow(): Flow<Int> {
         return localExamDataSource.countQuestionsAsFlow()
     }

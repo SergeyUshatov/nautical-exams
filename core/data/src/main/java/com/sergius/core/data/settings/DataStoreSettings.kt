@@ -261,6 +261,15 @@ class DataStoreSettings(
         }
     }
 
+    override fun getSelectedSubModeAsFlow(): Flow<ExamSubMode> {
+        return dataStore.data
+            .map { preferences ->
+                val mode = preferences[SELECTED_SUB_MODE] ?: ExamSubMode.ALL_QUESTIONS.name
+                ExamSubMode.valueOf(mode)
+            }
+            .distinctUntilChanged()
+    }
+
     override suspend fun setSelectedExamResultId(examId: String) {
         dataStore.edit { preferences ->
             preferences[SELECTED_EXAM_ID] = examId
