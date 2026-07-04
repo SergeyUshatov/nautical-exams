@@ -18,6 +18,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.sample
@@ -45,19 +46,22 @@ class ExamsBySubjectOverviewViewModel(
         .sample(1_000.milliseconds)
         .stateIn(
             coroutineScope,
-            SharingStarted.WhileSubscribed(5_000),
+            SharingStarted.WhileSubscribed(5_000.milliseconds),
             0
         )
+
+    private val userIdFlow = appSettings.getCurrentUserIdAsFlow()
+    private val selectedCategoryFlow = appSettings.getSelectedCategoryAsFlow()
+    private val isPremiumFlow = appSettings.isPremiumUserAsFlow()
 
     private val _state = MutableStateFlow(ExamBySubjectOverviewState())
     val state = combine(
         _state,
-        _syncedQuestionsState
-    ) { uiState, questionsAmountLocal ->
-        val selectedCategory = appSettings.getSelectedCategory()
-        val isPremium = appSettings.isPremiumUser()
-        val userId = appSettings.getCurrentUserId()
-
+        _syncedQuestionsState,
+        userIdFlow,
+        isPremiumFlow,
+        selectedCategoryFlow
+    ) { uiState, questionsAmountLocal, userId, isPremium, selectedCategory ->
         val statistics = when (selectedCategory) {
             ExamCategory.PNB -> {
                 (examRepository.getQuestionSubjectsWithStatistics(ExamCategory.PNB, userId)
