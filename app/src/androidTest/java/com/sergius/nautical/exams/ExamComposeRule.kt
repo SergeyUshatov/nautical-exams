@@ -10,3 +10,7 @@ typealias ExamComposeRule = AndroidComposeTestRule<ActivityScenarioRule<MainActi
 @ExperimentalTestApi
 fun ExamComposeRule.waitUntilAtLeastOneExists2(matcher: SemanticsMatcher, timeoutMillis: Long = Constants.TIMEOUT) =
     this.waitUntilAtLeastOneExists(matcher, timeoutMillis)
+
+@ExperimentalTestApi
+fun ExamComposeRule.waitUntilExactlyOneExists(matcher: SemanticsMatcher, timeoutMillis: Long = Constants.TIMEOUT) =
+    this.waitUntilExactlyOneExists(matcher, timeoutMillis)

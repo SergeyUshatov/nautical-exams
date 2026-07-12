@@ -38,8 +38,6 @@ class ExamBySubjectUiTest : UiTestBase() {
         //arrange
         val examScreenRobot = startExam(subject = testSubject)
             .assertStopExamIsDisplayed()
-//            .assertStopExamPosition()
-//            .assertStopExamSize()
             .assertSubjectIsDisplayed(subject = testSubject)
             .assertQuestionNumbersContainerIsDisplayed()
             .assertQuestionTextIsDisplayed()
@@ -112,7 +110,7 @@ class ExamBySubjectUiTest : UiTestBase() {
             if (index < questions.size - 1) {
                 examScreenRobot
                     .clickOnNextQuestion()
-//                    .waitUntilNextQuestionIsDisplayed(currentQuestion)
+                    .waitUntilNextQuestionIsDisplayed(currentQuestion)
             } else {
                 examScreenRobot
                     .assertFinishExamButtonIsDisplayed()

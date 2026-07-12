@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class ExamsBySubjectOverviewViewModel(
@@ -43,10 +43,10 @@ class ExamsBySubjectOverviewViewModel(
 ) {
     private val _syncedQuestionsState = examRepository.questionsAmountAsFlow()
         .distinctUntilChanged()
-        .sample(1_000.milliseconds)
+        .sample(1.seconds)
         .stateIn(
             coroutineScope,
-            SharingStarted.WhileSubscribed(5_000.milliseconds),
+            SharingStarted.WhileSubscribed(5.seconds),
             0
         )
 
@@ -96,7 +96,7 @@ class ExamsBySubjectOverviewViewModel(
     }
         .stateIn(
             coroutineScope,
-            SharingStarted.WhileSubscribed(2_000),
+            SharingStarted.WhileSubscribed(5.seconds),
             ExamBySubjectOverviewState(isLoading = true)
         )
 

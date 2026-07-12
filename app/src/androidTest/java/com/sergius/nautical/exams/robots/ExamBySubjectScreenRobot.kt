@@ -11,7 +11,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasParent
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -24,9 +23,7 @@ import com.sergius.exam.presentation.R
 import com.sergius.nautical.exams.ExamComposeRule
 import com.sergius.nautical.exams.ext.ResourceUtil
 import com.sergius.nautical.exams.waitUntilAtLeastOneExists2
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.runBlocking
-import kotlin.time.Duration.Companion.milliseconds
+import com.sergius.nautical.exams.waitUntilExactlyOneExists
 
 @OptIn(ExperimentalTestApi::class)
 class ExamBySubjectScreenRobot(
@@ -193,19 +190,7 @@ class ExamBySubjectScreenRobot(
     fun clickOnSubject(subject: ExamSubject): ExamScreenRobot {
         composeRule.waitForIdle()
         val subjectDisplayName = subject.displayName(composeRule.activity.applicationContext)
-        runBlocking {
-            var isReady = false
-            var timeout = 5000L
-            val poll = 100L
-            while (!isReady || timeout < 0) {
-                if (composeRule.onAllNodesWithText(subjectDisplayName).fetchSemanticsNodes().size > 1) {
-                    delay(poll.milliseconds)
-                    timeout -= poll
-                } else {
-                    isReady = true
-                }
-            }
-        }
+        composeRule.waitUntilExactlyOneExists(hasText(subjectDisplayName))
         composeRule.onNodeWithText(text = subjectDisplayName).performClick()
         return ExamScreenRobot(composeRule)
     }

@@ -24,9 +24,6 @@ class ExamBySubjectOverviewUiTest : UiTestBase() {
             category = appSettings.getSelectedCategory()
             userId = appSettings.getCurrentUserId()
 
-//            settingsScreenRobot = examBySubjectScreenRobot
-//                .clickOnSettings()
-
             waiUntilQuestionsSynced(
                 dataSource = localDataSource
             )

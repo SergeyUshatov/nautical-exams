@@ -21,14 +21,15 @@ class LoginScreenRobot(
     fun loginWithGoogle(): ExamBySubjectScreenRobot {
         composeRule.onNodeWithContentDescription(signInText).performClick()
 
-        device.findObject(UiSelector().text("Continue")).click()
+        val continueButton = device.findObject(UiSelector().text("Continue"))
+        if (continueButton.waitForExists(5000)) {
+            continueButton.click()
+        }
 
         val continueAs = "Continue as"
-        val continueAsExists = device
-            .findObject(UiSelector().textStartsWith(continueAs))
-            .exists()
-        if (continueAsExists) {
-            device.findObject(UiSelector().textStartsWith(continueAs)).click()
+        val continueAsButton = device.findObject(UiSelector().textStartsWith(continueAs))
+        if (continueAsButton.waitForExists(5000)) {
+            continueAsButton.click()
         }
 
         composeRule.waitForIdle()
