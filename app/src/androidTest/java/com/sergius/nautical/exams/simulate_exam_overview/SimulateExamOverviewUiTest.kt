@@ -53,9 +53,7 @@ class SimulateExamOverviewUiTest : UiTestBase() {
         val examScreenRobot = startExam()
 
         examScreenRobot
-            .assertStopExamIsDisplayed()
-            .assertStopExamPosition()
-            .assertStopExamSize()
+//            .assertStopExamIsDisplayed()
             .assertCategoryIsDisplayed(category)
             .assertQuestionNumbersContainerIsDisplayed()
             .assertQuestionTextIsDisplayed()

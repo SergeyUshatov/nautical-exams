@@ -117,6 +117,7 @@ class ExamScreenRobot(
     }
 
     fun waitUntilNextQuestionIsDisplayed(currentQuestion: String): ExamScreenRobot {
+        composeRule.waitForIdle()
         composeRule.waitUntil(5000) {
             composeRule.onNodeWithText(currentQuestion).isNotDisplayed()
         }

@@ -4,32 +4,34 @@ projectApplicationId = "com.sergius.nautical.exams"
 projectVersionCode = "4"
 projectVersionName = "1.0.0"
 projectMinSdkVersion = "26"
-projectTargetSdkVersion = "36"
-projectCompileSdkVersion = "36"
+projectTargetSdkVersion = "37"
+projectCompileSdkVersion = "37"
 
-agp = "9.2.1"
+agp = "9.3.1"
 
 #kotlin
-kotlin = "2.3.21"
+kotlin = "2.4.10"
 kotlin_serialization = "1.11.0"
 kotlinx_datetime = "0.8.0"
 coroutines = "1.11.0"
-coreKtx = "1.18.0"
-ksp = "2.3.8"
+coreKtx = "1.19.0"
+ksp = "2.3.11"
+
+browser = "1.10.0"
 
 #testing
 awaitility = "4.3.0"
 junit4 = "4.13.2"
-junit5 = "6.1.0"
+junit5 = "6.1.3"
 junitRunner = "1.7.0"
 google_truth = "1.4.5"
 android_junit5 = "2.0.1"
 jacoco = "0.8.14"
 navTesting = "2.9.8"
 firebaseTestlab = "0.2"
-mockk = "1.14.9"
+mockk = "1.14.11"
 testRules = "1.7.0"
-uiautomator = "2.3.0"
+uiautomator = "2.4.0"
 testOrchestrator = "1.6.1"
 junitVersion = "1.3.0"
 arch_core_testing = "2.2.0"
@@ -40,44 +42,44 @@ espressoCore = "3.7.0"
 timber = "5.0.1"
 
 #android
-appcompat = "1.7.1"
+appcompat = "1.8.0"
 material = "1.14.0"
-lifecycleRuntimeKtx = "2.10.0"
+lifecycleRuntimeKtx = "2.11.0"
 activityCompose = "1.13.0"
-jetbrainsKotlinJvm = "2.3.21"
+jetbrainsKotlinJvm = "2.4.10"
 desugar_jdk_libs = "2.1.5"
-androidTools = "32.2.1"
-composeBom = "2026.05.01"
+androidTools = "32.3.1"
+composeBom = "2026.08.00"
 secretsPlugin = "2.0.1"
-navigation3 = "1.1.2"
-navigation3Lifecycle = "2.10.0"
+navigation3 = "1.1.6"
+navigation3Lifecycle = "2.11.0"
 materialIconsExtended = "1.7.8"
-koin = "4.2.1"
+koin = "4.2.2"
 coilCompose = "2.7.0"
 
 #db
 room = "2.8.4"
 
 #ktor
-ktor = "3.5.0"
-ktorClientLogging = "3.5.0"
-ktorServerCallLogging = "3.5.0"
+ktor = "3.5.2"
+ktorClientLogging = "3.5.2"
+ktorServerCallLogging = "3.5.2"
 
 #firebase & gcp
-firebase = "34.13.0"
+firebase = "34.17.0"
 firebaseAuthKtx = "23.2.1"
 crashlytics_plugin = "3.0.7"
 androidx_credentials = "1.6.0"
 play_services_auth = "1.6.0"
-gms_play_services_auth = "21.5.1"
-google_gms_services = "4.4.4"
-google_ads = "25.3.0"
+gms_play_services_auth = "21.6.0"
+google_gms_services = "4.5.0"
+google_ads = "25.4.0"
 datastore = "1.2.1"
 
 googleid = "1.2.0"
-bson = "5.7.0"
+bson = "5.10.0"
 securityCryptoKtx = "1.1.0"
-billing_version = "9.0.0"
+billing_version = "9.1.0"
 
 [libraries]
 ktor-client-auth = { module = "io.ktor:ktor-client-auth", version.ref = "ktor" }
@@ -145,6 +147,8 @@ androidx-material3 = { group = "androidx.compose.material3", name = "material3" 
 androidx-navigation3-runtime = {group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3" }
 androidx-navigation3-ui = {group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation3" }
 androidx-lifecycle-navigation3 = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "navigation3Lifecycle" }
+
+androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "browser" }
 
 koin-android-workmanager = { group = "io.insert-koin", name = "koin-androidx-workmanager", version.ref = "koin" }
 koin-android = { group = "io.insert-koin", name = "koin-android", version.ref = "koin" }
