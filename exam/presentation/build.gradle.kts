@@ -24,6 +24,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.timber)
     implementation(libs.kotlinx.datetime)
+    implementation(libs.androidx.browser)
 
     testImplementation(projects.common.test)
 
