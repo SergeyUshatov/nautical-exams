@@ -14,6 +14,8 @@ import com.sergius.core.domain.exam.ExamSubMode
 import com.sergius.core.domain.exam.ExamSubject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -40,6 +42,15 @@ class DataStoreSettings(
         }
     }
 
+    override fun getSelectedCategoryAsFlow(): Flow<ExamCategory> {
+        return dataStore.data
+            .map { preferences ->
+                val examCategoryStr = preferences[ACTIVE_EXAM_CATEGORY] ?: "PNB"
+                ExamCategory.valueOf(examCategoryStr)
+            }
+            .distinctUntilChanged()
+    }
+
     override suspend fun saveSelectedCategory(examCategory: ExamCategory) {
         dataStore.edit { preferences ->
             preferences[ACTIVE_EXAM_CATEGORY] = examCategory.name
@@ -56,6 +67,14 @@ class DataStoreSettings(
             Timber.i("Loaded current user ID: $currentUserId")
             currentUserId
         }
+    }
+
+    override fun getCurrentUserIdAsFlow(): Flow<String> {
+        return dataStore.data
+            .map { preferences ->
+                preferences[ACTIVE_USER] ?: ""
+            }
+            .distinctUntilChanged()
     }
 
     override suspend fun saveCurrentUserId(userId: String) {
@@ -208,7 +227,7 @@ class DataStoreSettings(
 
     override suspend fun setSelectedSubject(subject: ExamSubject) {
         dataStore.edit { preferences ->
-            preferences[SELECTED_SUBJECT] = subject.title
+            preferences[SELECTED_SUBJECT] = subject.name
         }
         Timber.i("Saved selected subject: $subject")
     }
@@ -220,7 +239,7 @@ class DataStoreSettings(
                     preferences[SELECTED_SUBJECT] ?: ExamSubject.PNB_PER_NAUTICAL_NOMENCLATURE.name
                 }.first()
             Timber.i("Retrieved subject: $subject")
-            ExamSubject.valueOfTitle(subject)
+            ExamSubject.valueOf(subject)
         }
     }
 
@@ -240,6 +259,15 @@ class DataStoreSettings(
             Timber.i("Retrieved sub mode: $mode")
             ExamSubMode.valueOf(mode)
         }
+    }
+
+    override fun getSelectedSubModeAsFlow(): Flow<ExamSubMode> {
+        return dataStore.data
+            .map { preferences ->
+                val mode = preferences[SELECTED_SUB_MODE] ?: ExamSubMode.ALL_QUESTIONS.name
+                ExamSubMode.valueOf(mode)
+            }
+            .distinctUntilChanged()
     }
 
     override suspend fun setSelectedExamResultId(examId: String) {
@@ -287,6 +315,14 @@ class DataStoreSettings(
             Timber.i("Retrieved is premium user: $isPremiumUser")
             isPremiumUser
         }
+    }
+
+    override fun isPremiumUserAsFlow(): Flow<Boolean> {
+        return dataStore.data
+            .map { preferences ->
+                preferences[IS_PREMIUM_USER] ?: false
+            }
+            .distinctUntilChanged()
     }
 
     override suspend fun setPremiumUser(isPremium: Boolean) {

@@ -27,6 +27,7 @@ import com.sergius.core.domain.exam.QuestionOption
 import com.sergius.core.presentation.designsystem.NauticalExamsTheme
 import com.sergius.core.presentation.designsystem.components.NauticalExamsLayout
 import com.sergius.core.presentation.designsystem.isLandscape
+import com.sergius.core.presentation.ui.displayName
 import com.sergius.exam.domain.QuestionNumberUiDto
 import com.sergius.exam.domain.QuestionUiDto
 import com.sergius.exam.presentation.R
@@ -35,7 +36,7 @@ import com.sergius.exam.presentation.components.ExamContentLandscape
 import com.sergius.exam.presentation.components.ExamContentPortrait
 import com.sergius.exam.presentation.components.LoadingScreen
 import com.sergius.exam.presentation.mappers.toQuestionOptionUiDto
-import com.sergius.exam.presentation.model.textValue
+
 import org.koin.androidx.compose.koinViewModel
 
 @RequiresPermission(Manifest.permission.INTERNET)
@@ -51,7 +52,7 @@ fun ExamBySubjectRoot(
         val context = LocalActivity.current as Activity
         val adId = stringResource(R.string.rewarded_test_ad_id)
         ExamBySubject(
-            subject = state.subject.title,
+            subject = state.subject.displayName(),
             questionsNumbers = state.questionsNumbers,
             question = state.currentQuestion,
             isLastQuestion = state.isLastQuestion(),
@@ -186,7 +187,7 @@ private fun ExamRunLandscapePreview() {
 
     NauticalExamsTheme {
         ExamBySubject(
-            subject = ExamSubject.PER_NAVIGATION_THEORY.textValue(),
+            subject = ExamSubject.PER_NAVIGATION_THEORY.displayName(),
             questionsNumbers = questionNumbers,
             question = question,
             showAds = false,
@@ -234,7 +235,7 @@ private fun ExamRunPreview() {
 
     NauticalExamsTheme {
         ExamBySubject(
-            subject = ExamSubject.PER_NAVIGATION_THEORY.textValue(),
+            subject = ExamSubject.PER_NAVIGATION_THEORY.displayName(),
             questionsNumbers = questionNumbers,
             question = question,
             showAds = false,

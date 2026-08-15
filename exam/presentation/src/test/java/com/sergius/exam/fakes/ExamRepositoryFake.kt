@@ -20,6 +20,7 @@ import com.sergius.core.domain.util.EmptyResult
 import com.sergius.core.domain.util.ResultState
 import com.sergius.exam.domain.ExamHistoryUI
 import com.sergius.exam.generators.generateQuestions
+import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
 class ExamRepositoryFake : ExamRepository {
@@ -172,7 +173,14 @@ class ExamRepositoryFake : ExamRepository {
         history.add(elementHistory)
     }
 
-    override suspend fun getQuestionsAmount(): Int {
-        return testListOfQuestion.size
+    override fun getQuestionSubjectsWithStatisticsAsFlow(
+        category: ExamCategory,
+        userId: String
+    ): Flow<List<SubjectWithStatistics>> {
+        TODO("Not yet implemented")
+    }
+
+    override fun questionsAmountAsFlow(): Flow<Int> {
+        TODO("Not yet implemented")
     }
 }

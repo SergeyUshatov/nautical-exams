@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
 import androidx.compose.ui.test.assertTopPositionInRootIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.isNotDisplayed
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -18,11 +19,10 @@ import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.presentation.designsystem.R
+import com.sergius.core.presentation.ui.displayName
 import com.sergius.nautical.exams.ExamComposeRule
 import com.sergius.nautical.exams.ext.ResourceUtil
 import com.sergius.nautical.exams.ext.getTexts
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.runBlocking
 
 
 @OptIn(ExperimentalTestApi::class)
@@ -38,6 +38,7 @@ class ExamScreenRobot(
     private val finishExamLabel = ResourceUtil.getStringResource(com.sergius.exam.presentation.R.string.finish_exam)
 
     fun assertStopExamIsDisplayed(): ExamScreenRobot {
+        composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(stopExamLabel)
             .assertIsDisplayed()
         return this
@@ -58,7 +59,8 @@ class ExamScreenRobot(
     }
 
     fun assertSubjectIsDisplayed(subject: ExamSubject): ExamScreenRobot {
-        composeRule.onNodeWithText(subject.title).assertIsDisplayed()
+        val displayName = subject.displayName(composeRule.activity.applicationContext)
+        composeRule.onNodeWithText(displayName).assertIsDisplayed()
         return this
     }
 
@@ -109,25 +111,14 @@ class ExamScreenRobot(
         return this
     }
 
-
     fun assertNextQuestionButtonIsNotDisplayed(): ExamScreenRobot {
         composeRule.onNodeWithText(nextQuestionLabel).assertIsNotDisplayed()
         return this
     }
 
     fun waitUntilNextQuestionIsDisplayed(currentQuestion: String): ExamScreenRobot {
-        runBlocking {
-            var isReady = false
-            var timeout = 5000L
-            val poll = 100L
-            while (!isReady || timeout < 0) {
-                if (composeRule.onNodeWithText(currentQuestion).isDisplayed()) {
-                    delay(poll)
-                    timeout -= poll
-                } else {
-                    isReady = true
-                }
-            }
+        composeRule.waitUntil(5000) {
+            composeRule.onNodeWithText(currentQuestion).isNotDisplayed()
         }
         return this
     }

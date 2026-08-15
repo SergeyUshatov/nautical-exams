@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nautical_nomenclature">Nomenclatura náutica</string>
+    <string name="mooring_and_anchoring_elements">Elementos de amarre y fondeo</string>
+    <string name="security">Seguridad</string>
+    <string name="legislation">Legislación</string>
+    <string name="beaconing">Balizamiento</string>
+    <string name="collision_regulations">Reglamento (RIPA)</string>
+    <string name="maneuvering_and_navigation">Maniobra y navegación</string>
+    <string name="emergency_at_the_sea">Emergencias en la mar</string>
+    <string name="meteorology">Meteorología</string>
+    <string name="meteorology_py">Meteorología</string>
+    <string name="meteorology_cy">Meteorología</string>
+    <string name="theory_of_the_navigation">Teoría de la navegación</string>
+    <string name="navigation_map">Carta de navegación</string>
+    <string name="navigation_map_py">Carta de navegación</string>
+    <string name="security_at_the_sea">Seguridad en la mar</string>
+    <string name="theory_of_the_navigation_py">Teoría de navegación</string>
+    <string name="theory_of_the_navigation_cy">Teoría de navegación</string>
+    <string name="navigation_map_cy">Navegación carta</string>
+    <string name="navigation_calculation">Cálculo de navegación</string>
+    <string name="english">Inglés</string>
+</resources>

@@ -28,7 +28,8 @@ class KoinTestApplication : Application() {
                 simulateExamOverviewModule,
                 simulateExamModule,
                 examResultModule,
-                settingsModule)
+                settingsModule
+            )
         }
     }
 }

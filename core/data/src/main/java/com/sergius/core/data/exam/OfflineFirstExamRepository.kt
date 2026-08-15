@@ -20,7 +20,8 @@ import com.sergius.core.domain.util.ResultState
 import com.sergius.core.domain.util.asEmptyDataResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
-import kotlin.collections.flatten
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
 class OfflineFirstExamRepository(
     private val localExamDataSource: LocalExamDataSource,
@@ -130,6 +131,40 @@ class OfflineFirstExamRepository(
         }.await()
     }
 
+    override fun getQuestionSubjectsWithStatisticsAsFlow(
+        category: ExamCategory,
+        userId: String
+    ): Flow<List<SubjectWithStatistics>> {
+        val questionsWithAnswersFlow = localExamDataSource.getQuestionsWithAnswersAsFlow(userId = userId)
+        val questionsCountBySubjectFlow = localExamDataSource.getQuestionsCountBySubjectByFlow(category)
+        return combine(
+            questionsWithAnswersFlow,
+            questionsCountBySubjectFlow
+        ) { questionsWithAnswers, questionsCountBySubject ->
+            questionsCountBySubject.map { questionsBySubject ->
+                val answers: List<QuestionAndAnswer> = questionsWithAnswers.filter { qa ->
+                    qa.question.subject == questionsBySubject.subject
+                }
+
+                val correctAnswers = answers.filter { answer ->
+                    answer.answer.selectedOption == answer.options.find { o -> o.isCorrect }?.answerOption
+                }
+
+                val incorrectAnswers = answers.filterNot { answer ->
+                    answer.answer.selectedOption == answer.options.find { o -> o.isCorrect }?.answerOption
+                }
+
+                SubjectWithStatistics(
+                    id = "",
+                    subject = questionsBySubject.subject,
+                    totalQuestions = questionsBySubject.count,
+                    correctAnswers = correctAnswers.size,
+                    incorrectAnswers = incorrectAnswers.size
+                )
+            }
+        }
+    }
+
     override suspend fun upsertExamResult(examResult: ExamResult): String {
         return applicationScope.async {
             val localResult = localExamDataSource.upsertExamResult(examResult)
@@ -170,9 +205,7 @@ class OfflineFirstExamRepository(
         }.await()
     }
 
-    override suspend fun getQuestionsAmount(): Int {
-        return applicationScope.async {
-            localExamDataSource.countQuestions()
-        }.await()
+    override fun questionsAmountAsFlow(): Flow<Int> {
+        return localExamDataSource.countQuestionsAsFlow()
     }
 }

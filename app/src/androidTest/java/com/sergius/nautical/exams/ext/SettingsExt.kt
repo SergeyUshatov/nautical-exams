@@ -1,6 +1,5 @@
 package com.sergius.nautical.exams.ext
 
-import com.sergius.core.domain.exam.ExamSubject
 import com.sergius.core.domain.exam.LocalExamDataSource
 import kotlinx.coroutines.runBlocking
 import org.awaitility.Awaitility.await
@@ -8,20 +7,26 @@ import org.awaitility.core.ConditionTimeoutException
 import timber.log.Timber
 import java.time.Duration
 
-fun waiUntilQuestionsSynced(dataSource: LocalExamDataSource, subject: ExamSubject, duration: Long = 10L, pollInterval: Long = 1L) {
+fun waiUntilQuestionsSynced(
+    dataSource: LocalExamDataSource,
+    duration: Long = 30L,
+    pollInterval: Long = 1L
+) {
     val untilQuestionsSynced = await()
         .atMost(Duration.ofSeconds(duration))
         .pollInterval(Duration.ofSeconds(pollInterval))
         .until(
             {
-                dataSource.getQuestionsBySubject(subject)
+                runBlocking {
+                    dataSource.countQuestions()
+                }
             },
-            { list ->
-                list.isNotEmpty()
+            { count ->
+                count == 2025
             }
         )
 
-    testAwait(onTimeoutMessage = "Wait until questions synced for subject: $subject") {
+    testAwait(onTimeoutMessage = "Wait until questions synced") {
         untilQuestionsSynced
     }
 }

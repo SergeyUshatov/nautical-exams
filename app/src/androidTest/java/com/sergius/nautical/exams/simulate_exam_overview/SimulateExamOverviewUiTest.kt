@@ -27,8 +27,7 @@ class SimulateExamOverviewUiTest : UiTestBase() {
             userId = appSettings.getCurrentUserId()
 
             waiUntilQuestionsSynced(
-                dataSource = localDataSource,
-                subject = testSubject
+                dataSource = localDataSource
             )
             examRepo.resetProgress()
 
@@ -66,7 +65,7 @@ class SimulateExamOverviewUiTest : UiTestBase() {
         val actualOptions = examScreenRobot.fetchDisplayedOptions()
         val expectedNumbers = questions.numbers()
         val actualNumbers = examScreenRobot.fetchQuestionNumbers()
-        val expectedOptions = questions.optionsOf(actualQuestionText)
+        val expectedOptions = questions.optionsOf(actualQuestionText, actualOptions)
 
         Truth.assertThat(actualNumbers).hasSize(questions.size)
         Truth.assertThat(actualNumbers).containsExactlyElementsIn(expectedNumbers).inOrder()
@@ -81,8 +80,10 @@ class SimulateExamOverviewUiTest : UiTestBase() {
         val examScreenRobot = startExam()
 
         questions.forEachIndexed { index, _ ->
-            var currentQuestion = examScreenRobot.fetchQuestionText()
-            val option = questions.randomIncorrectOption(currentQuestion)
+            val currentQuestion = examScreenRobot.fetchQuestionText()
+            val displayedOptions = examScreenRobot.fetchDisplayedOptions()
+
+            val option = questions.randomIncorrectOption(currentQuestion, displayedOptions)
             examScreenRobot.selectOption(option)
 
             if (index < questions.size - 1) {
@@ -122,8 +123,9 @@ class SimulateExamOverviewUiTest : UiTestBase() {
         val examScreenRobot = startExam()
 
         questions.forEachIndexed { index, _ ->
-            var currentQuestion = examScreenRobot.fetchQuestionText()
-            val option = questions.randomIncorrectOption(currentQuestion)
+            val currentQuestion = examScreenRobot.fetchQuestionText()
+            val displayedOptions = examScreenRobot.fetchDisplayedOptions()
+            val option = questions.randomIncorrectOption(currentQuestion, displayedOptions)
             examScreenRobot.selectOption(option)
 
             if (index < questions.size - 1) {
@@ -153,8 +155,9 @@ class SimulateExamOverviewUiTest : UiTestBase() {
         val examScreenRobot = startExam()
 
         questions.forEachIndexed { index, _ ->
-            var currentQuestion = examScreenRobot.fetchQuestionText()
-            val option = questions.randomIncorrectOption(currentQuestion)
+            val currentQuestion = examScreenRobot.fetchQuestionText()
+            val displayedOptions = examScreenRobot.fetchDisplayedOptions()
+            val option = questions.randomIncorrectOption(currentQuestion, displayedOptions)
             examScreenRobot.selectOption(option)
 
             if (index < questions.size - 1) {

@@ -49,6 +49,7 @@ open class UiTestBase: KoinTest {
         val userId = runBlocking { appSettings.getCurrentUserId() }
         examBySubjectScreenRobot = if (userId.isEmpty()) {
             LoginScreenRobot(composeRule)
+                .consent()
                 .loginWithGoogle()
                 .assertSettingsBottomNavigationDisplayed()
         } else {

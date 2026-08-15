@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sergius.core.domain.exam.SubjectWithStatistics
+import com.sergius.core.presentation.ui.displayName
 import com.sergius.exam.domain.ExamSubjectStatisticsUi
 import com.sergius.exam.presentation.R
 import com.sergius.exam.presentation.exams_by_subject_overview.ExamBySubjectOverviewAction
@@ -33,7 +34,7 @@ fun CategorySubjectsStatistics(
     ) {
         items(subjects) {
             val subjectWithStats: SubjectWithStatistics = it.subjectWithStats
-            val subjectStatDescription = stringResource(R.string.card_subject_statistics, subjectWithStats.subject.title)
+            val subjectStatDescription = stringResource(R.string.card_subject_statistics, subjectWithStats.subject.displayName())
             SubjectStatisticsOutlinedCard(
                 subjectWithStats = subjectWithStats,
                 onClick = {
