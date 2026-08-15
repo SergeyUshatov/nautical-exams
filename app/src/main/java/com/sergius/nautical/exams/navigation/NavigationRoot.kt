@@ -133,15 +133,7 @@ fun NavigationRoot(
                                 backStack.clear()
                                 backStack.add(AuthorizeNavKey)
                                 selectedItemIndex.intValue = 0
-                            },
-                            onPrivacyPolicyClick = { documentType ->
-                                backStack.removeAll { it is DocumentScreenNavKey }
-                                backStack.add(DocumentScreenNavKey(documentType = documentType))
-                            },
-                            onTermsAndConditionsClick = { documentType ->
-                                backStack.removeAll { it is DocumentScreenNavKey }
-                                backStack.add(DocumentScreenNavKey(documentType = documentType))
-                            },
+                            }
                         )
                         selectedItemIndex.intValue = 2
                     }

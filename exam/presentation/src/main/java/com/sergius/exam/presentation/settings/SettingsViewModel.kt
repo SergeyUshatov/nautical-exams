@@ -3,8 +3,10 @@ package com.sergius.exam.presentation.settings
 import android.content.Context
 import com.sergius.admob.data.IAdManager
 import com.sergius.auth.domain.AuthRepository
+import com.sergius.core.data.settings.LegalDocumentHandler
 import com.sergius.core.domain.AppSettings
 import com.sergius.core.domain.coroutine.CloseableCoroutineScope
+import com.sergius.core.domain.document.DocumentType
 import com.sergius.core.domain.exam.ExamCategory
 import com.sergius.core.domain.exam.ExamRepository
 import com.sergius.exam.presentation.ExamViewModel
@@ -21,6 +23,7 @@ import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val authRepository: AuthRepository,
+    private val legalDocumentHandler: LegalDocumentHandler,
     examRepository: ExamRepository,
     appSettings: AppSettings,
     adMobManager: IAdManager,
@@ -92,5 +95,13 @@ class SettingsViewModel(
         .packageManager
         .getPackageInfo(context.packageName, 0)
         .versionName ?: "0.0.0"
+
+    fun showLegalDocument(documentType: DocumentType) {
+        when (documentType) {
+            DocumentType.TERMS_AND_CONDITIONS -> legalDocumentHandler.openDocument("https://github.com/SergeyUshatov/nauticalexams.github.io/blob/main/terms-and-conditions.md")
+            DocumentType.PRIVACY_POLICY -> legalDocumentHandler.openDocument("https://github.com/SergeyUshatov/nauticalexams.github.io/blob/main/privacy-policy.md")
+            else -> {}
+        }
+    }
 
 }

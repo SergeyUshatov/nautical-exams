@@ -1,6 +1,7 @@
 package com.sergius.exam.presentation.settings
 
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,9 +50,7 @@ fun SettingOverviewRoot(
     bottomBar: @Composable () -> Unit,
     onSubscribeClick: () -> Unit,
     onSignOutClick: () -> Unit,
-    onDeleteAccountClick: () -> Unit,
-    onPrivacyPolicyClick: (String) -> Unit,
-    onTermsAndConditionsClick: (String) -> Unit
+    onDeleteAccountClick: () -> Unit
 ) {
     val state by viewmodel.state.collectAsStateWithLifecycle()
     val selectedCategory = if (state.isLoading) {
@@ -86,11 +86,11 @@ fun SettingOverviewRoot(
                 }
 
                 SettingOverviewAction.OnTermsAndConditionsClick -> {
-                    onTermsAndConditionsClick(DocumentType.TERMS_AND_CONDITIONS.name)
+                    viewmodel.showLegalDocument(DocumentType.TERMS_AND_CONDITIONS)
                 }
 
                 SettingOverviewAction.OnPrivacyPolicyClick -> {
-                    onPrivacyPolicyClick(DocumentType.PRIVACY_POLICY.name)
+                    viewmodel.showLegalDocument(DocumentType.PRIVACY_POLICY)
                 }
 
                 SettingOverviewAction.OnDeleteAccount -> {
